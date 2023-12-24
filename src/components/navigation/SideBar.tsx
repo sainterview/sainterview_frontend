@@ -1,70 +1,78 @@
-import Image from 'next/image'
-import React from 'react'
+import Image from "next/image";
+import React from "react";
 
-import logo_black from '@/assets/logos/logo-black.png'
+import logo_black from "@/assets/logos/logo-black.png";
 
-import { IconVideo, IconCategory2, IconBell, IconSettings, IconInfoCircle, IconLogout } from '@tabler/icons-react';
-import Link from 'next/link';
+import {
+  IconVideo,
+  IconCategory2,
+  IconBell,
+  IconSettings,
+  IconInfoCircle,
+  IconLogout,
+} from "@tabler/icons-react";
+import Link from "next/link";
 
-type Props = {}
+type Props = {};
 
 const SideBar = (props: Props) => {
   const navlinks = [
     {
-      name: 'Dashboard',
+      name: "Dashboard",
       icon: IconCategory2,
-      link: '/dashboard',
+      link: "/dashboard",
     },
     {
-      name: 'Interview',
+      name: "Interview",
       icon: IconVideo,
-      link: '/dashboard/interview',
+      link: "/dashboard/interview",
     },
     {
-      name: 'Notifications',
+      name: "Notifications",
       icon: IconBell,
-      link: '/dashboard/notifications',
+      link: "/dashboard/notifications",
     },
 
     {
-      name: 'Settings',
+      name: "Settings",
       icon: IconSettings,
-      link: '/dashboard/settings',
+      link: "/dashboard/settings",
     },
-  ]
+  ];
   return (
-    <div className=' min-w-[300px] bg-white min-h-screen shadow-lg text-black  mr-2 p-4'>
-      <div className='grid grid-rows-5 h-full'>
-        <div className='flex items-center justify-center'>
-
-          <Image src={logo_black} alt='Sainterview' width={200} height={50} />
+    <div className=" min-w-[300px] bg-white min-h-screen shadow-lg text-black  mr-2 p-4">
+      <div className="grid grid-rows-5 h-full">
+        <div className="flex items-center justify-center">
+          <Image src={logo_black} alt="Sainterview" width={200} height={50} />
         </div>
-        <div className='flex flex-col justify-center items-start row-span-3 px-5'>
-          {
-            navlinks.map((link, index) => (
-              <div key={index} className='flex items-center justify-start space-x-2 my-2 p-2 w-full rounded-md cursor-pointer hover:bg-gray-100'>
-                <div className=' flex items-center justify-center'>
-                  <link.icon size={38} />
-                </div>
-                <div className='text-lg font-medium'>{link.name}</div>
+        <div className="flex flex-col justify-center items-start row-span-3 px-5">
+          {navlinks.map((link, index) => (
+            <Link
+              href={link.link}
+              key={index}
+              className="flex items-center justify-start space-x-2 my-2 p-2 w-full rounded-md cursor-pointer hover:bg-gray-100"
+            >
+              <div className=" flex items-center justify-center">
+                <link.icon size={38} />
               </div>
-            ))
-
-          }
+              <div className="text-lg font-medium">{link.name}</div>
+            </Link>
+          ))}
         </div>
 
-        <div className='flex flex-col  justify-end px-3 space-y-3'>
-          <div className='px-6 space-y-7'>
-
-            <Link href="/help" className='text-gray-700   text-sm flex '><IconInfoCircle size={20} className='mr-3' /> Help & information</Link>
-            <Link href="/help" className='text-gray-700  text-sm flex '><IconLogout size={20} className='mr-3' /> Logout</Link>
+        <div className="flex flex-col  justify-end px-3 space-y-3">
+          <div className="px-6 space-y-7">
+            <Link href="/help" className="text-gray-700   text-sm flex ">
+              <IconInfoCircle size={20} className="mr-3" /> Help & information
+            </Link>
+            <Link href="/help" className="text-gray-700  text-sm flex ">
+              <IconLogout size={20} className="mr-3" /> Logout
+            </Link>
           </div>
         </div>
-
       </div>
-
     </div>
-  )
-}
+  );
+};
 
-export default SideBar
+export default SideBar;
