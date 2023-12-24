@@ -1,14 +1,11 @@
-import InnerTopBar from "@/components/navigation/InnerTopBar";
 import React from "react";
 import { IconCalendarMonth, IconPlus } from "@tabler/icons-react";
-import Header from "@/components/custom/header/Header";
 
 type Props = {};
 
 const page = (props: Props) => {
   return (
     <>
-      <Header title="Interview" />
       <div className="mt-11 border-b border-gray-200 pb-5">
         <div className="space-x-5">
           <button className="text-gray-600 font-semibold text-xl">

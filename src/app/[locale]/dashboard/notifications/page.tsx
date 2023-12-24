@@ -1,9 +1,61 @@
-import Header from "@/components/custom/header/Header";
+import NotificationCard from "./NotificationCard";
 
 export default function Notifications() {
+  const dummyNotification = [
+    {
+      name: "Notification",
+      message:
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
+      time: "10:30 AM",
+    },
+    {
+      name: "Notification",
+      message:
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
+      time: "10:30 AM",
+    },
+    {
+      name: "Notification",
+      message:
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
+      time: "10:30 AM",
+    },
+    {
+      name: "Notification",
+      message:
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
+      time: "10:30 AM",
+    },
+    {
+      name: "Notification",
+      message:
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
+      time: "10:30 AM",
+    },
+    {
+      name: "Notification",
+      message:
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
+      time: "10:30 AM",
+    },
+    {
+      name: "Notification",
+      message:
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
+      time: "10:30 AM",
+    },
+    {
+      name: "Notification",
+      message:
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
+      time: "10:30 AM",
+    },
+  ];
   return (
-    <div>
-      <Header title="Notifications" />
+    <div className="flex flex-col gap-5 p-5">
+      {dummyNotification.map((items) => (
+        <NotificationCard {...items} />
+      ))}
     </div>
   );
 }

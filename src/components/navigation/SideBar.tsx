@@ -12,31 +12,32 @@ import {
   IconLogout,
 } from "@tabler/icons-react";
 import Link from "next/link";
+import { Navbar, NavbarRoutes } from "@/types/enums";
 
 type Props = {};
 
 const SideBar = (props: Props) => {
   const navlinks = [
     {
-      name: "Dashboard",
+      name: Navbar.Dashboard,
       icon: IconCategory2,
-      link: "/dashboard",
+      link: NavbarRoutes.Dashboard,
     },
     {
-      name: "Interview",
+      name: Navbar.Interviews,
       icon: IconVideo,
-      link: "/dashboard/interview",
+      link: NavbarRoutes.Interviews,
     },
     {
-      name: "Notifications",
+      name: Navbar.Notifications,
       icon: IconBell,
-      link: "/dashboard/notifications",
+      link: NavbarRoutes.Notifications,
     },
 
     {
-      name: "Settings",
+      name: Navbar.Settings,
       icon: IconSettings,
-      link: "/dashboard/settings",
+      link: NavbarRoutes.Settings,
     },
   ];
   return (

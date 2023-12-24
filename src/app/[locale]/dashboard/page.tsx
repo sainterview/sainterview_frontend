@@ -4,11 +4,7 @@ import React from "react";
 type Props = {};
 
 const page = (props: Props) => {
-  return (
-    <div>
-      <Header title="Dashboard"/>
-    </div>
-  );
+  return <div></div>;
 };
 
 export default page;
