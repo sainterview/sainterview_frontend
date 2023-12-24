@@ -1,6 +1,31 @@
+"use client";
+import { Navbar } from "@/types/enums";
+import { usePathname } from "next/navigation";
 interface HeaderInterface {
-  title: string;
+  title?: string;
+  trackPathName?: boolean;
 }
-export default function Header({ title }: HeaderInterface) {
-  return <h1 className="text-3xl font-semibold">{title}</h1>;
+export default function Header({ title, trackPathName }: HeaderInterface) {
+  const pathName = usePathname().split("/").pop();
+  function getTitleFromPathName(): string {
+    switch (pathName) {
+      case "dashboard":
+        return Navbar.Dashboard;
+      case "interview":
+        return Navbar.Interviews;
+      case "notifications":
+        return Navbar.Notifications;
+      case "settings":
+        return Navbar.Settings;
+      case "profile":
+        return "Profile";
+      default:
+        return title ? title : "Title";
+    }
+  }
+  return (
+    <h1 className="text-3xl font-semibold">
+      {trackPathName ? getTitleFromPathName() : title}
+    </h1>
+  );
 }

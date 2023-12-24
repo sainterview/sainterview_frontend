@@ -1,3 +1,4 @@
+import Header from "@/components/custom/header/Header";
 import InnerTopBar from "@/components/navigation/InnerTopBar";
 import SideBar from "@/components/navigation/SideBar";
 import type { Metadata } from "next";
@@ -18,7 +19,8 @@ export default function RootLayout(props: any) {
           <SideBar />
           <div className="w-[calc(100vw-300px)] h-screen bg-gray-50 p-10 flex flex-col gap-5">
             <InnerTopBar />
-            <div className="overflow-scrol h-full">
+            <Header trackPathName title="Sample Title" />
+            <div className="overflow-y-scroll h-full">
               {props.children}
               {props.modals}
             </div>
