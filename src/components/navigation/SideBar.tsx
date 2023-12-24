@@ -41,8 +41,8 @@ const SideBar = (props: Props) => {
     },
   ];
   return (
-    <div className=" min-w-[300px] bg-white min-h-screen shadow-lg text-black  mr-2 p-4">
-      <div className="grid grid-rows-5 h-full">
+    <div className=" min-w-[300px] bg-white min-h-screen shadow-lg text-black   p-4">
+      <div className="grid grid-rows-6 h-full">
         <div className="flex items-center justify-center">
           <Image src={logo_black} alt="Sainterview" width={200} height={50} />
         </div>
@@ -59,6 +59,15 @@ const SideBar = (props: Props) => {
               <div className="text-lg font-medium">{link.name}</div>
             </Link>
           ))}
+        </div>
+
+        <div className="mx-auto">
+          <button className="bg-black text-white font-semibold px-8 py-3 rounded-lg">Your Subscription</button>
+          <div className="w-full relative rounded-full bg-gray-200 h-3 my-3">
+            <div className="absolute left-0 top-0 bottom-0 w-1/2 bg-slate-800 rounded-full"></div>
+
+          </div>
+          <div className="text-end text-sm text-gray-500">2/5 Used</div>
         </div>
 
         <div className="flex flex-col  justify-end px-3 space-y-3">
