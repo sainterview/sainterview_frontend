@@ -20,7 +20,7 @@ export default function RootLayout(props: any) {
           <div className="w-[calc(100vw-300px)] h-screen bg-gray-50 p-10 flex flex-col gap-5">
             <InnerTopBar />
             <Header trackPathName title="Sample Title" />
-            <div className="overflow-y-scroll h-full">
+            <div className="overflow-y-auto h-full">
               {props.children}
               {props.modals}
             </div>

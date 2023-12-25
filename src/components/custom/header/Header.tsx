@@ -17,6 +17,8 @@ export default function Header({ title, trackPathName }: HeaderInterface) {
         return Navbar.Notifications;
       case "settings":
         return Navbar.Settings;
+      case "subscription":
+        return "Subscription";
       case "profile":
         return "Profile";
       default:
