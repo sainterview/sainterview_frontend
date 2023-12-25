@@ -21,7 +21,7 @@ const InnerTopBar = (props: Props) => {
           </div>
           <div>
             <Link
-              href={"/dashboard/popups/5"}
+              href={"/dashboard/popups/choose-interview-type"}
               className="px-3 py-2 bg-black font-semibold text-white rounded-full h-12 text-xl flex space-x-3 justify-center items-center"
             >
               <IconPlus />

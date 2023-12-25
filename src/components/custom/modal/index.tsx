@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useRouter } from "next/navigation";
+import { IconX } from "@tabler/icons-react";
 
 export default function Modal({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -40,8 +41,22 @@ export default function Modal({ children }: { children: React.ReactNode }) {
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <Dialog.Panel className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8  sm:max-w-lg w-full md:max-w-md">
-                {children}
+              <Dialog.Panel className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 w-[80%] h-[80vh]">
+                <div className="m-11 h-full overflow-y-scroll">
+                  <div className="flex justify-end ">
+                    <IconX
+                      onClick={handleClose}
+                      className="cursor-pointer"
+                      size="2.5rem"
+                      stroke={1.5}
+                      color="black"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  {children}
+                </div>
               </Dialog.Panel>
             </Transition.Child>
           </div>

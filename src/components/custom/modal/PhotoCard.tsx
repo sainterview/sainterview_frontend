@@ -1,7 +1,6 @@
 import Image from "next/image";
-import { Photo } from "@/utils/test";
 
-export default function PhotoCard({ photo }: { photo: Photo }) {
+export default function PhotoCard({ photo }: { photo: any }) {
   return (
     <>
       <div className="mt-4 grid lg:grid-cols-2 gap-4 xl:gap-x-40 ">
