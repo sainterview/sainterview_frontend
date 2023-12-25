@@ -22,7 +22,7 @@ export default function RootLayout(props: any) {
             <Header trackPathName title="Sample Title" />
             <div className="overflow-y-scroll h-full">
               {props.children}
-              {props.modals}
+              {props.modal}
             </div>
           </div>
         </main>

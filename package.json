@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.4.0",
+    "@headlessui/react": "^1.7.17",
     "@mui/x-date-pickers": "^6.18.0",
     "@tabler/icons-react": "^2.42.0",
     "@types/node": "20.5.4",
