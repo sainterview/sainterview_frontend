@@ -1,6 +1,7 @@
 import Header from "@/components/custom/header/Header";
 import InnerTopBar from "@/components/navigation/InnerTopBar";
 import SideBar from "@/components/navigation/SideBar";
+import { DataProvider } from "@/context/CreateInterviewContext";
 import type { Metadata } from "next";
 import { Urbanist } from "next/font/google";
 
@@ -22,7 +23,7 @@ export default function RootLayout(props: any) {
             <Header trackPathName title="Sample Title" />
             <div className="overflow-y-auto h-full">
               {props.children}
-              {props.modal}
+              <DataProvider>{props.modal}</DataProvider>
             </div>
           </div>
         </main>

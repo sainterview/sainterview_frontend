@@ -6,13 +6,32 @@ import {
   ExitInterviewIcon,
 } from "@/components/icons";
 import Link from "next/link";
+import { useData } from "@/context/CreateInterviewContext";
+import { CreateInterviewType } from "@/types/interview-modal";
 
 type Props = {};
 
 const ChooseTypeModal = (props: Props) => {
-  const [selectedType, setSelectedType] = React.useState("job-interview");
+  const [selectedType, setSelectedType] =
+    React.useState<CreateInterviewType["insterviewType"]>("job-interview");
+  const { state, dispatch } = useData();
 
-  const interviewTypes = [
+  React.useEffect(() => {
+    dispatch({ type: "UPDATE_INTERVIEW_TYPE", payload: selectedType });
+  }, [selectedType]);
+
+  function handleInterviewTypeChange(
+    selectedType: CreateInterviewType["insterviewType"],
+  ) {
+    setSelectedType(selectedType);
+    dispatch({ type: "UPDATE_INTERVIEW_TYPE", payload: selectedType });
+  }
+
+  const interviewTypes: {
+    title: string;
+    icon: React.ComponentType<any>;
+    value: CreateInterviewType["insterviewType"];
+  }[] = [
     {
       title: "Job Interview",
       icon: JobInterviewIcon,
@@ -21,7 +40,7 @@ const ChooseTypeModal = (props: Props) => {
     {
       title: "College Interview",
       icon: CollegeAdmissionIcon,
-      value: "college-interview",
+      value: "college-admission",
     },
     {
       title: "Exit Interview",
@@ -41,7 +60,7 @@ const ChooseTypeModal = (props: Props) => {
                 ? "text-white bg-[#232426] "
                 : "text-black"
             }`}
-            onClick={() => setSelectedType(type.value)}
+            onClick={() => handleInterviewTypeChange(type.value)}
           >
             <type.icon className={`w-16 h-16 `} />
             <p className="text-lg font-semibold">{type.title}</p>

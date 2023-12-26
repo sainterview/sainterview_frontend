@@ -3,15 +3,45 @@ import React, { createContext, useReducer, useContext, ReactNode } from "react";
 import { CreateInterviewType } from "@/types/interview-modal";
 
 type Action =
-  | { type: "UPDATE_BASIC_DETAILS"; payload: Record<string, any> }
-  | { type: "UPDATE_CUSTOM_QUESTIONS"; payload: Record<string, any> };
+  | {
+      type: "UPDATE_BASIC_DETAILS";
+      payload: CreateInterviewType["basicDetails"];
+    }
+  | { type: "UPDATE_CUSTOM_QUESTIONS"; payload: Record<string, any> }
+  | {
+      type: "UPDATE_INTERVIEW_TYPE";
+      payload: CreateInterviewType["insterviewType"];
+    };
 
 type Dispatch = (action: Action) => void;
 
-const initialState: CreateInterviewType = {
+const initialInterviewState: CreateInterviewType = {
   insterviewType: "job-interview",
-  basicDetails: {},
+  basicDetails: {
+    industry: "Technology",
+    department: "Software Development",
+    jobRole: "Software Engineer",
+    designation: "Junior Software Engineer",
+    mode: "case-study",
+    ratingScale: "1-5",
+    jobLevel: "entry-level",
+    jobType: "full-time",
+    location: "City Name",
+    parameters: ["Communication", "Problem Solving", "Technical Skills"],
+  },
   customQuestions: {},
+  customRemarks: {
+    openingRemarks: "Welcome to the interview!",
+    closingRemarks: "Thank you for your time.",
+    nameOnScreen: "Interviewer",
+    CompanyLogo: "", // Placeholder for Blob data
+  },
+  avatar: 0, // Placeholder for avatar number
+  invitationDetails: {
+    startDate: new Date(),
+    endDate: new Date(),
+    participants: ["Candidate1", "Candidate2"],
+  },
 };
 
 const dataReducer = (
@@ -23,7 +53,8 @@ const dataReducer = (
       return { ...state, basicDetails: action.payload };
     case "UPDATE_CUSTOM_QUESTIONS":
       return { ...state, customQuestions: action.payload };
-    // ... handle other actions as needed
+    case "UPDATE_INTERVIEW_TYPE":
+      return { ...state, insterviewType: action.payload };
     default:
       return state;
   }
@@ -38,7 +69,7 @@ type DataProviderProps = {
 };
 
 export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
-  const [state, dispatch] = useReducer(dataReducer, initialState);
+  const [state, dispatch] = useReducer(dataReducer, initialInterviewState);
 
   return (
     <DataContext.Provider value={{ state, dispatch }}>
