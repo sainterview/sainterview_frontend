@@ -46,8 +46,8 @@ export default function Subscription() {
           />
           <InputField label="Password" id="first_name" type="text" value="" />
         </div>
-        <div className="w-full flex justify-center items-center space-x-2">
-          <button className="my-5 border border-black/60 px-4 py-2 mx-auto rounded-2xl hover:bg-gray-200 align-end">
+        <div className="w-full flex justify-center items-center space-x-2 align-end">
+          <button className="my-5 border bg-black text-white px-4 py-2 mx-auto rounded-2xl hover:bg-gray-200 ">
             Save
           </button>
         </div>

@@ -5,21 +5,30 @@ import {
   IconPlus,
 } from "@tabler/icons-react";
 import { Badge } from "@/components/custom/badge";
+import Link from "next/link";
 
 type Props = {};
 
 const page = (props: Props) => {
   const dummyInterviewData = [
     {
-      label: "Interview",
-      title: "Interview 1",
-      description: "This is the description of the interview",
-      tags: ["tag1", "tag2", "tag3"],
+      id: 1,
+      label: "Job Interview",
+      title: "Project Management",
+      description: "Construction",
+      tags: [
+        "Industry Knowledge",
+        "Skills & Technical",
+        "Leadership",
+        "Problem Solving",
+        "Ethics and Integrity",
+      ],
       startDate: "2021-07-12",
       endDate: "2021-07-12",
       createdOn: "2021-07-12",
     },
     {
+      id: 2,
       label: "Interview",
       title: "Interview 2",
       description: "This is the description of the interview",
@@ -29,6 +38,7 @@ const page = (props: Props) => {
       createdOn: "2021-07-12",
     },
     {
+      id: 3,
       label: "Interview",
       title: "Interview 3",
       description: "This is the description of the interview",
@@ -38,6 +48,7 @@ const page = (props: Props) => {
       createdOn: "2021-07-12",
     },
     {
+      id: 34,
       label: "Interview",
       title: "Interview 4",
       description: "This is the description of the interview",
@@ -47,6 +58,7 @@ const page = (props: Props) => {
       createdOn: "2021-07-12",
     },
     {
+      id: 35,
       label: "Interview",
       title: "Interview 5",
       description: "This is the description of the interview",
@@ -56,6 +68,7 @@ const page = (props: Props) => {
       createdOn: "2021-07-12",
     },
     {
+      id: 36,
       label: "Interview",
       title: "Interview 6",
       description: "This is the description of the interview",
@@ -65,6 +78,7 @@ const page = (props: Props) => {
       createdOn: "2021-07-12",
     },
     {
+      id: 37,
       label: "Interview",
       title: "Interview 7",
       description: "This is the description of the interview",
@@ -74,6 +88,7 @@ const page = (props: Props) => {
       createdOn: "2021-07-12",
     },
     {
+      id: 38,
       label: "Interview",
       title: "Interview 8",
       description: "This is the description of the interview",
@@ -119,6 +134,7 @@ function CreateInterviewCard() {
 }
 
 interface InterviewCardProps {
+  id: number;
   label: string;
   title: string;
   description: string;
@@ -128,6 +144,7 @@ interface InterviewCardProps {
   createdOn: string;
 }
 function InterviewCard({
+  id,
   createdOn,
   description,
   endDate,
@@ -137,7 +154,10 @@ function InterviewCard({
   title,
 }: InterviewCardProps) {
   return (
-    <div className="p-4 rounded-md shadow-md flex flex-col gap-1 min-w-[350px] max-w-[350px] min-h-[280px] max-h-[280px]">
+    <Link
+      href={"/dashboard/interview/interview-details/" + id}
+      className="p-4 rounded-md shadow-md flex flex-col gap-1 min-w-[350px] max-w-[350px] min-h-[280px] max-h-[280px]"
+    >
       <Badge
         content={label}
         color="gray"
@@ -168,6 +188,6 @@ function InterviewCard({
         </div>
         <p className="text-gray-400">Created on {createdOn}</p>
       </div>
-    </div>
+    </Link>
   );
 }
