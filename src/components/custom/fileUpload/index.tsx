@@ -4,6 +4,7 @@ interface CustomFileUploadProps {
   fileBlob: string | null;
   width?: number;
   height?: number;
+  layout?: "fill" | "fit";
   onFileChange: (file: File) => void;
 }
 
@@ -11,6 +12,7 @@ const CustomFileUpload: React.FC<CustomFileUploadProps> = ({
   fileBlob,
   width,
   height,
+  layout = "fit",
   onFileChange,
 }) => {
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -25,7 +27,9 @@ const CustomFileUpload: React.FC<CustomFileUploadProps> = ({
     <div className="flex items-center justify-center">
       <label
         htmlFor="dropzone-file"
-        className={`flex flex-col items-center justify-center py-2  p-3 w-fit h-24 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50  hover:border-gray-500`}
+        className={`flex flex-col items-center justify-center py-2  p-3 ${
+          layout == "fill" ? " w-full h-auto" : " w-fit h-24"
+        }  border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50  hover:border-gray-500`}
       >
         <div className="flex flex-col items-center justify-center pt-5 pb-6 ">
           <svg
