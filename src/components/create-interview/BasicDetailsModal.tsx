@@ -78,7 +78,7 @@ const BasicDetailsModal = (props: Props) => {
           Create a Job Interview
         </h2>
       </div>
-      <div className="grid md:grid-cols-2 grid-cols-1 gap-10">
+      <div className="grid md:grid-cols-2 grid-cols-1 gap-10 max-w-screen-xl mx-auto">
         <div className="">
           <Dropdown
             options={[
@@ -231,23 +231,19 @@ const BasicDetailsModal = (props: Props) => {
                 </button>
               ))}
             </div>
-
-            <div className="flex justify-center items-center space-x-5 mt-11">
-              <button
-                className="border-gray-500 border text-black font-semibold text-xl rounded-full px-4 py-2"
-                onClick={handleBack}
-              >
-                Back
-              </button>
-              <Link
-                href="/dashboard/popups/add-custom-questions"
-                className="px-4 py-2 rounded-full text-white bg-black text-2xl font-semibold"
-              >
-                Next
-              </Link>
-            </div>
           </div>
         </div>
+      </div>
+      <div className="flex justify-center items-center space-x-5 mt-4">
+        <button className="border-gray-500 border text-black font-semibold text-xl rounded-full px-4 py-2">
+          Back
+        </button>
+        <Link
+          href="/dashboard/popups/add-custom-questions"
+          className="px-4 py-2 rounded-full text-white bg-black text-2xl font-semibold"
+        >
+          Next
+        </Link>
       </div>
     </>
   );

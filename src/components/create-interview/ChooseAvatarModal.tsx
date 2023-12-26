@@ -42,11 +42,11 @@ const ChooseAvatarModal = (props: Props) => {
         <h2 className="">Create a Job Interview</h2>
       </div>
 
-      <h2 className="my-3 px-3  text-2xl font-bold text-black/50">
+      <h2 className="my-3 px-11  text-2xl font-bold text-black/50 max-w-screen-xl mx-auto">
         Choose your avatar
       </h2>
 
-      <div className="flex items-center justify-center flex-wrap gap-6 overflow-y-scroll px-11">
+      <div className="flex items-center justify-center flex-wrap gap-6 overflow-y-scroll px-11 max-w-screen-xl mx-auto">
         {avatarList.map((item, index) => (
           <button
             onClick={() => setSelectedAvatar(item.id)}
