@@ -5,7 +5,7 @@ export enum Navbar {
   Settings = "Settings",
 }
 export enum NavbarRoutes {
-  Reports = "/dashboard/Reports",
+  Reports = "/dashboard/reports",
   Interviews = "/dashboard/interview",
   Notifications = "/dashboard/notifications",
   Settings = "/dashboard/settings",

@@ -7,8 +7,8 @@ export const CustomProgressBar = ({
 }) => {
   return (
     <div className="flex flex-col gap-2">
-      <div className="w-[300px] h-[5px] bg-gray-300 rounded-lg overflow-hidden">
-        <div className={`w-[${progress}%] h-full bg-black`}></div>
+      <div className="w-full relative rounded-full bg-gray-200 h-3 my-3">
+        <div className="absolute left-0 top-0 bottom-0 w-1/2 bg-slate-800 rounded-full"></div>
       </div>
       <span className="ml-auto w-fit font-bold text-lg text-gray-500">
         {progress}/{total} Used

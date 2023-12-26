@@ -68,7 +68,7 @@ const SideBar = (props: Props) => {
           >
             Your Subscription
           </Link>
-          <div className="w-full relative rounded-full bg-gray-200 h-3 my-3">
+          <div className="w-full relative rounded-full bg-gray-200 h-3 mt-6 mb-1">
             <div className="absolute left-0 top-0 bottom-0 w-1/2 bg-slate-800 rounded-full"></div>
           </div>
           <div className="text-end text-sm text-gray-500">2/5 Used</div>
