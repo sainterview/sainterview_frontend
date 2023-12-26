@@ -2,7 +2,12 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: ["images.unsplash.com", "res.cloudinary.com", "pbs.twimg.com"],
+    domains: [
+      "images.unsplash.com",
+      "res.cloudinary.com",
+      "pbs.twimg.com",
+      "assets.aboutamazon.com",
+    ],
   },
 };
 
