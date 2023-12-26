@@ -10,7 +10,7 @@ export default function Header({ title, trackPathName }: HeaderInterface) {
   function getTitleFromPathName(): string {
     switch (pathName) {
       case "dashboard":
-        return Navbar.Dashboard;
+        return Navbar.Reports;
       case "interview":
         return Navbar.Interviews;
       case "notifications":
