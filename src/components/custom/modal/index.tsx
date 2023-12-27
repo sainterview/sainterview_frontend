@@ -44,9 +44,11 @@ export default function Modal({ children }: { children: React.ReactNode }) {
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 w-[80%] h-[85vh]">
                 <div className="m-11 h-full overflow-y-scroll">
-                  <Link href={"/"} className="flex justify-end ">
+                  <Link
+                    href={"/dashboard/interview"}
+                    className="flex justify-end "
+                  >
                     <IconX
-                      onClick={handleClose}
                       className="cursor-pointer"
                       size="2.5rem"
                       stroke={1.5}

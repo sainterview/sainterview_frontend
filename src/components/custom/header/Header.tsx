@@ -21,6 +21,8 @@ export default function Header({ title, trackPathName }: HeaderInterface) {
         return "Subscription";
       case "profile":
         return "Profile";
+      case "reports":
+        return "Reports";
       default:
         return title ? title : "Title";
     }
