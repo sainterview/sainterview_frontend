@@ -220,6 +220,7 @@ const BasicDetailsModal = (props: Props) => {
             <div className="flex flex-wrap gap-2">
               {dummyParameters.map((parameter) => (
                 <button
+                  key={parameter}
                   className={`py-2 px-3 text-center border border-gray-500 rounded-full ${
                     data.parameters.includes(parameter)
                       ? "text-white bg-[#4E5359]"

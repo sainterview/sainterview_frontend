@@ -129,7 +129,7 @@ const dummyInterviewData2 = [
   },
 ];
 
-const page = (props: Props) => {
+const Page = (props: Props) => {
   const [selected, setSelected] = React.useState(1);
 
   return (
@@ -173,7 +173,7 @@ const page = (props: Props) => {
 
       <div className="mb-11">
         {dummyInterviewData2.map((item) => (
-          <div className="flex gap-8 flex-wrap">
+          <div className="flex gap-8 flex-wrap" key={item.id}>
             {item.id === selected &&
               (item.reports ? (
                 item.reports.map((report) => (
@@ -191,7 +191,7 @@ const page = (props: Props) => {
   );
 };
 
-export default page;
+export default Page;
 
 const StatsCard = ({
   value,

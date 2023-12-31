@@ -54,7 +54,7 @@ export default function Notifications() {
   return (
     <div className="flex flex-col gap-5 p-5">
       {dummyNotification.map((items) => (
-        <NotificationCard {...items} />
+        <NotificationCard {...items} key={items.name} />
       ))}
     </div>
   );

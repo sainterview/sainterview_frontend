@@ -108,7 +108,7 @@ const page = (props: Props) => {
   return (
     <div className="w-full flex flex-wrap p-5 gap-5">
       {dummyInterviewData.map((interview) => (
-        <InterviewCard {...interview} />
+        <InterviewCard {...interview} key={interview.id} />
       ))}
     </div>
   );
@@ -168,7 +168,7 @@ function InterviewCard({
       <p className="text-gray-500">{description}</p>
       <div className="flex flex-wrap gap-2">
         {tags.map((tag) => (
-          <Badge content={tag} color="gray" radius="full" />
+          <Badge content={tag} color="gray" radius="full" key={tag} />
         ))}
       </div>
       <div className="mt-auto flex flex-col gap-2">

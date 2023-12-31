@@ -23,7 +23,10 @@ const index = ({ title, id, persons, color = "#000" }: Props) => {
 
       <div className="divide-y-2 divide-gray-500 my-2 overflow-y-auto max-h-96 no-scrollbar">
         {persons.map((person) => (
-          <div className="flex justify-between items-center my-6 py-2">
+          <div
+            className="flex justify-between items-center my-6 py-2"
+            key={person.id}
+          >
             <div className="flex items-center flex-col">
               <div className="ml-2">
                 <h3 className="text-xl font-semibold">{person.name}</h3>
