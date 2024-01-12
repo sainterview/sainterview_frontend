@@ -21,7 +21,7 @@ export const Badge = ({
         <div
           className={`bg-${color}-200 text-${color}-500 px-2 rounded-${
             radius ? radius : "md"
-          } w-fit flex gap-2 items-center py-0.5`}
+          } w-fit flex gap-2 items-center py-0.5 text-sm`}
         >
           {Icon && <Icon size={20} />}
           {content}
@@ -33,7 +33,7 @@ export const Badge = ({
         <div
           className={`border-2 border-${color}-500 text-${color}-500 px-2 rounded-${
             radius ? radius : "md"
-          } w-fit flex gap-2 items-center py-0.5`}
+          } w-fit flex gap-2 items-center py-0.5 text-sm`}
         >
           {Icon && <Icon size={20} />}
           {content}
@@ -45,7 +45,7 @@ export const Badge = ({
         <div
           className={`bg-${color}-500 text-${color}-50 px-2 rounded-${
             radius ? radius : "md"
-          } w-fit flex gap-2 items-center py-0.5`}
+          } w-fit flex gap-2 items-center py-0.5 text-sm`}
         >
           {Icon && <Icon size={20} />}
           {content}
@@ -65,7 +65,7 @@ export const Badge = ({
         <div
           className={`bg-${color}-200 text-${color}-500 px-2 rounded-${
             radius ? radius : "md"
-          } w-fit flex gap-2 items-center py-0.5`}
+          } w-fit flex gap-2 items-center py-0.5 text-sm`}
         >
           {Icon && <Icon size={20} />}
           {content}

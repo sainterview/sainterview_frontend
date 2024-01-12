@@ -1,32 +1,25 @@
+import Header from "@/components/custom/header/Header";
+import { StatsCard } from "../../../reports/page";
 import React from "react";
+import { CustomTab } from "./_components/CustomTab";
 
 type Props = {};
 
 const page = (props: Props) => {
   return (
-    <div>
-      <StatsCard value="10" lable="Interviews" title="Interviews" />
+    <div className="flex flex-col h-full">
+      <Header title="Interview" />
+      <div className="flex justify-between mt-5">
+        <div>
+          <h2 className="text-2xl font-bold">Project Management</h2>
+          <span className="text-gray-400 text-lg">Construction</span>
+        </div>
+        <StatsCard title="Job Interview" value={127} label="attendees" />
+      </div>
+      <div className="mt-3"></div>
+      <CustomTab />
     </div>
   );
 };
 
 export default page;
-
-const StatsCard = ({
-  value,
-  lable,
-  title,
-}: {
-  value: string;
-  lable: string;
-  title: string;
-}) => {
-  return (
-    <div className="flex flex-col items-center justify-center p-4 bg-white rounded-md shadow-custom-md relative">
-      <div className="text-center">
-        <h5 className="text-2xl font-bold">{value}</h5>
-        <p className="text-sm text-gray-500">{lable}</p>
-      </div>
-    </div>
-  );
-};

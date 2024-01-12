@@ -193,7 +193,7 @@ const Page = (props: Props) => {
 
 export default Page;
 
-const StatsCard = ({
+export const StatsCard = ({
   value,
   label,
   title,

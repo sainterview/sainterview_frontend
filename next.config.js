@@ -2,11 +2,27 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: [
-      "images.unsplash.com",
-      "res.cloudinary.com",
-      "pbs.twimg.com",
-      "assets.aboutamazon.com",
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "pbs.twimg.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "assets.aboutamazon.com",
+        pathname: "**",
+      },
     ],
   },
 };
