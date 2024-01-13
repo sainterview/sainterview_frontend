@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+const colors = require("tailwindcss/colors");
 
 const config: Config = {
   content: [
@@ -14,6 +15,7 @@ const config: Config = {
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
       colors: {
+        ...colors,
         primary: "#161819",
         secondary: " #7B61FF",
       },
@@ -22,6 +24,20 @@ const config: Config = {
       },
     },
   },
+  safelist: [
+    "bg-gray-100",
+    "bg-green-100",
+    "bg-orange-100",
+    "bg-pink-100",
+    "bg-purple-100",
+    "bg-blue-100",
+    "text-gray-600",
+    "text-green-600",
+    "text-orange-600",
+    "text-pink-600",
+    "text-purple-600",
+    "text-blue-600",
+  ],
   plugins: [],
 };
 export default config;
