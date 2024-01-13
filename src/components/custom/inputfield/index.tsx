@@ -23,14 +23,25 @@ const InputField: React.FC<InputFieldProps> = ({
       <label htmlFor={id} className="my-2 text-gray-700 text-xl font-medium'">
         {label}
       </label>
-      <input
-        type={type}
-        id={id}
-        value={value}
-        onChange={onChange}
-        className="border border-black/10 rounded-md px-2 py-3   text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-        placeholder={placeholder}
-      />
+      {type === "tel" ? (
+        <input
+          type="tel"
+          id={id}
+          value={value}
+          onChange={onChange}
+          className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+          placeholder={placeholder}
+        />
+      ) : (
+        <input
+          type={type}
+          id={id}
+          value={value}
+          onChange={onChange}
+          className="border border-black/10 rounded-md px-2 py-3   text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+          placeholder={placeholder}
+        />
+      )}
     </div>
   );
 };

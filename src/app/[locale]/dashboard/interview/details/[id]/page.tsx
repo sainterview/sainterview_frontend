@@ -1,5 +1,5 @@
 import Header from "@/components/custom/header/Header";
-import { StatsCard } from "../../../reports/page";
+import StatsCard from "@/components/custom/statsCard";
 import React from "react";
 import { CustomTab } from "./_components/CustomTab";
 

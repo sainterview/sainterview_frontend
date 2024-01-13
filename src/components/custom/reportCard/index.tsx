@@ -17,7 +17,7 @@ const index = ({ title, id, persons, color = "#000" }: Props) => {
   return (
     <div className="p-4 w-[400px] shadow-custom-md rounded-xl ">
       <div className="flex justify-between items-center w-full">
-        <h2 className={`text-xl font-bold text-[${color}] `}>{title}</h2>
+        <h2 className={`text-xl font-bold  text-black`}>{title}</h2>
         <p className="text-gray-500 underline">View More</p>
       </div>
 
@@ -43,9 +43,7 @@ const index = ({ title, id, persons, color = "#000" }: Props) => {
                 </button>
               </div>
             </div>
-            <p
-              className={`px-4 py-2 bg-[${color}]   text-xl font-bold text-white`}
-            >
+            <p className={`px-4 py-2 bg-black   text-xl font-bold text-white`}>
               {person.score}
             </p>
           </div>

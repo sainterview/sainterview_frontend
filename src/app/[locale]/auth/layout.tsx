@@ -1,0 +1,17 @@
+"use client";
+import { DataProvider } from "@/context/CreateInterviewContext";
+
+import { usePathname } from "next/navigation";
+
+export default function RootLayout(props: any) {
+  const pathname = usePathname();
+  const shouldShowModal = pathname.includes("/new-company-info/");
+  return (
+    <main className="flex">
+      <div className="overflow-y-auto h-full">
+        {props.children}
+        {props.modals}
+      </div>
+    </main>
+  );
+}
