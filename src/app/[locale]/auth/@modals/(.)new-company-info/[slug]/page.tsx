@@ -14,7 +14,7 @@ const componentsMap: ComponentsMap = {
   "terms-and-conditions": TermsAndConditions,
   "personal-information": PersonalInformation,
   "organisation-information": OrganisationInformation,
-  "verify-otp": VerifyOTP,
+  "verify-email": VerifyOTP,
 };
 
 export default function PhotoModal({

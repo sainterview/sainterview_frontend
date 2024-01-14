@@ -7,10 +7,10 @@ type Props = {};
 
 const PersonalInformation = (props: Props) => {
   const router = useRouter();
-  const handleBack = () => router.back();
-  const handleSave = () => {
-    router.push("/auth/new-company-info/terms-and-conditions");
-  };
+  // const handleBack = () => router.back();
+  // const handleSave = () => {
+  //   router.push("/auth/new-company-info/terms-and-conditions");
+  // };
   return (
     <>
       <div className="w-full text-start mb-3 text-4xl font-bold text-black">
@@ -102,7 +102,7 @@ const PersonalInformation = (props: Props) => {
       <div className="absolute bottom-8 left-0 right-0  flex justify-end px-8">
         <button
           className="bg-black rounded-full text-white text-xl font-medium py-3 px-4 hover:bg-black/70"
-          onClick={handleSave}
+          // onClick={handleSave}
         >
           Save & Continue
         </button>
