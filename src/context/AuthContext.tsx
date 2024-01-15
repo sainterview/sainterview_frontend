@@ -19,6 +19,7 @@ type AuthState = {
   orgType: string | null;
   orgDateFounded: string | null;
   orgEmployees: string | null;
+  orgAddress: string | null;
   personalName: string | null;
   personalTitle: string | null;
   personalEmail: string | null;
@@ -34,6 +35,19 @@ type AuthContextType = {
     useCase: string,
   ) => void;
   verifyOTP: (otp: string) => Promise<boolean>;
+  updateCompanyInfo: (
+    name: string,
+    type: string,
+    date: string,
+    employees: string,
+    orgAddress: string,
+  ) => void;
+  updatePersonalInfo: (
+    name: string,
+    title: string,
+    email: string,
+    mobile: string,
+  ) => void;
   forgotPassword: (email: string) => void;
 };
 
@@ -54,6 +68,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     orgType: null,
     orgDateFounded: null,
     orgEmployees: null,
+    orgAddress: null,
     personalName: null,
     personalTitle: null,
     personalEmail: null,
@@ -177,11 +192,45 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Implement forgot password logic
   };
 
+  const updateCompanyInfo = (
+    name: string,
+    type: string,
+    date: string,
+    employees: string,
+    orgAddress: string,
+  ) => {
+    setState({
+      ...state,
+      orgName: name,
+      orgType: type,
+      orgDateFounded: date,
+      orgEmployees: employees,
+      orgAddress: orgAddress,
+    });
+  };
+
+  const updatePersonalInfo = (
+    name: string,
+    title: string,
+    email: string,
+    mobile: string,
+  ) => {
+    setState({
+      ...state,
+      personalName: name,
+      personalTitle: title,
+      personalEmail: email,
+      personalMobile: mobile,
+    });
+  };
+
   const contextValue: AuthContextType = {
     state,
     login,
     signup,
     verifyOTP,
+    updateCompanyInfo,
+    updatePersonalInfo,
     forgotPassword,
   };
 

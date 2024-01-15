@@ -1,8 +1,9 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import InputField from "@/components/custom/inputfield";
 import Dropdown from "@/components/custom/dropdown";
+import { useAuth } from "@/context/AuthContext";
 
 type Props = {};
 
@@ -38,11 +39,46 @@ const employeeOptions = [
 ];
 
 const OrganisationInformation = (props: Props) => {
+  const [organizationType, setOrganizationType] = React.useState<string>(
+    "Sole Proprietorship",
+  );
+  const [employeeCount, setEmployeeCount] =
+    React.useState<string>("1-10 employees");
+  const [address, setAddress] = React.useState<string>("");
+  const [dateOfFormation, setDateOfFormation] = React.useState<string>("");
+  const [name, setName] = React.useState<string>("");
+  const [error, setError] = React.useState("");
   const router = useRouter();
+  const { state, updateCompanyInfo } = useAuth();
   const handleBack = () => router.back();
   const handleSave = () => {
-    router.push("/auth/new-company-info/personal-information");
+    setError("");
+    // validate data
+    if (name === "") {
+      setError("Please enter a valid name");
+      return;
+    }
+    if (address === "") {
+      setError("Please enter a valid address");
+      return;
+    }
+    if (dateOfFormation === "") {
+      setError("Please enter a valid date");
+      return;
+    }
+    updateCompanyInfo(
+      name,
+      organizationType,
+      dateOfFormation,
+      employeeCount,
+      address,
+    );
   };
+
+  useEffect(() => {
+    console.log(state);
+    router.push("/auth/new-company-info/personal-information");
+  }, [state]);
 
   return (
     <>
@@ -59,14 +95,14 @@ const OrganisationInformation = (props: Props) => {
             label="Organisation Name"
             id="designation"
             type="text"
-            value={"Levantate Labs Pvt Ltd"}
-            onChange={(event) => console.log(event.target.value)}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             placeholder="Levantate Labs Pvt Ltd"
           />
           <Dropdown
             options={organizationTypes}
-            defaultValue={organizationTypes[2].label}
-            onStateChange={() => {}}
+            defaultValue={organizationType}
+            onStateChange={(value) => setOrganizationType(value)}
             label="Organisation Type"
           />
           <div className="mt-4">
@@ -75,6 +111,8 @@ const OrganisationInformation = (props: Props) => {
             </label>
             <textarea
               id="description"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
               className="border border-black/10 rounded-md px-2 py-3 h-32  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
           </div>
@@ -84,18 +122,21 @@ const OrganisationInformation = (props: Props) => {
             label="Date Of Formation"
             id="formation_date"
             type="date"
-            value={"2021-08-01"}
-            onChange={(event) => console.log(event.target.value)}
+            value={dateOfFormation}
+            onChange={(event) => setDateOfFormation(event.target.value)}
             placeholder="Software Analyst"
           />
           <Dropdown
             options={employeeOptions}
-            defaultValue={employeeOptions[2].label}
-            onStateChange={() => {}}
+            defaultValue={employeeCount}
+            onStateChange={(value) => setEmployeeCount(value)}
             label="No Of Employees"
           />
         </div>
       </div>
+
+      <div className="text-center mt-5 text-red-600">{error}</div>
+
       <div className="absolute bottom-8 left-0 right-0  flex justify-end px-8">
         <button
           className="bg-black rounded-full text-white text-xl font-medium py-3 px-4 hover:bg-black/70"
