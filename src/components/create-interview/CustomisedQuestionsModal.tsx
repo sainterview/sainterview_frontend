@@ -25,7 +25,7 @@ const CustomisedQuestionsModal = (props: Props) => {
       <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-2">
         <h2 className="flex">Create a Job Interview</h2>
       </div>
-      <div className="grid grid-cols-2 max-w-screen-xl mx-auto pt-6">
+      <div className="grid grid-cols-2 pt-6">
         <div className="flex space-x-3 px-8">
           <div>
             <p className="text-gray-600 font-semibold text-xl">

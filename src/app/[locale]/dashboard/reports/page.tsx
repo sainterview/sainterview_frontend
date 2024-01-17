@@ -1,6 +1,7 @@
 "use client";
 import ReportCard from "@/components/custom/reportCard";
 import StatsCard from "@/components/custom/statsCard";
+import { IconCalendarMonth, IconPlus } from "@tabler/icons-react";
 import React from "react";
 
 type Props = {};
@@ -135,7 +136,7 @@ const Page = (props: Props) => {
 
   return (
     <>
-      <div className="flex  items-start justify-evenly mt-12 flex-wrap">
+      {/* <div className="flex  items-start justify-evenly mt-12 flex-wrap">
         {interviewStats.map((item, index) => {
           return <StatsCard key={index} {...item} />;
         })}
@@ -152,16 +153,15 @@ const Page = (props: Props) => {
         <button className="px-5 py-2 rounded-lg text-white font-bold bg-[#21272A]">
           Download Report
         </button>
-      </div>
-      <div className="my-5">
+      </div> */}
+      {/* <div className="my-5">
         <div className="flex flex-wrap gap-5 p-5">
           {dummyInterviewData.map((interview) => (
             <button
-              className={`px-4 py-2   rounded-full font-bold ${
-                selected == interview.id
+              className={`px-4 py-2   rounded-full font-bold ${selected == interview.id
                   ? "bg-gray-500 text-white"
                   : "text-gray-500 border border-gray-500"
-              }`}
+                }`}
               key={interview.id}
               onClick={() => setSelected(interview.id)}
             >
@@ -170,9 +170,9 @@ const Page = (props: Props) => {
           ))}
           <button className="underline">View All</button>
         </div>
-      </div>
+      </div> */}
 
-      <div className="mb-11">
+      {/* <div className="mb-11">
         {dummyInterviewData2.map((item) => (
           <div className="flex gap-8 flex-wrap" key={item.id}>
             {item.id === selected &&
@@ -187,6 +187,20 @@ const Page = (props: Props) => {
               ))}
           </div>
         ))}
+      </div> */}
+      <div className="w-full h-full flex items-center justify-center">
+        <div>
+          <div className="flex  text-gray-500">
+            <IconCalendarMonth size={70} stroke={1.5} color="currentColor" />
+            <p className="text-5xl text-gray-500 font-semibold">
+              Create Your First <br /> Interview Now{" "}
+            </p>
+          </div>
+          <button className="w-full mt-4 px-3 py-2 bg-black font-semibold text-white rounded-full h-12 text-xl flex space-x-3 justify-center items-center">
+            <IconPlus />
+            Create
+          </button>
+        </div>
       </div>
     </>
   );

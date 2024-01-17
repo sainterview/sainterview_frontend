@@ -29,7 +29,7 @@ export default function PhotoModal({
   const Component = componentsMap[slug] || (() => <Modal>fdlk</Modal>);
 
   return (
-    <Modal>
+    <Modal type="interview">
       <Component />
     </Modal>
   );

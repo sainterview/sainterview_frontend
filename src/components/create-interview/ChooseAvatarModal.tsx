@@ -71,7 +71,7 @@ const ChooseAvatarModal = (props: Props) => {
           Back
         </button>
         <Link
-          href="/dashboard/popups/add-participants"
+          href="/dashboard/"
           className="px-4 py-2 rounded-full text-white bg-black text-xl font-semibold"
         >
           Next

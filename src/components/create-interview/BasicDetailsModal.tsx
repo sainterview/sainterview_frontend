@@ -72,7 +72,7 @@ const BasicDetailsModal = (props: Props) => {
 
   return (
     <>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black">
+      <div className="w-full text-start mb-3 text-3xl font-bold text-black max-w-screen-xl mx-auto">
         <h2 className="flex">
           <IconArrowLeft className="ml-2 h-10 w-10 " aria-hidden="true" />{" "}
           Create a Job Interview

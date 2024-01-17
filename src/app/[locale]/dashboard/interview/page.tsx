@@ -155,7 +155,7 @@ function InterviewCard({
 }: InterviewCardProps) {
   return (
     <Link
-      href={"/dashboard/interview/interview-details/" + id}
+      href={"/dashboard/interview/details/" + id}
       className="p-4 rounded-md shadow-md flex flex-col gap-2 min-w-[350px] max-w-[350px] min-h-[280px] max-h-[300px]"
     >
       <Badge
