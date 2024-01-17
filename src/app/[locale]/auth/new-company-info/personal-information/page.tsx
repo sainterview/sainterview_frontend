@@ -2,6 +2,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import InputField from "@/components/custom/inputfield";
+import Link from "next/link";
 
 type Props = {};
 
@@ -100,12 +101,13 @@ const PersonalInformation = (props: Props) => {
         </div>
       </div> */}
       <div className="absolute bottom-8 left-0 right-0  flex justify-end px-8">
-        <button
+        <Link
+          href={"/dashboard"}
           className="bg-black rounded-full text-white text-xl font-medium py-3 px-4 hover:bg-black/70"
           // onClick={handleSave}
         >
           Save & Continue
-        </button>
+        </Link>
       </div>
     </>
   );
