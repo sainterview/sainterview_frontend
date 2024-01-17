@@ -105,7 +105,7 @@ const VerifyOTP: React.FC<VerifyOTPProps> = () => {
           ))}
         </form>
         <p className="text-gray-600 text-sm mt-1">
-          Didn't receive the code?{" "}
+          Didn&apos;t receive the code?{" "}
           <span className="text-primary cursor-pointer">Resend</span>
         </p>
         <p className="text-sm text-red-600 mt-3">{error}</p>

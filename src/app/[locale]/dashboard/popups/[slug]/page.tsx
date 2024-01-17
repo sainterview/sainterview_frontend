@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import PhotoCard from "@/components/custom/modal/PhotoCard";
-
 export default function PhotoPage({
   params: { id: slug },
 }: {

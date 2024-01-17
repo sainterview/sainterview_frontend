@@ -15,7 +15,7 @@ export default function CompleteListCard() {
       </div>
       <div className="flex-1 flex items-center justify-end gap-3">
         {tabList.slice(1).map(({ color, name }) => (
-          <div className="flex flex-col gap-1 items-center flex-1">
+          <div className="flex flex-col gap-1 items-center flex-1" key={name}>
             <span className={`text-${color}-600 font-bold`}>{name}</span>
             <div
               className={`px-5 py-5 flex flex-col items-center max-w-fit bg-${color}-100 rounded-md shadow text-${color}-600`}

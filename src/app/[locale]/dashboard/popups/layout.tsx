@@ -1,14 +1,9 @@
-export default function PopupsLayout({
-  children,
-  modal,
-}: {
-  children: React.ReactNode;
-  modal: React.ReactNode;
-}) {
+import React from "react";
+export default function RootLayout(props: any) {
   return (
     <>
-      {children}
-      {modal}
+      {props.children}
+      {props.modal}
     </>
   );
 }
