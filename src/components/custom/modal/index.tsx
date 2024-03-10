@@ -9,9 +9,11 @@ import Link from "next/link";
 export default function Modal({
   children,
   type = "auth",
+  bottomBar,
 }: {
   children: React.ReactNode;
   type?: string;
+  bottomBar?: React.ReactNode;
 }) {
   const router = useRouter();
   const handleClose = () => router.back();
@@ -71,6 +73,9 @@ export default function Modal({
                     />
                   </Link> */}
                   {children}
+                  <div className="absolute bottom-0 left-0 right-0 py-4 px-6 bg-white border-t-2 border-gray-700">
+                    {bottomBar}
+                  </div>
                 </div>
               </Dialog.Panel>
             </Transition.Child>

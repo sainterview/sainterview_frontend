@@ -76,8 +76,9 @@ const OrganisationInformation = (props: Props) => {
   };
 
   useEffect(() => {
-    console.log(state);
-    router.push("/auth/new-company-info/personal-information");
+    if (state.loggedIn) {
+      router.push("/auth/new-company-info/personal-information");
+    }
   }, [state]);
 
   return (

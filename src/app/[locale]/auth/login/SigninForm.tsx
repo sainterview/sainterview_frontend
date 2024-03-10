@@ -14,17 +14,18 @@ type Props = {};
 const SigninForm = (props: Props) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState({ email: "", password: "" });
+  const [error, setError] = useState({ email: "", password: "", general: "" });
   const { state, login } = useAuth();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError({ email: "", password: "" });
+    setError({ email: "", password: "", general: "" });
     if (email === "" || password === "") {
       setError({
         email: "Please enter your email",
         password: "Please enter your password",
+        general: "",
       });
       return;
     }
@@ -38,8 +39,9 @@ const SigninForm = (props: Props) => {
       if (state.error.toLowerCase().includes("password")) {
         setError({ ...error, password: state.error });
       } else if (state.error.toLowerCase().includes("email")) {
-        console.log("email");
         setError({ ...error, email: state.error });
+      } else {
+        setError({ ...error, general: state.error });
       }
     }
 
@@ -68,6 +70,8 @@ const SigninForm = (props: Props) => {
           type="password"
           custom_error={error.password}
         />
+
+        <p className="mt-2 text-red-400">{error.general}</p>
         <div>
           <button
             type="submit"

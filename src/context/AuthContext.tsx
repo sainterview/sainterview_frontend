@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 
 type AuthState = {
   loggedIn: boolean;
-  username: string | null;
+  email: string | null;
   error: string | null;
   name: string | null;
   orgName: string | null;
@@ -61,7 +61,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const router = useRouter();
   const [state, setState] = useState<AuthState>({
     loggedIn: false,
-    username: null,
+    email: null,
     error: null,
     name: null,
     orgName: null,
@@ -75,12 +75,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     personalMobile: null,
   });
 
-  const login = (username: string, password: string) => {
+  const login = (email: string, password: string) => {
+    console.log("Logging In");
     axios
       .post(
-        `${API_BASE_URL}auth/login`,
+        `${API_BASE_URL}/login`,
         {
-          username: username,
+          email: email,
           password: password,
         },
         {
@@ -90,35 +91,38 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         },
       )
       .then((response) => {
+        console.log("Login Sucess");
         localStorage.setItem("jwtToken", response.data.token);
         setState({
           ...state,
           loggedIn: true,
-          username: username,
+          email: email,
           error: null,
         });
+        router.push("/dashboard");
       })
       .catch((error) => {
+        console.log(error.response);
         setState({
           ...state,
           loggedIn: false,
-          username: null,
+          email: null,
           error: error.response.data.message || "Something went wrong",
         });
       });
   };
 
   const signup = (
-    username: string,
+    name: string,
     password: string,
     email: string,
     useCase: string,
   ) => {
     axios
       .post(
-        `${API_BASE_URL}auth/signup`,
+        `${API_BASE_URL}/organization`,
         {
-          username: username,
+          name: name,
           password: password,
           email: email,
           useCase: useCase,
@@ -135,7 +139,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setState({
           ...state,
           loggedIn: false,
-          username: username,
+          email: email,
           personalEmail: email,
           error: null,
         });
@@ -145,7 +149,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setState({
           ...state,
           loggedIn: false,
-          username: null,
+          email: null,
           error: error.response.data.message || "Something went wrong",
         });
       });
@@ -153,7 +157,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const verifyOTP = async (otp: string): Promise<boolean> => {
     try {
       const response = await axios.post(
-        `${API_BASE_URL}auth/verify-email`,
+        `${API_BASE_URL}/auth/verify-email`,
         {
           email: state.personalEmail,
           otp: otp,
@@ -169,7 +173,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setState({
         ...state,
         loggedIn: true,
-        username: state.username,
+        email: state.email,
         error: null,
       });
 
@@ -180,7 +184,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setState({
         ...state,
         loggedIn: false,
-        username: null,
+        email: null,
         error: (error as any).response?.data.message || "Something went wrong",
       });
 
@@ -222,6 +226,28 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       personalEmail: email,
       personalMobile: mobile,
     });
+    axios
+      .post(
+        `${API_BASE_URL}/add-organization-details`,
+        {
+          personalName: state.personalName,
+          personalTitle: state.personalTitle,
+          personalEmail: state.personalEmail,
+          personalMobile: state.personalMobile,
+          orgName: state.orgName,
+          orgType: state.orgType,
+          orgDateFounded: state.orgDateFounded,
+          orgEmployees: state.orgEmployees,
+          orgAddress: state.orgAddress,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      )
+      .then()
+      .catch();
   };
 
   const contextValue: AuthContextType = {

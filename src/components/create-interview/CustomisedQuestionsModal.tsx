@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState, useRef } from "react";
 import CustomFileUpload from "../custom/fileUpload";
 import InputField from "../custom/inputfield";
 import {
@@ -9,24 +9,90 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 
-type Props = {};
+type Question = {
+  question: string;
+  answer: string;
+};
 
-const CustomisedQuestionsModal = (props: Props) => {
-  const [fileBlob, setFileBlob] = React.useState<string | null>(null);
+const CustomisedQuestionsModal: React.FC = () => {
+  const [fileBlob, setFileBlob] = useState<string | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [queAns, setQueAns] = useState<Question>({
+    question: "",
+    answer: "",
+  });
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
   const handleFileChange = (file: File) => {
-    // Handle the file, e.g., upload it, process it, etc.
-    // For now, just update the fileBlob state
     setFileBlob(URL.createObjectURL(file));
-    console.log(fileBlob);
   };
+
+  const addQuestion = () => {
+    // Check for empty fields before adding the question
+    if (!queAns.answer.trim() || !queAns.question.trim()) {
+      alert("Please fill out both question and answer fields before adding.");
+      return;
+    }
+    // Check if the question is already in the list
+    const isQuestionDuplicate = questions.some(
+      (q) => q.question.toLowerCase() === queAns.question.toLowerCase(),
+    );
+    if (isQuestionDuplicate) {
+      alert(
+        "This question already exists in the list. Please enter a different question.",
+      );
+      return;
+    }
+
+    // Add the question to the list
+    setQuestions([
+      ...questions,
+      { question: queAns.question, answer: queAns.answer },
+    ]);
+    // Clear the input fields after adding the question
+    setQueAns({
+      answer: "",
+      question: "",
+    });
+  };
+
+  const handlePrevQuestion = () => {
+    if (currentQuestionIndex != 0) {
+      setCurrentQuestionIndex((prevIndex) => prevIndex - 1);
+      setQueAns({
+        question: questions[currentQuestionIndex].question,
+        answer: questions[currentQuestionIndex].answer,
+      });
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex! > questions.length) {
+      setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
+      setQueAns({
+        question: questions[currentQuestionIndex].question,
+        answer: questions[currentQuestionIndex].answer,
+      });
+    }
+  };
+
+  const handleDeleteQuestion = () => {
+    const updatedQuestions = [...questions];
+    updatedQuestions.splice(currentQuestionIndex, 1);
+    setQuestions(updatedQuestions);
+
+    setCurrentQuestionIndex((prevIndex) =>
+      Math.min(updatedQuestions.length - 1, prevIndex),
+    );
+  };
+
   return (
     <div>
       <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-2">
         <h2 className="flex">Create a Job Interview</h2>
       </div>
-      <div className="grid grid-cols-2 pt-6">
-        <div className="flex space-x-3 px-8">
+      <div className="col-span-2 my-2 shadow-custom-md mx-4 rounded-2xl p-4">
+        <div className="flex space-x-3 px-8 flex-wrap items-center justify-center md:justify-start">
           <div>
             <p className="text-gray-600 font-semibold text-xl">
               Check Cultural Fit
@@ -48,64 +114,69 @@ const CustomisedQuestionsModal = (props: Props) => {
             />
           </div>
         </div>
+
         <div className="col-span-2 text-start mt-5">
           <h3 className="my-1 text-gray-700 text-xl font-medium">
             Customized Questions
           </h3>
         </div>
-        <div className="col-span-2 my-2 shadow-custom-md mx-4 rounded-2xl p-4">
-          <InputField
-            label="Question"
-            id="question"
-            type="text"
-            value=""
-            onChange={(event) => {}}
-            placeholder="Type Your Question Here"
+
+        <InputField
+          label="Question"
+          id="question"
+          type="text"
+          value={queAns.question}
+          onChange={(e) => setQueAns({ ...queAns, question: e.target.value })}
+          placeholder="Type Your Question Here"
+        />
+
+        <div>
+          <label className="my-2 text-gray-700 text-xl font-medium">
+            Answer
+          </label>
+          <textarea
+            id="description"
+            className="border border-black/10 rounded-md px-2 py-3 h-32 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+            value={queAns.answer}
+            onChange={(e) => setQueAns({ ...queAns, answer: e.target.value })}
           />
-
-          <div>
-            <label className="my-2 text-gray-700 text-xl font-medium'">
-              Answer
-            </label>
-            <textarea
-              id="description"
-              className="border border-black/10 rounded-md px-2 py-3 h-32  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-            />
-          </div>
-
-          <div className="w-full flex justify-between items-center px-6 my-3">
-            <div>
-              <button className="px-3 py-2 font-medium text-white rounded-full bg-black">
-                Add Question
-              </button>
-            </div>
-            <div className="flex items-center space-x-6">
-              <button className="p-1 border border-black rounded-full">
-                <IconArrowNarrowLeft size={28} />{" "}
-              </button>
-              <p className="text-black text-xl">1/1</p>
-              <button className="p-1 border border-black rounded-full">
-                <IconArrowNarrowRight size={28} />{" "}
-              </button>
-            </div>
-            <div>
-              <button className="text-red-500 flex items-center ">
-                <IconTrash size={28} className="text-red-500 mr-2" /> Delete
-              </button>
-            </div>
-          </div>
         </div>
-      </div>
-      <div className="flex justify-center items-center space-x-5 mt-4">
-        <button className="border-gray-500 border text-black font-semibold text-xl rounded-full px-4 py-2">
-          Back
-        </button>
-        <Link
-          href="/dashboard/popups/add-custom-interview-remarks"
-          className="px-4 py-2 rounded-full text-white bg-black text-2xl font-semibold"
-        >
-          Next
-        </Link>
+
+        <div className="w-full flex justify-between items-center px-6 my-3  md:flex-row flex-col-reverse space-y-6 md:space-y-0">
+          <div>
+            <button
+              className="px-3 py-2 font-medium text-white rounded-full bg-black w-full md:w-auto"
+              onClick={addQuestion}
+            >
+              Add Question
+            </button>
+          </div>
+          <div className="flex items-center space-x-6">
+            <button
+              className="p-1 border border-black rounded-full"
+              onClick={handlePrevQuestion}
+            >
+              <IconArrowNarrowLeft size={28} />
+            </button>
+            <p className="text-black text-xl">{`${currentQuestionIndex + 1}/${
+              questions.length
+            }`}</p>
+            <button
+              className="p-1 border border-black rounded-full"
+              onClick={handleNextQuestion}
+            >
+              <IconArrowNarrowRight size={28} />
+            </button>
+          </div>
+          {/* <div> */}
+          {/* <button
+              className="text-red-500 flex items-center"
+              onClick={handleDeleteQuestion}
+            >
+              <IconTrash size={28} className="text-red-500 mr-2" /> Delete
+            </button> */}
+          {/* </div> */}
+        </div>
       </div>
     </div>
   );

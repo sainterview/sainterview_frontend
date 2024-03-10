@@ -67,14 +67,6 @@ const ChooseTypeModal = (props: Props) => {
           </div>
         ))}
       </div>
-      <div className="justify-self-end align-bottom w-full flex justify-center">
-        <Link
-          href="/dashboard/popups/basic-interview-details"
-          className="px-4 py-2 rounded-full text-white bg-black text-2xl font-semibold"
-        >
-          Next
-        </Link>
-      </div>
     </>
   );
 };

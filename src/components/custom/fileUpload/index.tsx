@@ -51,9 +51,9 @@ const CustomFileUpload: React.FC<CustomFileUploadProps> = ({
             <span className="font-semibold">Click to upload</span> or drag and
             drop
           </p>
-          <p className="text-xs text-gray-500">
+          {/* <p className="text-xs text-gray-500">
             SVG, PNG, JPG or GIF (MAX. {width}x{height}px)
-          </p>
+          </p> */}
         </div>
         <input
           id="dropzone-file"

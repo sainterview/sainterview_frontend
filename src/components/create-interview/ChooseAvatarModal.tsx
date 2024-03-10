@@ -3,38 +3,89 @@ import React from "react";
 import Image from "next/image";
 import AvatarImg from "@/assets/images/avatar.png";
 import Link from "next/link";
+import useSWR from "swr";
+import { API_BASE_URL } from "@/utils/config";
+import axios from "axios";
 
 type Props = {};
 
 const ChooseAvatarModal = (props: Props) => {
-  const [selectedAvatar, setSelectedAvatar] = React.useState(1);
+  const [selectedAvatar, setSelectedAvatar] = React.useState("");
+  const fetcher = (url: string) => axios.get(url).then((res) => res.data);
+  const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
 
-  const avatarList = [
-    {
-      id: 1,
-      img: AvatarImg,
-    },
-    {
-      id: 2,
-      img: AvatarImg,
-    },
-    {
-      id: 3,
-      img: AvatarImg,
-    },
-    {
-      id: 4,
-      img: AvatarImg,
-    },
-    {
-      id: 5,
-      img: AvatarImg,
-    },
-    {
-      id: 6,
-      img: AvatarImg,
-    },
-  ];
+  console.log(data, error, isLoading);
+
+  if (isLoading || !data) {
+    return (
+      <section className="bg-white ">
+        <div className="container px-6 py-10 mx-auto animate-pulse">
+          <h1 className="w-48 h-2 mx-auto bg-gray-200 rounded-lg  "></h1>
+
+          <p className="w-64 h-2 mx-auto mt-4 bg-gray-200 rounded-lg  "></p>
+          <p className="w-64 h-2 mx-auto mt-4 bg-gray-200 rounded-lg sm:w-80  "></p>
+
+          <div className="grid grid-cols-1 gap-8 mt-8 xl:mt-12 xl:gap-12 sm:grid-cols-2 xl:grid-cols-4 lg:grid-cols-3">
+            <div className="w-full ">
+              <div className="w-full h-64 bg-gray-300 rounded-lg   "></div>
+
+              <h1 className="w-56 h-2 mt-4 bg-gray-200 rounded-lg  "></h1>
+              <p className="w-24 h-2 mt-4 bg-gray-200 rounded-lg  "></p>
+            </div>
+
+            <div className="w-full ">
+              <div className="w-full h-64 bg-gray-300 rounded-lg   "></div>
+
+              <h1 className="w-56 h-2 mt-4 bg-gray-200 rounded-lg  "></h1>
+              <p className="w-24 h-2 mt-4 bg-gray-200 rounded-lg  "></p>
+            </div>
+
+            <div className="w-full ">
+              <div className="w-full h-64 bg-gray-300 rounded-lg   "></div>
+
+              <h1 className="w-56 h-2 mt-4 bg-gray-200 rounded-lg  "></h1>
+              <p className="w-24 h-2 mt-4 bg-gray-200 rounded-lg  "></p>
+            </div>
+
+            <div className="w-full ">
+              <div className="w-full h-64 bg-gray-300 rounded-lg   "></div>
+
+              <h1 className="w-56 h-2 mt-4 bg-gray-200 rounded-lg  "></h1>
+              <p className="w-24 h-2 mt-4 bg-gray-200 rounded-lg  "></p>
+            </div>
+
+            <div className="w-full ">
+              <div className="w-full h-64 bg-gray-300 rounded-lg   "></div>
+
+              <h1 className="w-56 h-2 mt-4 bg-gray-200 rounded-lg  "></h1>
+              <p className="w-24 h-2 mt-4 bg-gray-200 rounded-lg  "></p>
+            </div>
+
+            <div className="w-full ">
+              <div className="w-full h-64 bg-gray-300 rounded-lg   "></div>
+
+              <h1 className="w-56 h-2 mt-4 bg-gray-200 rounded-lg  "></h1>
+              <p className="w-24 h-2 mt-4 bg-gray-200 rounded-lg  "></p>
+            </div>
+
+            <div className="w-full ">
+              <div className="w-full h-64 bg-gray-300 rounded-lg   "></div>
+
+              <h1 className="w-56 h-2 mt-4 bg-gray-200 rounded-lg  "></h1>
+              <p className="w-24 h-2 mt-4 bg-gray-200 rounded-lg  "></p>
+            </div>
+
+            <div className="w-full ">
+              <div className="w-full h-64 bg-gray-300 rounded-lg   "></div>
+
+              <h1 className="w-56 h-2 mt-4 bg-gray-200 rounded-lg  "></h1>
+              <p className="w-24 h-2 mt-4 bg-gray-200 rounded-lg  "></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div>
@@ -47,35 +98,27 @@ const ChooseAvatarModal = (props: Props) => {
       </h2>
 
       <div className="flex items-center justify-center flex-wrap gap-6 overflow-y-scroll px-11 max-w-screen-xl mx-auto">
-        {avatarList.map((item, index) => (
+        {data.data.map((item: AvatarInfo) => (
           <button
-            onClick={() => setSelectedAvatar(item.id)}
-            key={index}
+            onClick={() => setSelectedAvatar(item.avatar_id)}
+            key={item.id}
             className={`col-span-1 border-black/40  ${
-              selectedAvatar == item.id
+              selectedAvatar == item.avatar_id
                 ? "border-black bg-gray-400"
                 : "border-dashed bg-gray-50"
-            } border-2 rounded-2xl  flex items-center md:w-[260px] 2xl:w-[270px] hover:bg-gray-400`}
+            } border-2 rounded-2xl  flex items-center md:w-[260px] 2xl:w-[270px] hover:bg-gray-400 flex-col`}
           >
             <Image
-              src={item.img}
+              src={item.thumbnail_path}
               layout="responsive"
               alt=""
               className="h-full"
+              width={300}
+              height={200}
             />
+            {item.name}
           </button>
         ))}
-      </div>
-      <div className="flex justify-center items-center space-x-5 mt-12">
-        <button className="border-gray-500 border text-black font-semibold text-xl rounded-full px-4 py-2">
-          Back
-        </button>
-        <Link
-          href="/dashboard/"
-          className="px-4 py-2 rounded-full text-white bg-black text-xl font-semibold"
-        >
-          Next
-        </Link>
       </div>
     </div>
   );

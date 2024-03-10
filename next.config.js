@@ -20,7 +20,7 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "assets.aboutamazon.com",
+        hostname: "humanavatar-live.s3.amazonaws.com",
         pathname: "**",
       },
     ],
