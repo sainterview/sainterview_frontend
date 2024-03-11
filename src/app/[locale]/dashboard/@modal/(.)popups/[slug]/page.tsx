@@ -12,6 +12,9 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BottomBar from "@/components/create-interview/BottomBar";
+import { useData } from "@/context/CreateInterviewContext";
+import axios from "axios";
+import { API_BASE_URL } from "@/utils/config";
 interface ComponentsMap {
   [key: string]: React.ComponentType<any>;
 }
@@ -33,6 +36,7 @@ export default function PhotoModal({
   const Component = componentsMap[slug] || (() => <Modal>fd</Modal>);
 
   const router = useRouter();
+  const { state, dispatch } = useData();
 
   const getNextRoute = (currentRoute: string) => {
     switch (currentRoute) {
@@ -56,11 +60,49 @@ export default function PhotoModal({
       router.push(nextRoute);
     } else {
       console.log("Add Participants");
+      createInterview();
     }
   };
 
   const onBack = () => {
     router.back();
+  };
+
+  const createInterview = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await axios.post(
+        `${API_BASE_URL}/interview`,
+        {
+          industry: state.basicDetails.industry,
+          job_role: state.basicDetails.jobRole,
+          designation: state.basicDetails.designation,
+          job_level: state.basicDetails.jobLevel,
+          tags: state.basicDetails.parameters,
+          avatar_id: state.avatar,
+          questions: state.customQuestions.customQuestionsList,
+          question_count: state.customQuestions.customQuestionsList?.length,
+          job_description: state.customRemarks.jobdescription,
+          intervıwer_name: state.customRemarks.nameOnScreen,
+          participants: state.invitationDetails.endDate,
+          start_date: state.invitationDetails.startDate,
+          end_date: state.invitationDetails.endDate,
+        },
+        {
+          headers: {
+            Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwMTc5MTE3fQ.oTg3e3m1lvSWr29tgZfFgxr0F7YlmQ2RD7C9mTVg70M`,
+            "Content-Type": "application/json", // Adjust content type if needed
+          },
+        },
+      );
+
+      // Handle success
+      console.log("Interview created successfully:", response.data);
+    } catch (error) {
+      // Handle errors
+      console.error("Error creating interview:", error);
+    }
   };
 
   return (

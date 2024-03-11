@@ -5,25 +5,7 @@ export type CreateInterviewType = {
     department: string;
     jobRole: string;
     designation: string;
-    mode:
-      | "general"
-      | "case-study"
-      | "group-discussion"
-      | "technical"
-      | "hr"
-      | "coding"
-      | "design"
-      | "video"
-      | "audio"
-      | "essay"
-      | "presentation"
-      | "whiteboard"
-      | "file-upload"
-      | "code-pairing"
-      | "quiz"
-      | "survey"
-      | "questionnaire"
-      | "other";
+    mode: "general" | "case-study";
     ratingScale?: "1-5" | "1-10" | "1-100";
     jobLevel?:
       | "entry-level"
@@ -36,13 +18,10 @@ export type CreateInterviewType = {
     parameters: string[];
   };
   customQuestions: {
-    culturalFit?: Blob;
-    jobDescription?: Blob;
-    customQuestionsList?: [string, string][];
+    customQuestionsList?: { question: string; answer: string }[];
   };
   customRemarks: {
-    openingRemarks?: string;
-    closingRemarks?: string;
+    jobdescription?: string;
     nameOnScreen?: string;
     CompanyLogo?: Blob | string;
   };

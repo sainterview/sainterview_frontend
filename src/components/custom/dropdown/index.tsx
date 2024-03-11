@@ -47,7 +47,8 @@ const Dropdown: React.FC<CustomSelectProps> = ({
                 : "text-black bg-transparent border border-black/10"
             }`}
           >
-            {defaultValue}
+            {defaultValue.charAt(0).toUpperCase() + defaultValue.slice(1)}
+
             <IconArrowBadgeUpFilled
               className="-mr-1 ml-2 h-5 w-5 text-gray-400 rotate-180"
               aria-hidden="true"

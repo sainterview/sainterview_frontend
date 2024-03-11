@@ -3,15 +3,42 @@ import React from "react";
 import CustomFileUpload from "../custom/fileUpload";
 import Link from "next/link";
 import InputField from "../custom/inputfield";
+import { useData } from "@/context/CreateInterviewContext";
 
 type Props = {};
 
 const CustomRemarks = (props: Props) => {
   const [fileBlob, setFileBlob] = React.useState<string | null>(null);
+  const [jobDescription, setJobDescription] = React.useState<string>("");
+  const [interviewerName, setInterviewerName] = React.useState<string>("");
+
+  const { state, dispatch } = useData();
+
+  React.useEffect(() => {
+    dispatch({
+      type: "UPDATE_CUSTOM_REMARKS",
+      payload: {
+        jobdescription: jobDescription,
+        nameOnScreen: interviewerName,
+      },
+    });
+  }, [jobDescription, interviewerName]);
 
   const handleFileChange = (file: File) => {
     setFileBlob(URL.createObjectURL(file));
     console.log(fileBlob);
+  };
+
+  const handleJobDescriptionChange = (
+    event: React.ChangeEvent<HTMLTextAreaElement>,
+  ) => {
+    setJobDescription(event.target.value);
+  };
+
+  const handleInterviewerNameChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    setInterviewerName(event.target.value);
   };
   return (
     <div>
@@ -19,9 +46,9 @@ const CustomRemarks = (props: Props) => {
         <h2 className="flex">Create a Job Interview</h2>
       </div>
 
-      <div className="grid grid-cols-2 xl:gap-24 max-w-screen-xl mx-auto">
+      <div className="grid grid-cols-2 xl:gap-24 max-w-screen-xl mx-auto gap-5">
         <div className="space-y-11">
-          <div>
+          {/* <div>
             <label className="my-2 text-gray-700 text-xl font-medium'">
               Custom opening remarks
             </label>
@@ -29,38 +56,39 @@ const CustomRemarks = (props: Props) => {
               id="description"
               className="border border-black/10 rounded-md px-2 py-3 h-32  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
-          </div>
+          </div> */}
           <div>
             <label className="my-2 text-gray-700 text-xl font-medium'">
-              Custom closing remarks
+              Job Description
             </label>
             <textarea
               id="description"
-              className="border border-black/10 rounded-md px-2 py-3 h-32  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+              className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+              value={jobDescription}
+              onChange={handleJobDescriptionChange}
             />
           </div>
         </div>
 
         <div className="space-y-11">
           <div>
+            <p className="text-gray-600 font-semibold text-xl">Company Logo</p>
+            <CustomFileUpload
+              fileBlob={null}
+              width={100}
+              height={52}
+              onFileChange={handleFileChange}
+              layout="fill"
+            />
+          </div>
+          <div>
             <InputField
               label="Interviewer Name"
               placeholder="Enter interviewer name"
               type="text"
               id="interviewerName"
-            />
-          </div>
-
-          <div>
-            <p className="text-gray-600 font-semibold text-xl">
-              Check Cultural Fit
-            </p>
-            <CustomFileUpload
-              fileBlob={null}
-              width={36}
-              height={22}
-              onFileChange={handleFileChange}
-              layout="fill"
+              value={interviewerName}
+              onChange={handleInterviewerNameChange}
             />
           </div>
         </div>

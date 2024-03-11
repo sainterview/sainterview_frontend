@@ -1,32 +1,142 @@
 "use client";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useState } from "react";
+import InputField from "../custom/inputfield";
+import { useData } from "@/context/CreateInterviewContext";
 
 type Props = {};
 
 const InviteModal = (props: Props) => {
   const router = useRouter();
+  const { state, dispatch } = useData();
+
+  // States for start and end dates
+  const [startDate, setStartDate] = useState<Date>(
+    state.invitationDetails.startDate,
+  );
+  const [endDate, setEndDate] = useState<Date>(state.invitationDetails.endDate);
+
+  // State for the list of participants
+  const [participantEmail, setParticipantEmail] = useState<string>("");
+  const [participantEmails, setParticipantEmails] = useState<string[]>(
+    state.invitationDetails.participants,
+  );
+
+  React.useEffect(() => {
+    dispatch({
+      type: "UPDATE_PARTICIPANTS",
+      payload: {
+        participants: participantEmails,
+        startDate: startDate,
+        endDate: endDate,
+      },
+    });
+  }, [participantEmails, startDate, endDate]);
+
+  // Function to handle adding participants from the textarea
+  const handleAddParticipants = (
+    event: React.ChangeEvent<HTMLTextAreaElement>,
+  ) => {
+    const enteredText = event.target.value.trim();
+    if (enteredText.endsWith(",")) {
+      const emails = enteredText.slice(0, -1).split(",");
+      setParticipantEmails((prevEmails) => [...prevEmails, ...emails]);
+      setParticipantEmail("");
+    } else {
+      setParticipantEmail(event.target.value);
+    }
+  };
+
+  const handleRemoveParticipant = (indexToRemove: number) => {
+    setParticipantEmails((prevEmails) =>
+      prevEmails.filter((_, index) => index !== indexToRemove),
+    );
+  };
+
   return (
     <div>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-11">
+      <div className="w-full text-start mb-3 text-3xl font-bold text-black mt-5">
         <h2 className="">Create a Job Interview</h2>
       </div>
 
-      <div className="grid-cols-2 grid max-w-screen-xl mx-auto my-6">
-        <div className="p-4 border-black/20 border ">ojk</div>
-      </div>
-      <div className="flex justify-center items-center space-x-5 mt-12">
-        <button className="border-gray-500 border text-black font-semibold text-xl rounded-full px-4 py-2">
-          Back
-        </button>
-        <a
-          onClick={() => {
-            router.replace("/dashboard/interview");
-          }}
-          className="px-4 py-2 rounded-full text-white bg-black text-xl font-semibold"
-        >
-          Save
-        </a>
+      <div className="grid-cols-2 grid max-w-screen-xl mx-auto my-6 gap-4">
+        <div className="p-4 border-black/20 border rounded-lg space-y-5">
+          <h3 className="text-2xl text-gray-800 font-bold">Schedule</h3>
+
+          <div className="ml-3 space-y-9">
+            <div>
+              <label
+                className="text-xl text-gray-500 font-bold"
+                htmlFor="startDate"
+              >
+                Start Date
+              </label>
+              <input
+                type="date"
+                id="startDate"
+                value={startDate.toISOString().slice(0, 10)}
+                onChange={(e) => setStartDate(new Date(e.target.value))}
+                className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                placeholder={"placeholder"}
+              />
+            </div>
+
+            <div>
+              <label
+                className="text-xl text-gray-500 font-bold"
+                htmlFor="endDate"
+              >
+                End Date
+              </label>
+              <input
+                type="date"
+                id="endDate"
+                value={endDate.toISOString().slice(0, 10)}
+                onChange={(e) => setEndDate(new Date(e.target.value))}
+                className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                placeholder={"placeholder"}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="p-4 border-black/20 border rounded-lg space-y-5">
+          <h3 className="text-2xl text-gray-800 font-bold">Participants</h3>
+          <div className="">
+            <label
+              className="text-xl text-gray-500 font-bold"
+              htmlFor="participantEmails"
+            >
+              Add Participants (comma-separated emails)
+            </label>
+            <textarea
+              id="participantEmails"
+              value={participantEmail}
+              onChange={handleAddParticipants}
+              className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+              placeholder="Enter comma-separated email addresses"
+            />
+          </div>
+          {/* Display the list of participants */}
+          <div className="mt-2">
+            <strong>Participants:</strong>
+            <ul className="flex flex-wrap">
+              {participantEmails.map((email, index) => (
+                <li
+                  key={index}
+                  className="bg-gray-200 m-1 p-1 px-4 flex items-center justify-center rounded-3xl"
+                >
+                  <span className="mr-2">{email.trim()}</span>
+                  <button
+                    onClick={() => handleRemoveParticipant(index)}
+                    className="text-red-500  rounded-full p-1 "
+                  >
+                    x
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   );

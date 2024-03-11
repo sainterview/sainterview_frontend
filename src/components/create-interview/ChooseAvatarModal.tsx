@@ -6,15 +6,20 @@ import Link from "next/link";
 import useSWR from "swr";
 import { API_BASE_URL } from "@/utils/config";
 import axios from "axios";
+import { useData } from "@/context/CreateInterviewContext";
 
 type Props = {};
 
 const ChooseAvatarModal = (props: Props) => {
-  const [selectedAvatar, setSelectedAvatar] = React.useState("");
+  const [selectedAvatar, setSelectedAvatar] = React.useState(0);
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
   const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
 
-  console.log(data, error, isLoading);
+  const { state, dispatch } = useData();
+
+  React.useEffect(() => {
+    dispatch({ type: "UPDATE_AVATAR", payload: selectedAvatar });
+  }, [selectedAvatar]);
 
   if (isLoading || !data) {
     return (
@@ -88,7 +93,7 @@ const ChooseAvatarModal = (props: Props) => {
   }
 
   return (
-    <div>
+    <div className="mb-24">
       <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-11">
         <h2 className="">Create a Job Interview</h2>
       </div>
@@ -100,10 +105,10 @@ const ChooseAvatarModal = (props: Props) => {
       <div className="flex items-center justify-center flex-wrap gap-6 overflow-y-scroll px-11 max-w-screen-xl mx-auto">
         {data.data.map((item: AvatarInfo) => (
           <button
-            onClick={() => setSelectedAvatar(item.avatar_id)}
+            onClick={() => setSelectedAvatar(item.id)}
             key={item.id}
             className={`col-span-1 border-black/40  ${
-              selectedAvatar == item.avatar_id
+              selectedAvatar == item.id
                 ? "border-black bg-gray-400"
                 : "border-dashed bg-gray-50"
             } border-2 rounded-2xl  flex items-center md:w-[260px] 2xl:w-[270px] hover:bg-gray-400 flex-col`}

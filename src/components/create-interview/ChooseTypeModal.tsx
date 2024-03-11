@@ -12,9 +12,10 @@ import { CreateInterviewType } from "@/types/interview-modal";
 type Props = {};
 
 const ChooseTypeModal = (props: Props) => {
-  const [selectedType, setSelectedType] =
-    React.useState<CreateInterviewType["insterviewType"]>("job-interview");
   const { state, dispatch } = useData();
+  const [selectedType, setSelectedType] = React.useState<
+    CreateInterviewType["insterviewType"]
+  >(state.insterviewType);
 
   React.useEffect(() => {
     dispatch({ type: "UPDATE_INTERVIEW_TYPE", payload: selectedType });

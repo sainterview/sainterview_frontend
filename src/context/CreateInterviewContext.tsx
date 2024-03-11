@@ -11,6 +11,18 @@ type Action =
   | {
       type: "UPDATE_INTERVIEW_TYPE";
       payload: CreateInterviewType["insterviewType"];
+    }
+  | {
+      type: "UPDATE_CUSTOM_REMARKS";
+      payload: CreateInterviewType["customRemarks"];
+    }
+  | {
+      type: "UPDATE_AVATAR";
+      payload: string;
+    }
+  | {
+      type: "UPDATE_PARTICIPANTS";
+      payload: CreateInterviewType["invitationDetails"];
     };
 
 type Dispatch = (action: Action) => void;
@@ -31,12 +43,11 @@ const initialInterviewState: CreateInterviewType = {
   },
   customQuestions: {},
   customRemarks: {
-    openingRemarks: "Welcome to the interview!",
-    closingRemarks: "Thank you for your time.",
+    jobdescription: "Thank you for your time.",
     nameOnScreen: "Interviewer",
-    CompanyLogo: "", // Placeholder for Blob data
+    CompanyLogo: "",
   },
-  avatar: 0, // Placeholder for avatar number
+  avatar: 0,
   invitationDetails: {
     startDate: new Date(),
     endDate: new Date(),
@@ -55,6 +66,12 @@ const dataReducer = (
       return { ...state, customQuestions: action.payload };
     case "UPDATE_INTERVIEW_TYPE":
       return { ...state, insterviewType: action.payload };
+    case "UPDATE_CUSTOM_REMARKS":
+      return { ...state, customRemarks: action.payload };
+    case "UPDATE_AVATAR":
+      return { ...state, avatar: action.payload };
+    case "UPDATE_PARTICIPANTS":
+      return { ...state, invitationDetails: action.payload };
     default:
       return state;
   }

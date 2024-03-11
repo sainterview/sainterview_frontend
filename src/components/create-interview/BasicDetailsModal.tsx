@@ -23,9 +23,10 @@ const BasicDetailsModal = (props: Props) => {
   React.useEffect(() => {
     dispatch({ type: "UPDATE_BASIC_DETAILS", payload: data });
   }, [data]);
+  console.log(state);
 
   function handleIndustryChange(industry: string) {
-    setData({ ...data, industry });
+    setData({ ...data, industry: industry });
   }
 
   function handleDepartmentChange(department: string) {

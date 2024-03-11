@@ -8,6 +8,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import Link from "next/link";
+import { useData } from "@/context/CreateInterviewContext";
 
 type Question = {
   question: string;
@@ -17,11 +18,17 @@ type Question = {
 const CustomisedQuestionsModal: React.FC = () => {
   const [fileBlob, setFileBlob] = useState<string | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [isNewQuestionAdded, setIsNewQuestionAdded] = useState(false);
   const [queAns, setQueAns] = useState<Question>({
     question: "",
     answer: "",
   });
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const { state, dispatch } = useData();
+
+  React.useEffect(() => {
+    dispatch({ type: "UPDATE_CUSTOM_QUESTIONS", payload: questions });
+  }, [questions]);
 
   const handleFileChange = (file: File) => {
     setFileBlob(URL.createObjectURL(file));
@@ -57,21 +64,31 @@ const CustomisedQuestionsModal: React.FC = () => {
   };
 
   const handlePrevQuestion = () => {
-    if (currentQuestionIndex != 0) {
+    if (currentQuestionIndex !== 0) {
       setCurrentQuestionIndex((prevIndex) => prevIndex - 1);
       setQueAns({
-        question: questions[currentQuestionIndex].question,
-        answer: questions[currentQuestionIndex].answer,
+        question: questions[currentQuestionIndex - 1].question,
+        answer: questions[currentQuestionIndex - 1].answer,
       });
     }
   };
 
   const handleNextQuestion = () => {
-    if (currentQuestionIndex! > questions.length) {
+    if (currentQuestionIndex === questions.length - 1 && !isNewQuestionAdded) {
+      // Add a new question to the questions array
+      const newQuestion = {
+        question: "New Question",
+        answer: "New Answer",
+      };
+      setQuestions((prevQuestions) => [...prevQuestions, newQuestion]);
+      setIsNewQuestionAdded(true); // Set the flag to true
+    }
+
+    if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
       setQueAns({
-        question: questions[currentQuestionIndex].question,
-        answer: questions[currentQuestionIndex].answer,
+        question: questions[currentQuestionIndex + 1].question,
+        answer: questions[currentQuestionIndex + 1].answer,
       });
     }
   };
@@ -92,7 +109,7 @@ const CustomisedQuestionsModal: React.FC = () => {
         <h2 className="flex">Create a Job Interview</h2>
       </div>
       <div className="col-span-2 my-2 shadow-custom-md mx-4 rounded-2xl p-4">
-        <div className="flex space-x-3 px-8 flex-wrap items-center justify-center md:justify-start">
+        {/* <div className="flex space-x-3 px-8 flex-wrap items-center justify-center md:justify-start">
           <div>
             <p className="text-gray-600 font-semibold text-xl">
               Check Cultural Fit
@@ -113,7 +130,7 @@ const CustomisedQuestionsModal: React.FC = () => {
               onFileChange={handleFileChange}
             />
           </div>
-        </div>
+        </div> */}
 
         <div className="col-span-2 text-start mt-5">
           <h3 className="my-1 text-gray-700 text-xl font-medium">
