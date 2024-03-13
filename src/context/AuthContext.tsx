@@ -79,7 +79,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     console.log("Logging In");
     axios
       .post(
-        `${API_BASE_URL}/login`,
+        `${API_BASE_URL}/organization/authenticate`,
         {
           email: email,
           password: password,
