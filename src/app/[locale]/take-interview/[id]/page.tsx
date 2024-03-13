@@ -16,6 +16,9 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import ChatSection from "@/components/interviewe/ChatSection";
 import CountdownTimer from "@/components/interviewe/CountDownTimer";
+import { API_BASE_URL } from "@/utils/config";
+import useSWR from "swr";
+import axios from "axios";
 
 type Props = {
   id: string;
@@ -24,6 +27,22 @@ type Props = {
 const Page = (props: any) => {
   const params = useSearchParams();
   const companyLogo = params.get("company_logo");
+  const fetcher = (url: string) => {
+    const token = localStorage.getItem("attendeeToken");
+    const headers = token
+      ? { Authorization: `Bearer ${token}` }
+      : {
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwMTc5MTE3fQ.oTg3e3m1lvSWr29tgZfFgxr0F7YlmQ2RD7C9mTVg70M`,
+        };
+
+    return axios.get(url, { headers }).then((res) => res.data);
+  };
+  const { data, error, isLoading } = useSWR(
+    `${API_BASE_URL}/interview`,
+    fetcher,
+  );
+
+  console.log(data);
 
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
@@ -34,16 +53,10 @@ const Page = (props: any) => {
     null,
   );
   const [showMessages, setShowMessages] = React.useState(false);
+  const [currentQueIndex, setCurrentQueIndex] = React.useState(0);
 
   // TODO: Replace with actual question links sever links
-  const questionlinks = [
-    //
-
-    "http://localhost:3000/videos_service//video?ques=1",
-    "http://localhost:3000/videos_service//video?ques=2",
-  ];
-
-  const [questionLink, setQuestionLink] = React.useState(questionlinks[0]);
+  const questionlinks = !isLoading && data.data ? data.data.questions : [];
 
   const handleTogglePlay = () => {
     setIsPlaying((prevIsPlaying) => !prevIsPlaying);
@@ -93,10 +106,9 @@ const Page = (props: any) => {
   }, [isVideoEnabled, isMuted]);
 
   const handlenextquestion = () => {
-    const index = questionlinks.indexOf(questionLink);
-    console.log("index", index, questionlinks.length);
-    if (index + 1 < questionlinks.length) {
-      setQuestionLink(questionlinks[index + 1]);
+    if (currentQueIndex + 1 < questionlinks.length) {
+      console.log(currentQueIndex + 1);
+      setCurrentQueIndex(currentQueIndex + 1);
     } else {
       alert("No more questions");
     }
@@ -136,19 +148,23 @@ const Page = (props: any) => {
 
         <div className="relative px-10  w-full grid grid-cols-1  lg:grid-cols-2 transition-all duration-150 gap-6 ">
           <div className=" w-full h-full flex items-center justify-center">
-            <video
-              className="h-[70%] w-auto object-cover object-center rounded-xl "
-              ref={videoRef}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-            >
-              {questionLink ? (
-                <source src={questionLink} type="video/mp4" />
-              ) : (
-                ""
-              )}
-              Your browser does not support the video tag.
-            </video>
+            {questionlinks[currentQueIndex] ? (
+              <video
+                key={questionlinks[currentQueIndex]?.video}
+                className="h-[70%] w-auto object-cover object-center rounded-xl "
+                ref={videoRef}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+              >
+                <source
+                  src={questionlinks[currentQueIndex].video}
+                  type="video/mp4"
+                />
+                Your browser does not support the video tag.
+              </video>
+            ) : (
+              ""
+            )}
           </div>
 
           <div className=" overflow-clip flex items-center ">

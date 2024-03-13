@@ -69,7 +69,7 @@ const page = (props: Props) => {
         </div>
 
         <Link
-          href=""
+          href="/take-interview/10"
           className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
         >
           Start Interview

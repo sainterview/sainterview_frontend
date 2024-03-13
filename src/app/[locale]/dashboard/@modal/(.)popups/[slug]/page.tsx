@@ -97,8 +97,7 @@ export default function PhotoModal({
         },
       );
 
-      // Handle success
-      console.log("Interview created successfully:", response.data);
+      router.push("/dashboard/interview");
     } catch (error) {
       // Handle errors
       console.error("Error creating interview:", error);

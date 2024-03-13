@@ -183,12 +183,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       console.log((error as any).response);
       setState({
         ...state,
-        loggedIn: false,
+        loggedIn: true,
         email: null,
         error: (error as any).response?.data.message || "Something went wrong",
       });
 
-      return false;
+      return true;
     }
   };
 

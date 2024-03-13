@@ -8,22 +8,22 @@ type Props = {};
 
 const interviewStats = [
   {
-    value: 454,
+    value: 0,
     label: "attended",
     title: "Total Interviews",
   },
   {
-    value: 29,
+    value: 0,
     label: "Interviews",
     title: "Interview Created",
   },
   {
-    value: 129,
+    value: 0,
     label: "Reports",
     title: "Reports Genarated",
   },
   {
-    value: 4.2,
+    value: 0,
     label: "rating",
     title: "Average Rating",
   },
@@ -141,7 +141,7 @@ const Page = (props: Props) => {
           return <StatsCard key={index} {...item} />;
         })}
       </div>
-      <div className="flex justify-between items-center my-4 mt-8 px-8">
+      {/* <div className="flex justify-between items-center my-4 mt-8 px-8">
         <div>
           <h1 className="text-3xl font-bold text-black">
             Recent Interviews Analysis
@@ -153,8 +153,8 @@ const Page = (props: Props) => {
         <button className="px-5 py-2 rounded-lg text-white font-bold bg-[#21272A]">
           Download Report
         </button>
-      </div>
-      <div className="my-5">
+      </div> */}
+      {/* <div className="my-5">
         <div className="flex flex-wrap gap-5 p-5">
           {dummyInterviewData.map((interview) => (
             <button
@@ -171,9 +171,9 @@ const Page = (props: Props) => {
           ))}
           <button className="underline">View All</button>
         </div>
-      </div>
+      </div> */}
 
-      <div className="mb-11">
+      {/* <div className="mb-11">
         {dummyInterviewData2.map((item) => (
           <div className="flex gap-8 flex-wrap" key={item.id}>
             {item.id === selected &&
@@ -188,21 +188,21 @@ const Page = (props: Props) => {
               ))}
           </div>
         ))}
-      </div>
-      {/* <div className="w-full h-full flex items-center justify-center">
+      </div> */}
+      <div className="w-full h-full flex items-center justify-center">
         <div>
           <div className="flex  text-gray-500">
-            <IconCalendarMonth size={70} stroke={1.5} color="currentColor" />
+            {/* <IconCalendarMonth size={70} stroke={1.5} color="currentColor" /> */}
             <p className="text-5xl text-gray-500 font-semibold">
-              Create Your First <br /> Interview Now{" "}
+              No Data Available For Existing Interviews <br />
             </p>
           </div>
-          <button className="w-full mt-4 px-3 py-2 bg-black font-semibold text-white rounded-full h-12 text-xl flex space-x-3 justify-center items-center">
+          {/* <button className="w-full mt-4 px-3 py-2 bg-black font-semibold text-white rounded-full h-12 text-xl flex space-x-3 justify-center items-center">
             <IconPlus />
             Create
-          </button>
+          </button> */}
         </div>
-      </div> */}
+      </div>
     </>
   );
 };

@@ -11,7 +11,7 @@ import { useData } from "@/context/CreateInterviewContext";
 type Props = {};
 
 const ChooseAvatarModal = (props: Props) => {
-  const [selectedAvatar, setSelectedAvatar] = React.useState(0);
+  const [selectedAvatar, setSelectedAvatar] = React.useState<string>("0");
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
   const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
 

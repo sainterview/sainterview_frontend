@@ -1,5 +1,5 @@
 type AvatarInfo = {
-  id: number;
+  id: string;
   avatar_id: string;
   render_avatar_id: string;
   name: string;

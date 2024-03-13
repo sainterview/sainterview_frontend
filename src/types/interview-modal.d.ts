@@ -25,7 +25,7 @@ export type CreateInterviewType = {
     nameOnScreen?: string;
     CompanyLogo?: Blob | string;
   };
-  avatar: number;
+  avatar: number | string;
   invitationDetails: {
     startDate: Date;
     endDate: Date;
