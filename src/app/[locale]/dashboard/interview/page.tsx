@@ -15,26 +15,34 @@ import { InterviewCard as InterviewCardType } from "@/types/interview";
 type Props = {};
 
 const Page = (props: Props) => {
-  const fetcher = (url: string) => {
+  const fetcher = async (url: string) => {
     const token = localStorage.getItem("token");
     const headers = token
-      ? { Authorization: `Bearer ${token}` }
+      ? {
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwNDI1Mjg5fQ.9-KvK7YQzr_LCaRONDTVsQNoiJUJhKYfzrB2uHP_2jk`,
+        }
       : {
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwMTc5MTE3fQ.oTg3e3m1lvSWr29tgZfFgxr0F7YlmQ2RD7C9mTVg70M`,
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwNDI1Mjg5fQ.9-KvK7YQzr_LCaRONDTVsQNoiJUJhKYfzrB2uHP_2jk`,
         };
 
-    return axios.get(url, { headers }).then((res) => res.data);
+    const res = await axios.get(url, { headers });
+    return res.data;
   };
   const { data, error, isLoading } = useSWR(
     `${API_BASE_URL}/interview`,
     fetcher,
   );
+  console.log(data);
 
   if (isLoading) {
     return <div>Loading....</div>;
   }
 
-  if (data.data.length < 0) {
+  if (error) {
+    return <div>error Fetching Data</div>;
+  }
+
+  if (!data.data || data.data.length < 0) {
     return (
       <div className="w-full h-full flex items-center justify-center">
         <CreateInterviewCard />;
