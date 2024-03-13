@@ -68,19 +68,6 @@ const CustomTabPanel = () => {
   return (
     <div className="flex-1 flex flex-col gap-5 overflow-auto p-3">
       <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
-      <CompleteListCard />
     </div>
   );
 };

@@ -6,8 +6,8 @@ export default function CompleteListCard() {
   return (
     <div className="shadow rounded-lg p-5 flex items-center gap-5">
       <div className="flex flex-col gap-2 items-center">
-        <h2 className="text-xl font-bold">Ratheesh P S</h2>
-        <span>ratheeshps@gmail.com</span>
+        <h2 className="text-xl font-bold">Test User</h2>
+        <span>test@sainterview.com</span>
         <div className="flex gap-2">
           <CustomButton Icon={IconVideo} label="Video" />
           <CustomButton Icon={IconFile} label="Download" />
@@ -21,7 +21,7 @@ export default function CompleteListCard() {
               className={`px-5 py-5 flex flex-col items-center max-w-fit bg-${color}-100 rounded-md shadow text-${color}-600`}
             >
               <span className="font-bold text-xs">Overall Score</span>
-              <span className="text-2xl font-bold">9.2</span>
+              <span className="text-2xl font-bold">0</span>
             </div>
           </div>
         ))}
@@ -30,7 +30,7 @@ export default function CompleteListCard() {
         className={`p-3 flex flex-col items-center max-w-fit bg-black rounded-md shadow text-white max-h-fit`}
       >
         <span className="font-bold text-xs">Overall Score</span>
-        <span className="text-2xl font-bold">9.2</span>
+        <span className="text-2xl font-bold">0</span>
       </div>
     </div>
   );

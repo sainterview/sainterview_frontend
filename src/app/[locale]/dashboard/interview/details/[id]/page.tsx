@@ -14,7 +14,7 @@ const page = (props: Props) => {
           <h2 className="text-2xl font-bold">Project Management</h2>
           <span className="text-gray-400 text-lg">Construction</span>
         </div>
-        <StatsCard title="Job Interview" value={127} label="attendees" />
+        <StatsCard title="Job Interview" value={0} label="attendees" />
       </div>
       <div className="mt-3"></div>
       <CustomTab />
