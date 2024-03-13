@@ -29,7 +29,7 @@ const Page = (props: Props) => {
     return res.data;
   };
   const { data, error, isLoading } = useSWR(
-    `${API_BASE_URL}/interview`,
+    `${API_BASE_URL}/interviews`,
     fetcher,
   );
   console.log(data);
