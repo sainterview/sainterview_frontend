@@ -28,6 +28,7 @@ type AuthState = {
 type AuthContextType = {
   state: AuthState;
   login: (username: string, password: string) => void;
+  logout: () => void;
   signup: (
     username: string,
     password: string,
@@ -192,6 +193,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  const logout = () => {
+    localStorage.removeItem("jwtToken");
+    setState({
+      loggedIn: false,
+      email: null,
+      error: null,
+      name: null,
+      orgName: null,
+      orgType: null,
+      orgDateFounded: null,
+      orgEmployees: null,
+      orgAddress: null,
+      personalName: null,
+      personalTitle: null,
+      personalEmail: null,
+      personalMobile: null,
+    });
+    router.push("/auth/login"); // Redirect to login page after logout
+  };
+
   const forgotPassword = (email: string) => {
     // Implement forgot password logic
   };
@@ -253,6 +274,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const contextValue: AuthContextType = {
     state,
     login,
+    logout,
     signup,
     verifyOTP,
     updateCompanyInfo,

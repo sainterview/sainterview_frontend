@@ -70,7 +70,7 @@ export default function PhotoModal({
 
   const createInterview = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem("jwtToken");
 
       const response = await axios.post(
         `${API_BASE_URL}/interview`,
@@ -91,7 +91,7 @@ export default function PhotoModal({
         },
         {
           headers: {
-            Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwMTc5MTE3fQ.oTg3e3m1lvSWr29tgZfFgxr0F7YlmQ2RD7C9mTVg70M`,
+            Authorization: `Bearer ${token}`,
             "Content-Type": "application/json", // Adjust content type if needed
           },
         },

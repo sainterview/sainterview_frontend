@@ -9,7 +9,6 @@ enum TabList {
   CultureFit = "Culture Fit",
   JDCVMatch = "JD/CV Match",
   CustomQuestions = "Custom Questions",
-  Emotions = "Emotions",
 }
 export const tabList = [
   {
@@ -21,10 +20,6 @@ export const tabList = [
     color: "green",
   },
   {
-    name: TabList.CultureFit,
-    color: "orange",
-  },
-  {
     name: TabList.JDCVMatch,
     color: "pink",
   },
@@ -33,8 +28,8 @@ export const tabList = [
     color: "purple",
   },
   {
-    name: TabList.Emotions,
-    color: "blue",
+    name: TabList.Overall,
+    color: "black",
   },
 ];
 
@@ -49,11 +44,11 @@ interface CustomTabListProps {
 }
 const CustomTabList = (props: CustomTabListProps) => {
   return (
-    <div className="flex gap-1">
+    <div className="grid grid-cols-5">
       {props.tabList.map(({ color, name }) => (
         <button
           key={color + name}
-          className={`flex-1 p-3 bg-${color}-100 text-${color}-600 rounded-t-md font-[600] min-w-[150px] ${
+          className={` p-3 bg-${color}-100 text-${color}-600 rounded-t-md font-[600] min-w-[100px] w-auto ${
             props.activeTab === name && `shadow-md`
           }`}
           onClick={() => props.setActiveTab(name)}
@@ -66,7 +61,7 @@ const CustomTabList = (props: CustomTabListProps) => {
 };
 const CustomTabPanel = () => {
   return (
-    <div className="flex-1 flex flex-col gap-5 overflow-auto p-3">
+    <div className="flex-1 flex flex-col gap-2 overflow-auto p-3">
       <CompleteListCard />
     </div>
   );
@@ -81,6 +76,7 @@ export const CustomTab = () => {
   return (
     <div className="h-full p-3 flex flex-col gap-2 overflow-auto">
       <CustomTabList {...tabListProps} />
+      <CustomTabPanel />
       <CustomTabPanel />
     </div>
   );

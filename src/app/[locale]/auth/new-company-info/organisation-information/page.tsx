@@ -73,13 +73,12 @@ const OrganisationInformation = (props: Props) => {
       employeeCount,
       address,
     );
+    handleNext();
   };
 
-  useEffect(() => {
-    if (state.loggedIn) {
-      router.push("/auth/new-company-info/personal-information");
-    }
-  }, [state]);
+  const handleNext = () => {
+    router.push("/auth/new-company-info/personal-information");
+  };
 
   return (
     <>

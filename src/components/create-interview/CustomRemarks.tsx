@@ -59,6 +59,17 @@ const CustomRemarks = (props: Props) => {
           </div> */}
           <div>
             <label className="my-2 text-gray-700 text-xl font-medium'">
+              Cultural Fit
+            </label>
+            <textarea
+              id="description"
+              className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+              // value={}
+              // onChange={handleJobDescriptionChange}
+            />
+          </div>
+          <div>
+            <label className="my-2 text-gray-700 text-xl font-medium'">
               Job Description
             </label>
             <textarea

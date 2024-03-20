@@ -8,7 +8,7 @@ const StatsCard = ({
   title: string;
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center p-4 bg-white rounded-md shadow-custom-md relative">
+    <div className="flex flex-col items-center justify-center p-4 bg-white rounded-md shadow-custom-md relative min-w-44">
       <div className="absolute z-10 -top-1/2 left-0 w-full mx-auto h-10 ">
         <div className="w-[90%] h-full mx-auto bg-black rounded-lg text-white flex items-center justify-center">
           {title}

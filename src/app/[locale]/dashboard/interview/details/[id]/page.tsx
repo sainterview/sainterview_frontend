@@ -11,8 +11,8 @@ const page = (props: Props) => {
       <Header title="Interview" />
       <div className="flex justify-between mt-5">
         <div>
-          <h2 className="text-2xl font-bold">Project Management</h2>
-          <span className="text-gray-400 text-lg">Construction</span>
+          <h2 className="text-2xl font-bold "></h2>
+          <span className="text-gray-400 text-lg"></span>
         </div>
         <StatsCard title="Job Interview" value={0} label="attendees" />
       </div>

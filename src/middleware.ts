@@ -1,14 +1,30 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { match } from '@formatjs/intl-localematcher';
-import Negotiator from 'negotiator';
+import { NextRequest, NextResponse } from "next/server";
+import { match } from "@formatjs/intl-localematcher";
+import Negotiator from "negotiator";
 
-const locales = ['en-US', 'nl-NL', 'nl', 'in', 'hi', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'pt', 'ru', 'zh', 'en-IN'];
+const locales = [
+  "en-IN",
+  "nl-NL",
+  "nl",
+  "in",
+  "hi",
+  "es",
+  "fr",
+  "de",
+  "it",
+  "ja",
+  "ko",
+  "pt",
+  "ru",
+  "zh",
+  "en-IN",
+];
 
 // Get the preferred locale, similar to above or using a library
 function getLocale(request: NextRequest) {
-  const headers = { 'accept-language': 'en-US,en;q=0.5' };
+  const headers = { "accept-language": "en-IN,en;q=0.5" };
   const languages = new Negotiator({ headers }).languages();
-  const defaultLocale = 'en-US';
+  const defaultLocale = "en-IN";
   return match(locales, languages, defaultLocale);
 }
 
@@ -25,20 +41,23 @@ export function middleware(request: NextRequest) {
   }
 
   const pathnameIsMissingLocale = locales.every(
-    (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
+    (locale) =>
+      !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`,
   );
 
   if (pathnameIsMissingLocale) {
     const locale = getLocale(request);
 
-    return NextResponse.redirect(new URL(`/${locale}/${pathname}`, request.url));
+    return NextResponse.redirect(
+      new URL(`/${locale}/${pathname}`, request.url),
+    );
   }
 }
 
 export const config = {
   matcher: [
     // Skip all internal paths (_next)
-    '/((?!_next).*)',
+    "/((?!_next).*)",
     // Optional: only run on root (/) URL
     // '/'
   ],

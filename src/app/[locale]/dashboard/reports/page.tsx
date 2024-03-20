@@ -1,8 +1,9 @@
 "use client";
 import ReportCard from "@/components/custom/reportCard";
 import StatsCard from "@/components/custom/statsCard";
+import { useNotification } from "@/context/NotificationContext";
 import { IconCalendarMonth, IconPlus } from "@tabler/icons-react";
-import React from "react";
+import React, { useEffect } from "react";
 
 type Props = {};
 
@@ -133,6 +134,12 @@ const dummyInterviewData2 = [
 
 const Page = (props: Props) => {
   const [selected, setSelected] = React.useState(1);
+  const { notify } = useNotification();
+
+  useEffect(() => {
+    // Example of using notify to display a notification
+    notify("success", "This is a success message!");
+  }, []);
 
   return (
     <>

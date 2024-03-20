@@ -13,16 +13,15 @@ import useSWR from "swr";
 import { InterviewCard as InterviewCardType } from "@/types/interview";
 
 type Props = {};
-
 const Page = (props: Props) => {
   const fetcher = async (url: string) => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("jwtToken");
     const headers = token
       ? {
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwNDI1Mjg5fQ.9-KvK7YQzr_LCaRONDTVsQNoiJUJhKYfzrB2uHP_2jk`,
+          Authorization: `Bearer ${token}`,
         }
       : {
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwNDI1Mjg5fQ.9-KvK7YQzr_LCaRONDTVsQNoiJUJhKYfzrB2uHP_2jk`,
+          Authorization: `Bearer `,
         };
 
     const res = await axios.get(url, { headers });
@@ -32,8 +31,6 @@ const Page = (props: Props) => {
     `${API_BASE_URL}/interviews`,
     fetcher,
   );
-  console.log(data);
-
   if (isLoading) {
     return <div>Loading....</div>;
   }
@@ -42,7 +39,9 @@ const Page = (props: Props) => {
     return <div>error Fetching Data</div>;
   }
 
-  if (!data.data || data.data.length < 0) {
+  console.log(data);
+
+  if (!data.data) {
     return (
       <div className="w-full h-full flex items-center justify-center">
         <CreateInterviewCard />;
@@ -50,10 +49,16 @@ const Page = (props: Props) => {
     );
   }
   return (
-    <div className="w-full flex flex-wrap p-5 gap-5">
-      {data.data.map((interview: InterviewCardType) => (
-        <InterviewCard {...interview} key={interview.id} />
-      ))}
+    <div className="w-full flex flex-wrap p-5 gap-5 h-full">
+      {data.data.length > 0 ? (
+        data.data.map((interview: InterviewCardType) => (
+          <InterviewCard {...interview} key={interview.id} />
+        ))
+      ) : (
+        <div className="w-full h-full flex items-center justify-center">
+          <CreateInterviewCard />;
+        </div>
+      )}
     </div>
   );
 };

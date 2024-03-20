@@ -1,61 +1,50 @@
+"use client";
+import axios from "axios";
 import NotificationCard from "./NotificationCard";
+import useSWR from "swr";
+import { API_BASE_URL } from "@/utils/config";
+import { Key } from "react";
 
 export default function Notifications() {
-  const dummyNotification = [
-    {
-      name: "Notification",
-      message:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
-      time: "10:30 AM",
-    },
-    {
-      name: "Notification",
-      message:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
-      time: "10:30 AM",
-    },
-    {
-      name: "Notification",
-      message:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
-      time: "10:30 AM",
-    },
-    {
-      name: "Notification",
-      message:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
-      time: "10:30 AM",
-    },
-    {
-      name: "Notification",
-      message:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
-      time: "10:30 AM",
-    },
-    {
-      name: "Notification",
-      message:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
-      time: "10:30 AM",
-    },
-    {
-      name: "Notification",
-      message:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
-      time: "10:30 AM",
-    },
-    {
-      name: "Notification",
-      message:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quam, voluptatum?",
-      time: "10:30 AM",
-    },
-  ];
+  const fetcher = async (url: string) => {
+    const token = localStorage.getItem("jwtToken");
+    const headers = token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {
+          Authorization: `Bearer `,
+        };
+
+    const res = await axios.get(url, { headers });
+    return res.data;
+  };
+  const { data, error, isLoading } = useSWR(
+    `${API_BASE_URL}/organization`,
+    fetcher,
+  );
+  console.log(data);
+  if (isLoading) {
+    return <div>Loading....</div>;
+  }
+
+  if (error) {
+    return <div>error Fetching Data</div>;
+  }
+
   return (
     <div className="flex flex-col gap-5 p-5">
-      {dummyNotification.map((items) => (
-        <NotificationCard {...items} key={items.name} />
-      ))}
+      {data.data.notifications.length > 0 ? (
+        <>
+          {data.data.notifications.map(
+            (items: any, index: Key | null | undefined) => (
+              <NotificationCard {...items} key={index} />
+            ),
+          )}
+        </>
+      ) : (
+        "no Notifications"
+      )}
     </div>
   );
 }

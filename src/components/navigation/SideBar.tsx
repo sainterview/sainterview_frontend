@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { Navbar, NavbarRoutes } from "@/types/enums";
+import { useAuth } from "@/context/AuthContext";
 
 type Props = {};
 
@@ -40,6 +41,8 @@ const SideBar = (props: Props) => {
       link: NavbarRoutes.Settings,
     },
   ];
+
+  const { logout } = useAuth();
   return (
     <div className=" min-w-[300px] bg-white min-h-screen shadow-lg text-black   p-4">
       <div className="grid grid-rows-6 h-full">
@@ -79,9 +82,14 @@ const SideBar = (props: Props) => {
             <Link href="/help" className="text-gray-700   text-sm flex ">
               <IconInfoCircle size={20} className="mr-3" /> Help & information
             </Link>
-            <Link href="/help" className="text-gray-700  text-sm flex ">
+            <button
+              onClick={() => {
+                logout();
+              }}
+              className="text-gray-700  text-sm flex "
+            >
               <IconLogout size={20} className="mr-3" /> Logout
-            </Link>
+            </button>
           </div>
         </div>
       </div>

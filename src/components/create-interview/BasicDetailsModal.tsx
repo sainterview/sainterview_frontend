@@ -83,24 +83,52 @@ const BasicDetailsModal = (props: Props) => {
         <div className="">
           <Dropdown
             options={[
-              { value: "development", label: "Development" },
-              { value: "design", label: "Design" },
-              { value: "marketing", label: "Marketing" },
+              { value: "technology", label: "Technology" },
+              { value: "healthcare", label: "Healthcare" },
+              { value: "finance", label: "Finance" },
+              { value: "education", label: "Education" },
+              { value: "manufacturing", label: "Manufacturing" },
+              { value: "retail", label: "Retail" },
+              { value: "hospitality", label: "Hospitality" },
+              { value: "automotive", label: "Automotive" },
+              {
+                value: "media_and_entertainment",
+                label: "Media and Entertainment",
+              },
+              { value: "real_estate", label: "Real Estate" },
             ]}
             defaultValue={data.industry}
             onStateChange={handleIndustryChange}
             label="Industry"
           />
+
           <Dropdown
             options={[
-              { value: "development", label: "Development" },
-              { value: "design", label: "Design" },
+              { value: "sales", label: "Sales" },
               { value: "marketing", label: "Marketing" },
+              { value: "human_resources", label: "Human Resources" },
+              { value: "finance", label: "Finance" },
+              {
+                value: "information_technology",
+                label: "Information Technology",
+              },
+              { value: "customer_service", label: "Customer Service" },
+              { value: "operations", label: "Operations" },
+              {
+                value: "research_and_development",
+                label: "Research and Development",
+              },
+              { value: "legal", label: "Legal" },
+              {
+                value: "supply_chain_management",
+                label: "Supply Chain Management",
+              },
             ]}
             defaultValue={data.department}
             onStateChange={handleDepartmentChange}
             label="Department"
           />
+
           <InputField
             label="Job Role"
             id="designation"
@@ -115,7 +143,7 @@ const BasicDetailsModal = (props: Props) => {
             label="Designation"
             id="designation"
             type="text"
-            value={data.jobRole}
+            value={data.designation}
             onChange={(event) =>
               setData({ ...data, designation: event.target.value })
             }
@@ -193,9 +221,13 @@ const BasicDetailsModal = (props: Props) => {
         <div>
           <Dropdown
             options={[
-              { value: "development", label: "Development" },
-              { value: "design", label: "Design" },
-              { value: "marketing", label: "Marketing" },
+              { value: "entry_level", label: "Entry Level" },
+              { value: "junior", label: "Junior" },
+              { value: "mid_level", label: "Mid Level" },
+              { value: "senior", label: "Senior" },
+              { value: "manager", label: "Manager" },
+              { value: "director", label: "Director" },
+              { value: "executive", label: "Executive" },
             ]}
             defaultValue={data.jobLevel}
             onStateChange={handlejobLevelChange}

@@ -10,10 +10,8 @@ export default function RootLayout(props: any) {
   return (
     <main className="flex">
       <div className="overflow-y-auto h-full">
-        <AuthProvider>
-          {props.children}
-          {props.modals}
-        </AuthProvider>
+        {props.children}
+        {props.modals}
       </div>
     </main>
   );
