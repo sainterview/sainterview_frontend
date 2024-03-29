@@ -12,4 +12,26 @@
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
   }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .h-hero {
+    height: calc(100vh - 125px);
+  }
+  .bg-hero {
+    background-image: url("/images/bg_hero.png");
+  }
+  .bg-price {
+    background-image: url("/images/pricing_bg.png");
+  }
+  .bg-footer {
+    background-image: url("/images/footer_bg.png");
+  }
+  .bg-contact {
+    background-image: url("/images/contact_bg.png");
+  }
+  .center {
+    @apply flex items-center justify-center;
+  }
 }

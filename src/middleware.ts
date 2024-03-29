@@ -40,6 +40,16 @@ export function middleware(request: NextRequest) {
     return null;
   }
 
+  // Skip redirection for routes to assets in the public folder
+  if (pathname.startsWith("/_next") || pathname.startsWith("/public/")) {
+    return null;
+  }
+
+  // Skip redirection for URLs with specific file extensions (e.g., images)
+  if (/\.(png|jpg|jpeg|gif|svg|ico)$/.test(pathname)) {
+    return null;
+  }
+
   const pathnameIsMissingLocale = locales.every(
     (locale) =>
       !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`,
