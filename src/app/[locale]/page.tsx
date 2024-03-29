@@ -41,9 +41,12 @@ export default function Home() {
                 <button className="font-semibold border-[1px] border-white text-white text-base sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5">
                   Find out more!
                 </button>
-                <button className="font-semibold border-[1px] border-white text-base sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 bg-white text-black">
+                <Link
+                  href={"/auth/signup"}
+                  className="font-semibold border-[1px] border-white text-base sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 bg-white text-black"
+                >
                   Get Started
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -159,8 +162,8 @@ export default function Home() {
               Contact Us
             </Link>
           </div>
-          <div className="flex items-center flex-col sm:flex-row justify-between text-base sm:text-lg md:text-xl lg:text-2xl capitalize w-full">
-            <span>hello@sainterview,com</span>
+          <div className="flex items-center flex-col sm:flex-row justify-between text-base sm:text-lg md:text-xl lg:text-2xl  w-full">
+            <span>support@sainterview,com</span>
             <span>Phone: +91 73568 11899</span>
           </div>
           <div className="text-base sm:text-lg md:text-xl lg:text-2xl capitalize">

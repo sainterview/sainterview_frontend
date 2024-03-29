@@ -28,9 +28,12 @@ export default function Navbar() {
             Contact Us
           </Link>
         </div>
-        <button className="bg-white rounded-xl hidden lg:block text-black font-semibold px-5 py-2">
+        <Link
+          href={"/auth/signup"}
+          className="bg-white rounded-xl hidden lg:block text-black font-semibold px-5 py-2"
+        >
           Get Started
-        </button>
+        </Link>
       </div>
       <div className="lg:hidden p-5 sm:p-8 md:p-10 lg:p-16 w-full flex items-center justify-between relative">
         <div>
@@ -56,7 +59,7 @@ export default function Navbar() {
                 <Link href={"#"} className="hover:underline cursor-pointer">
                   Contact Us
                 </Link>
-                <Link href={"#"}>
+                <Link href={"/auth/signup"}>
                   <button className="bg-white rounded-xl invert text-base sm:text-lg md:text-xl text-black font-semibold px-5 py-2">
                     Get Started
                   </button>
