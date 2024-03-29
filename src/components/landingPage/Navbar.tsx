@@ -38,7 +38,7 @@ export default function Navbar() {
       <div className="lg:hidden p-5 sm:p-8 md:p-10 lg:p-16 w-full flex items-center justify-between relative">
         <div>
           {click ? (
-            <div className="z-10 h-fit w-full absolute inset-0 flex items-center justify-center flex-col bg-white">
+            <div className="z-50 min-h-screen w-full absolute inset-0 flex items-center justify-start flex-col bg-white">
               <div className="w-full flex items-center justify-end p-5 sm:p-8 md:p-10 lg:p-16 ">
                 <Image
                   src="/images/icons/close.svg"
@@ -49,7 +49,7 @@ export default function Navbar() {
                   onClick={() => setClick(false)}
                 />
               </div>
-              <div className="flex items-center justify-center flex-col text-black text-3xl gap-5 mb-10">
+              <div className="center flex-col text-black text-3xl gap-5 mb-10">
                 <Link href={"#"} className="hover:underline cursor-pointer">
                   Solutions
                 </Link>

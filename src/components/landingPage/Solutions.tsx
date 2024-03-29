@@ -12,7 +12,7 @@ export default function Solutions() {
     <div className="h-full lg:h-screen xl:h-full w-full p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
       <Title title="Solutions" sub="Future Ready Conversations" />
       <div className="flex flex-col h-full items-center justify-between text-black">
-        <div className="center gap-2 sm:gap-5 text-2xl">
+        <div className="center gap-3 sm:gap-5 flex-wrap sm:flex-nowrap text-2xl">
           {solutiondata.map((option, index) => (
             <button
               key={index}
@@ -37,7 +37,7 @@ export default function Solutions() {
             key={imgdesc}
           >
             <div className="w-full lg:w-2/5 center">
-              <p className="text-[#737373] text-lg md:text-xl lg:text-2xl font-semibold">
+              <p className="text-[#737373] text-lg md:text-xl lg:text-2xl text-center lg:text-left font-semibold">
                 {solutiondata[imgdesc].desc}
               </p>
             </div>
