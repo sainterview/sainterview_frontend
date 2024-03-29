@@ -8,7 +8,7 @@ export default function Navbar() {
   return (
     <div className="w-full">
       <div className="h-20 hidden lg:flex items-center justify-between text-xl p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto ">
-        <div className="gap-12 items-center justify-start hidden lg:flex">
+        <div className="gap-12 items-center justify-start hidden lg:flex text-white">
           <Link href={"#"}>
             <Image
               src="/images/logo_min.png"

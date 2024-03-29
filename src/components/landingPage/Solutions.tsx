@@ -9,7 +9,7 @@ export default function Solutions() {
   const [imgdesc, setImgdesc] = useState(0);
 
   return (
-    <div className="h-full lg:h-screen w-full p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
+    <div className="h-full lg:h-screen xl:h-full w-full p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
       <Title title="Solutions" sub="Future Ready Conversations" />
       <div className="flex flex-col h-full items-center justify-between text-black">
         <div className="center gap-5 text-2xl">
@@ -48,6 +48,7 @@ export default function Solutions() {
                 width={700}
                 height={700}
                 className="object-scale-down block"
+                priority
               />
             </div>
           </motion.div>

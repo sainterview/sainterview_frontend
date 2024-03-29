@@ -2,7 +2,7 @@ import React from "react";
 
 export default function Contact() {
   return (
-    <div className="h-screen bg-contact bg-cover bg-no-repeat">
+    <div className="h-screen xl:h-full bg-contact bg-cover bg-no-repeat">
       <div className="p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
         <div className="p-2 sm:p-5 md:p-8 lg:p-11">
           <form className="w-full h-full shadow-xl flex items-start justify-center flex-col text-black bg-white rounded-3xl p-10">

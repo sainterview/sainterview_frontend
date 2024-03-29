@@ -27,18 +27,18 @@ export default function Home() {
                 priority
               />
             </div>
-            <div className="w-full center gap-5 capitalize flex-col">
-              <p className=" text-lg sm:text-xl md:text-2xl lg:text-4xl font-normal text-center center flex-col gap-5">
+            <div className="w-full center gap-5 xl:gap-10 capitalize flex-col">
+              <p className=" text-lg sm:text-xl md:text-2xl lg:text-4xl 2xl:text-6xl font-normal text-center center flex-col gap-5 text-white">
                 <span className="font-semibold">
                   Revolutionizing Interviews with
                 </span>
-                <span className="normal-case font-light">
+                <span className="normal-case font-light xl:text-5xl">
                   A seamless fusion of Precision, Efficiency and Future-Ready
                   Innovation
                 </span>
               </p>
               <div className="flex tiems-center justify-center gap-8 font-medium">
-                <button className="font-semibold border-[1px] border-white text-base sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5">
+                <button className="font-semibold border-[1px] border-white text-white text-base sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5">
                   Find out more!
                 </button>
                 <button className="font-semibold border-[1px] border-white text-base sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 bg-white text-black">
@@ -138,7 +138,7 @@ export default function Home() {
 
       {/* Footer Section */}
       <section className="bg-footer w-full -mb-14 ">
-        <div className="center flex-col gap-10 p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
+        <div className="center flex-col gap-10 p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto text-white">
           <div>
             <Image
               src="/images/logo.png"
