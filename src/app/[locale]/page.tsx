@@ -98,7 +98,7 @@ export default function Home() {
       <section className="h-80 w-full center p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
         <div className="bg-price bg-cover bg-no-repeat center flex-col gap-5 lg:gap-0 lg:flex-row lg:justify-between rounded-3xl lg:h-full w-full p-5 md:p-10 lg:p-20">
           <div className="w-full center flex-col item">
-            <span className="w-full text-center lg:text-left text-lg md:text-xl lg:text-3xl font-semibold">
+            <span className="w-full text-center lg:text-left text-lg md:text-xl lg:text-3xl font-semibold text-white">
               Discover the concrete benefits awaiting you
             </span>
             <span className="w-full text-center lg:text-left text-base sm:text-lg md:text-xl lg:text-2xl text-[#C3C3C3] font-semibold">
