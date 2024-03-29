@@ -8,7 +8,7 @@ type Title = {
 export default function Title({ title, sub }: Title) {
   return (
     <div className="w-full flex items-center justify-center mb-10">
-      <div className="text-xl sm:text-2xl md:text-3xl lg:text-4xl w-fit text-black font-semibold uppercase mr-5">
+      <div className="text-xl sm:text-2xl md:text-3xl lg:text-4xl w-fit text-black font-bold uppercase mr-5">
         <span className="text-nowrap">Our</span>
         <br />
         {title}
