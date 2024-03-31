@@ -38,12 +38,12 @@ export default function Home() {
                 </span>
               </p>
               <div className="flex tiems-center justify-center gap-8 font-medium">
-                <button className="font-semibold border-[1px] border-white text-white text-base sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5">
+                <button className="font-semibold border-[1px] border-white text-white text-sm sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 text-center">
                   Find out more!
                 </button>
                 <Link
                   href={"/auth/signup"}
-                  className="font-semibold border-[1px] border-white text-base sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 bg-white text-black"
+                  className="font-semibold border-[1px] border-white text-sm sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 bg-white text-black text-center"
                 >
                   Get Started
                 </Link>
@@ -117,15 +117,15 @@ export default function Home() {
         <Title title="benefits" sub="Transformative Impact" />
         <ul className="w-full center flex-wrap gap-10 py-5">
           {benifitsdata.map((item, index) => (
-            <li className="max-w-xl center p-5 max-h-xl" key={index}>
+            <li className="max-w-xl center p-2 sm:p-5 max-h-xl" key={index}>
               <div className="bg-[#000000] h-44 rounded-l-2xl center w-[25%]">
                 <Image src={item.img} alt="img" width={60} height={60} />
               </div>
-              <div className="center flex-col gap-1 p-5 w-[75%] h-full">
-                <span className="text-base  sm:text-lg md:text-xl lg:text-2xl text-black font-semibold text-left sm:text-center w-full">
+              <div className="center flex-col gap-1 p-2 sm:p-5 w-[75%] h-full">
+                <span className="text-base sm:text-lg md:text-xl lg:text-2xl text-black font-semibold text-left sm:text-center w-full">
                   {item.title}
                 </span>
-                <span className="text-base md:text-lg lg:text-xl text-[#878787] text-left sm:text-center">
+                <span className="text-sm md:text-lg lg:text-xl text-[#878787] text-left sm:text-center">
                   {item.desc}
                 </span>
               </div>
