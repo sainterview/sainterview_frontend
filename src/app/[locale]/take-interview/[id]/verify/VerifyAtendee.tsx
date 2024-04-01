@@ -7,6 +7,7 @@ import axios, { AxiosResponse } from "axios";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { use, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type Props = {};
 
@@ -15,6 +16,12 @@ const SigninForm = (props: Props) => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState({ email: "", password: "", general: "" });
   const router = useRouter();
+
+  const pathname = usePathname();
+  const segments = pathname.split("/");
+  const id = segments.length >= 3 ? segments[3] : null;
+
+  console.log("Current ID:", id);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -32,7 +39,7 @@ const SigninForm = (props: Props) => {
     try {
       // Make a request to the /verify route
       const response: AxiosResponse = await axios.post(
-        API_BASE_URL + "/attendee/authenticate",
+        API_BASE_URL + `/interview/attend/${id}`,
         {
           email,
           password,
@@ -45,8 +52,9 @@ const SigninForm = (props: Props) => {
         const token = response.data.token;
 
         localStorage.setItem("attendeeToken", token);
+        console.log(response.data);
         // Redirect to the desired route
-        router.push("/take-interview/welcome");
+        router.push(`/take-interview/${id}/welcome`);
       } else {
         // Handle other status codes if needed
         setError({

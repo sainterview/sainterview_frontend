@@ -4,10 +4,57 @@ import Image from "next/image";
 import { IconHandFinger, IconAlertTriangle } from "@tabler/icons-react";
 import logo from "@/assets/logos/logo-black.png";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import axios from "axios";
+import { API_BASE_URL } from "@/utils/config";
+import useSWR from "swr";
+import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 
-type Props = {};
+type Props = {
+  id: string;
+};
 
 const page = (props: Props) => {
+  console.log(props.id);
+  const pathname = usePathname();
+  const segments = pathname.split("/");
+  const id = segments.length >= 3 ? segments[3] : null;
+  const fetcher = (url: string) => {
+    const token = localStorage.getItem("attendeeToken");
+    const headers = token
+      ? { Authorization: `Bearer ${token}` }
+      : {
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6IkFURFc0NjciLCJlbWFpbCI6InZhZmlzODMxNjNAZ2xhc2xhY2suY29tIiwiZXhwIjoxNzQzNDYwOTY3fQ.6HL9O9dV6xYFhjg1rMwd1sBthJ71zs9eTuS_0c4d_rU`,
+        };
+
+    return axios.get(url, { headers }).then((res) => res.data);
+  };
+
+  const {
+    data: interviewData,
+    error: interviewError,
+    isLoading: interviewIsLoading,
+  } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
+
+  const {
+    data: avatarData,
+    error: avatarError,
+    isLoading: avatarIsLoading,
+  } = useSWR(
+    interviewData?.data?.avatar_id
+      ? `${API_BASE_URL}/avatar/${interviewData.data.avatar_id}`
+      : null,
+    fetcher,
+  );
+
+  console.log(avatarData);
+  // Handle loading and error states
+  if (interviewIsLoading) return <FullScreenLoader />;
+  if (interviewError) return <div>Error fetching interview data</div>;
+
+  if (avatarIsLoading) return <FullScreenLoader />;
+  if (avatarError) return <div>Error fetching avatar data</div>;
+
   return (
     <div className="bg-[#F2F4F8] h-screen p-11">
       <div className="flex justify-center items-center">
@@ -51,10 +98,10 @@ const page = (props: Props) => {
         </div>
         <div className="relative h-[350px] overflow-clip">
           <Image
-            src="https://images.unsplash.com/photo-1506863530036-1efeddceb993?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzF8fHBlcnNvbnxlbnwwfDB8MHx8fDA%3D"
+            src={avatarData.data ? avatarData.data.thumbnail_path : ""}
             layout="fill"
             alt=""
-            className="rounded-2xl object-cover object-center"
+            className="rounded-2xl object-cover object-center bg-gray-700"
           />
         </div>
       </div>
@@ -69,7 +116,7 @@ const page = (props: Props) => {
         </div>
 
         <Link
-          href="/take-interview/10"
+          href={`/take-interview/${id}`}
           className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
         >
           Start Interview

@@ -1,6 +1,6 @@
 "use client";
-import React, { useRef } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useRef, useState, useEffect } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import logo from "@/assets/logos/logo.png";
 
@@ -19,6 +19,7 @@ import CountdownTimer from "@/components/interviewe/CountDownTimer";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import axios from "axios";
+import convertToMP3 from "@/utils/audioConverter";
 
 type Props = {
   id: string;
@@ -27,22 +28,29 @@ type Props = {
 const Page = (props: any) => {
   const params = useSearchParams();
   const companyLogo = params.get("company_logo");
+  const pathname = usePathname();
+  const segments = pathname.split("/");
+  const interview_id = segments.length >= 3 ? segments[3] : null;
+
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
     const headers = token
       ? { Authorization: `Bearer ${token}` }
       : {
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6Ik9STjM2MiIsImVtYWlsIjoiYW1hem9uQHRlc3QuY29tIiwiZXhwIjoxNzEwMTc5MTE3fQ.oTg3e3m1lvSWr29tgZfFgxr0F7YlmQ2RD7C9mTVg70M`,
+          Authorization: `Bearer `,
         };
 
     return axios.get(url, { headers }).then((res) => res.data);
   };
+
   const { data, error, isLoading } = useSWR(
-    `${API_BASE_URL}/interview`,
+    `${API_BASE_URL}/interview/${interview_id}`,
     fetcher,
   );
 
-  console.log(data);
+  if (error) {
+    return <>Loading .....</>;
+  }
 
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
@@ -52,11 +60,19 @@ const Page = (props: any) => {
   const [mediaStream, setMediaStream] = React.useState<MediaStream | null>(
     null,
   );
+  const [audioBlob, setAudioBlob] = React.useState<Blob | null>(null);
+  const mediaRecorder = useRef<MediaRecorder | null>(null);
   const [showMessages, setShowMessages] = React.useState(false);
   const [currentQueIndex, setCurrentQueIndex] = React.useState(0);
+  const [timeRemaining, setTimeRemaining] = React.useState(300); // 5 mins
+  const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  // TODO: Replace with actual question links sever links
-  const questionlinks = !isLoading && data.data ? data.data.questions : [];
+  const questionlinks =
+    !isLoading && data && data.data && data.data.questions
+      ? data.data.questions
+      : [];
+
+  console.log(questionlinks);
 
   const handleTogglePlay = () => {
     setIsPlaying((prevIsPlaying) => !prevIsPlaying);
@@ -71,6 +87,26 @@ const Page = (props: any) => {
       }
     }
   };
+
+  const startRecording = (): any => {
+    const constraints = { audio: true };
+    navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
+      mediaRecorder.current = new MediaRecorder(stream, {
+        mimeType: "audio/webm",
+      });
+      mediaRecorder.current.ondataavailable = (e) => {
+        setAudioBlob(e.data);
+      };
+      mediaRecorder.current.start();
+    });
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorder.current && mediaRecorder.current.state === "recording") {
+      mediaRecorder.current.stop();
+    }
+  };
+
   React.useEffect(() => {
     if (isVideoEnabled) {
       handleTogglePlay();
@@ -105,14 +141,63 @@ const Page = (props: any) => {
     };
   }, [isVideoEnabled, isMuted]);
 
-  const handlenextquestion = () => {
+  const handlenextquestion = async () => {
     if (currentQueIndex + 1 < questionlinks.length) {
+      stopRecording();
+
+      if (audioBlob) {
+        // Prepare form data
+        const formData = new FormData();
+        formData.append("audio", audioBlob, "recording.webm");
+        formData.append("interview_id", `${interview_id}`);
+        formData.append("question_id", questionlinks[currentQueIndex].id);
+
+        // Make POST request to server
+        try {
+          const token = localStorage.getItem("attendeeToken");
+          await axios.post(`${API_BASE_URL}/upload`, formData, {
+            headers: {
+              "Content-Type": "multipart/form-data",
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          console.log("Audio uploaded successfully");
+        } catch (error) {
+          console.error("Error uploading audio:", error);
+        }
+      } else {
+        console.error("No audio recorded");
+      }
       console.log(currentQueIndex + 1);
       setCurrentQueIndex(currentQueIndex + 1);
+
+      setCurrentQueIndex((prevIndex) => prevIndex + 1);
+      setTimeRemaining(300); // Reset timer
+      setAudioBlob(null);
+      startRecording(); // Clear for the next recording
     } else {
       alert("No more questions");
     }
   };
+
+  React.useEffect(() => {
+    const intervalId = setInterval(() => {
+      if (!isModalOpen) {
+        // Check if modal is closed
+        setTimeRemaining((prevTimeRemaining) => {
+          // Clearer logic for the timer update
+          const newTimeRemaining = prevTimeRemaining - 1;
+          if (newTimeRemaining <= 0) {
+            clearInterval(intervalId);
+            handlenextquestion();
+          }
+          return newTimeRemaining;
+        });
+      }
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [currentQueIndex, handlenextquestion, isModalOpen]);
 
   // Set the srcObject of the video element when the media stream is available
   React.useEffect(() => {
@@ -120,10 +205,37 @@ const Page = (props: any) => {
       clientVdoRef.current.srcObject = mediaStream;
     }
     console.log("mediaStream", mediaStream);
+    return () => {
+      if (
+        mediaRecorder.current &&
+        mediaRecorder.current.state === "recording"
+      ) {
+        mediaRecorder.current.stop();
+      }
+    };
   }, [mediaStream]);
+
+  React.useEffect(() => {
+    startRecording();
+    const checkMediaPermissions = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: true,
+        });
+        stream.getTracks().forEach((track) => track.stop()); // Immediately stop
+      } catch (error) {
+        console.error("Error accessing media devices:", error);
+        setIsModalOpen(true);
+      }
+    };
+
+    checkMediaPermissions();
+  }, []);
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
+      {isModalOpen && <MediaPermissionsModal />}
       <div className="w-full px-6 relative transition-all duration-200 flex ">
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
@@ -293,3 +405,16 @@ const Page = (props: any) => {
 };
 
 export default Page;
+
+const MediaPermissionsModal = () => {
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
+      <div className="bg-white p-6 rounded">
+        <p>
+          Please enable microphone and camera access to proceed with the
+          interview.
+        </p>
+      </div>
+    </div>
+  );
+};

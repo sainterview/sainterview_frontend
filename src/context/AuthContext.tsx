@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { API_BASE_URL } from "@/utils/config";
 import { useRouter } from "next/navigation";
+import { useNotification } from "./NotificationContext";
 
 type AuthState = {
   loggedIn: boolean;
@@ -80,7 +81,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     console.log("Logging In");
     axios
       .post(
-        `${API_BASE_URL}/organization/authenticate`,
+        `${API_BASE_URL}/organization/login`,
         {
           email: email,
           password: password,
@@ -103,12 +104,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         router.push("/dashboard");
       })
       .catch((error) => {
-        console.log(error.response);
         setState({
           ...state,
           loggedIn: false,
           email: null,
-          error: error.response.data.message || "Something went wrong",
+          error:
+            error.response.data.message ||
+            error.response.data.error ||
+            "Something went wrong",
         });
       });
   };
@@ -121,7 +124,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   ) => {
     axios
       .post(
-        `${API_BASE_URL}/organization`,
+        `${API_BASE_URL}/organization/register`,
         {
           name: name,
           password: password,

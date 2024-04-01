@@ -25,6 +25,7 @@
     "eslint-config-next": "14.0.4",
     "framer-motion": "^10.16.16",
     "immer": "^10.0.3",
+    "lamejs": "^1.2.1",
     "negotiator": "^0.6.3",
     "next": "13.5",
     "next-images": "^1.8.5",

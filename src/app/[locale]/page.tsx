@@ -38,14 +38,18 @@ export default function Home() {
                 </span>
               </p>
               <div className="flex tiems-center justify-center gap-8 font-medium">
-                <button className="font-semibold border-[1px] border-white text-white text-sm sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 text-center">
-                  Find out more!
-                </button>
                 <Link
                   href={"/auth/signup"}
-                  className="font-semibold border-[1px] border-white text-sm sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 bg-white text-black text-center"
+                  className="font-semibold border-[1px] border-white text-white text-sm sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 text-center"
                 >
                   Get Started
+                </Link>
+
+                <Link
+                  href={"/auth/login"}
+                  className="font-semibold border-[1px] border-white text-sm sm:text-lg md:text-xl lg:text-2xl rounded-xl py-2 px-5 bg-white text-black text-center"
+                >
+                  Login
                 </Link>
               </div>
             </div>
