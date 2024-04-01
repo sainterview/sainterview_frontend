@@ -18,14 +18,17 @@ export default function Navbar() {
               className="object-contain block"
             />
           </Link>
-          <Link href={"#"} className="hover:underline cursor-pointer">
+          <Link href={"#solutions"} className="hover:underline cursor-pointer">
             Solutions
           </Link>
-          <Link href={"#"} className="hover:underline cursor-pointer">
+          <Link href={"#feature"} className="hover:underline cursor-pointer">
             Features
           </Link>
-          <Link href={"#"} className="hover:underline cursor-pointer">
+          <Link href={"#contact"} className="hover:underline cursor-pointer">
             Contact Us
+          </Link>
+          <Link href={"#benefits"} className="hover:underline cursor-pointer">
+            Benefits
           </Link>
         </div>
         <Link

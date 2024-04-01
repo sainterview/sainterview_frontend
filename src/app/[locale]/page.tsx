@@ -63,7 +63,10 @@ export default function Home() {
       {/* End of Solutions Section*/}
 
       {/* Features Section */}
-      <section className="w-full h-full p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
+      <section
+        className="w-full h-full p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto"
+        id="feature"
+      >
         <Title title="Features" sub="Elevating Interview Experience" />
         <div className="center flex-col">
           <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold text-center text-[#C0C0C0]">
@@ -99,7 +102,10 @@ export default function Home() {
       {/* End of Features Section*/}
 
       {/* Pricing Section */}
-      <section className="h-80 w-full center p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
+      <section
+        className="h-80 w-full center p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto"
+        id="pricing"
+      >
         <div className="bg-price bg-cover bg-no-repeat center flex-col gap-5 lg:gap-0 lg:flex-row lg:justify-between rounded-3xl lg:h-full w-full p-5 md:p-10 lg:p-20">
           <div className="w-full center flex-col item">
             <span className="w-full text-center lg:text-left text-lg md:text-xl lg:text-3xl font-semibold text-white">
@@ -117,7 +123,10 @@ export default function Home() {
       {/* End of Pricing Section*/}
 
       {/* Benifits Section */}
-      <section className="w-full h-full p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto">
+      <section
+        className="w-full h-full p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto"
+        id="benefits"
+      >
         <Title title="benefits" sub="Transformative Impact" />
         <ul className="w-full center flex-wrap gap-10 py-5">
           {benifitsdata.map((item, index) => (
@@ -160,10 +169,13 @@ export default function Home() {
               Solutions
             </Link>
             <Link href={"#"} className="hover:underline cursor-pointer">
-              Features{" "}
+              Features
             </Link>
             <Link href={"#"} className="hover:underline cursor-pointer">
               Contact Us
+            </Link>
+            <Link href={"#"} className="hover:underline cursor-pointer">
+              Benefits
             </Link>
           </div>
           <div className="flex items-center flex-col sm:flex-row justify-between text-base sm:text-lg md:text-xl lg:text-2xl  w-full">
