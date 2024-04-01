@@ -8,7 +8,7 @@ type Props = {
     id: number;
     name: string;
     email: string;
-    score: number;
+    score: string;
   }[];
   color?: string;
 };
