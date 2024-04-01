@@ -10,12 +10,9 @@ import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 
-type Props = {
-  id: string;
-};
+type Props = {};
 
-const page = (props: Props) => {
-  console.log(props.id);
+const Page = (props: Props) => {
   const pathname = usePathname();
   const segments = pathname.split("/");
   const id = segments.length >= 3 ? segments[3] : null;
@@ -24,7 +21,7 @@ const page = (props: Props) => {
     const headers = token
       ? { Authorization: `Bearer ${token}` }
       : {
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6IkFURFc0NjciLCJlbWFpbCI6InZhZmlzODMxNjNAZ2xhc2xhY2suY29tIiwiZXhwIjoxNzQzNDYwOTY3fQ.6HL9O9dV6xYFhjg1rMwd1sBthJ71zs9eTuS_0c4d_rU`,
+          Authorization: `Bearer `,
         };
 
     return axios.get(url, { headers }).then((res) => res.data);
@@ -134,4 +131,4 @@ const page = (props: Props) => {
   );
 };
 
-export default page;
+export default Page;

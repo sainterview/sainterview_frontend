@@ -19,7 +19,6 @@ import CountdownTimer from "@/components/interviewe/CountDownTimer";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import axios from "axios";
-import convertToMP3 from "@/utils/audioConverter";
 
 type Props = {
   id: string;
@@ -47,10 +46,6 @@ const Page = (props: any) => {
     `${API_BASE_URL}/interview/${interview_id}`,
     fetcher,
   );
-
-  if (error) {
-    return <>Loading .....</>;
-  }
 
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
@@ -146,13 +141,11 @@ const Page = (props: any) => {
       stopRecording();
 
       if (audioBlob) {
-        // Prepare form data
         const formData = new FormData();
         formData.append("audio", audioBlob, "recording.webm");
         formData.append("interview_id", `${interview_id}`);
         formData.append("question_id", questionlinks[currentQueIndex].id);
 
-        // Make POST request to server
         try {
           const token = localStorage.getItem("attendeeToken");
           await axios.post(`${API_BASE_URL}/upload`, formData, {
