@@ -225,6 +225,11 @@ const Page = (props: any) => {
 
     checkMediaPermissions();
   }, []);
+  React.useEffect(() => {
+    if (videoRef) {
+      videoRef?.current?.play();
+    }
+  }, [currentQueIndex]);
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
@@ -258,6 +263,7 @@ const Page = (props: any) => {
                 key={questionlinks[currentQueIndex]?.video}
                 className="h-[70%] w-auto object-cover object-center rounded-xl "
                 ref={videoRef}
+                autoPlay
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
               >

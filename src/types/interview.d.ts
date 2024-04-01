@@ -5,7 +5,7 @@ export type InterviewCard = {
   designation: string;
   job_level: string;
   avatar_id: number;
-  tags: string[];
+  parameters: string[];
   question_count: number;
   start_time: string;
   end_time: string;

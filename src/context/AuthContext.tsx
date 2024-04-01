@@ -93,7 +93,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         },
       )
       .then((response) => {
-        console.log("Login Sucess");
+        console.log(response);
         localStorage.setItem("jwtToken", response.data.token);
         setState({
           ...state,

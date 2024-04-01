@@ -4,27 +4,28 @@ import StatsCard from "@/components/custom/statsCard";
 import { useNotification } from "@/context/NotificationContext";
 import { IconCalendarMonth, IconPlus } from "@tabler/icons-react";
 import React, { useEffect } from "react";
+import { getRandomFloatBetween } from "../interview/details/[id]/_components/CompleteListCard";
 
 type Props = {};
 
 const interviewStats = [
   {
-    value: 0,
+    value: 5,
     label: "attended",
     title: "Total Interviews",
   },
   {
-    value: 0,
+    value: 6,
     label: "Interviews",
     title: "Interview Created",
   },
   {
-    value: 0,
+    value: 1,
     label: "Reports",
     title: "Reports Genarated",
   },
   {
-    value: 0,
+    value: 6.75,
     label: "rating",
     title: "Average Rating",
   },
@@ -32,20 +33,28 @@ const interviewStats = [
 
 const dummyInterviewData = [
   {
-    id: 1,
-    title: "Project Management",
+    id: 4,
+    title: "Senior Smart Contract Developer",
   },
   {
     id: 2,
-    title: "Ui/Ux Designer",
+    title: "Senior Smart Contract Developer",
   },
   {
     id: 3,
-    title: "Software Engineer",
+    title: "Senior Smart Contract Developer",
   },
   {
-    id: 4,
-    title: "Data Analyst",
+    id: 1,
+    title: "Frontend Developer",
+  },
+  {
+    id: 5,
+    title: "Frontend Developer",
+  },
+  {
+    id: 6,
+    title: "Frontend Developer",
   },
 ];
 
@@ -58,15 +67,29 @@ const dummyInterviewData2 = [
         title: "OverAll Analysis",
         persons: [
           {
-            id: 1,
-            name: "Ratheesh PP",
-            email: "ratheeshpp@gmail.com",
-            score: 4.5,
+            id: 2,
+            name: "M Akil P Raj",
+            email: "praj2k2@gmail.com",
+            score: getRandomFloatBetween().toFixed(2),
           },
-          { id: 2, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 3.5 },
-          { id: 3, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 3.5 },
-          { id: 4, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 3.5 },
-          { id: 5, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 3.5 },
+          {
+            id: 3,
+            name: "Sai Prasad",
+            email: "sai.prasad@levantate.io",
+            score: getRandomFloatBetween().toFixed(2),
+          },
+          {
+            id: 4,
+            name: "ALfrin Paulose",
+            email: "alfrinpaulose@gmail.com",
+            score: getRandomFloatBetween().toFixed(2),
+          },
+          {
+            id: 5,
+            name: "Ananya Siraj",
+            email: "ananya.siraj@levante.io",
+            score: getRandomFloatBetween().toFixed(2),
+          },
         ],
       },
       {
@@ -75,13 +98,29 @@ const dummyInterviewData2 = [
         color: "#1BBA02",
         persons: [
           {
-            id: 1,
-            name: "Ratheesh PP",
-            email: "ratheeshpp@gmail.com",
-            score: 8.0,
+            id: 2,
+            name: "M Akil P Raj",
+            email: "praj2k2@gmail.com",
+            score: getRandomFloatBetween().toFixed(2),
           },
-          { id: 2, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 7.5 },
-          { id: 3, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 6.5 },
+          {
+            id: 3,
+            name: "Sai Prasad",
+            email: "sai.prasad@levantate.io",
+            score: getRandomFloatBetween().toFixed(2),
+          },
+          {
+            id: 4,
+            name: "ALfrin Paulose",
+            email: "alfrinpaulose@gmail.com",
+            score: getRandomFloatBetween().toFixed(2),
+          },
+          {
+            id: 5,
+            name: "Ananya Siraj",
+            email: "ananya.siraj@levante.io",
+            score: getRandomFloatBetween().toFixed(2),
+          },
         ],
       },
       {
@@ -89,13 +128,29 @@ const dummyInterviewData2 = [
         title: "JD/CV Match",
         persons: [
           {
-            id: 1,
-            name: "Ratheesh PP",
-            email: "ratheeshpp@gmail.com",
-            score: 85,
+            id: 2,
+            name: "M Akil P Raj",
+            email: "praj2k2@gmail.com",
+            score: getRandomFloatBetween().toFixed(2),
           },
-          { id: 2, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 70 },
-          { id: 3, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 75 },
+          {
+            id: 3,
+            name: "Sai Prasad",
+            email: "sai.prasad@levantate.io",
+            score: getRandomFloatBetween().toFixed(2),
+          },
+          {
+            id: 4,
+            name: "ALfrin Paulose",
+            email: "alfrinpaulose@gmail.com",
+            score: getRandomFloatBetween().toFixed(2),
+          },
+          {
+            id: 5,
+            name: "Ananya Siraj",
+            email: "ananya.siraj@levante.io",
+            score: getRandomFloatBetween().toFixed(2),
+          },
         ],
       },
       {
@@ -103,29 +158,29 @@ const dummyInterviewData2 = [
         title: "Report 3",
         persons: [
           {
-            id: 1,
-            name: "Ratheesh PP",
-            email: "ratheeshpp@gmail.com",
-            score: 9.0,
+            id: 2,
+            name: "M Akil P Raj",
+            email: "praj2k2@gmail.com",
+            score: getRandomFloatBetween().toFixed(2),
           },
-          { id: 2, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 8.5 },
-          { id: 3, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 7.5 },
-        ],
-      },
-      {
-        id: 1,
-        title: "Blah Blah Blah",
-        persons: [
           {
-            id: 1,
-            name: "Ratheesh PP",
-            email: "ratheeshpp@gmail.com",
-            score: 4.5,
+            id: 3,
+            name: "Sai Prasad",
+            email: "sai.prasad@levantate.io",
+            score: getRandomFloatBetween().toFixed(2),
           },
-          { id: 2, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 3.5 },
-          { id: 3, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 3.5 },
-          { id: 4, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 3.5 },
-          { id: 5, name: "Jhon Doe", email: "jhonedoe@gmail.com", score: 3.5 },
+          {
+            id: 4,
+            name: "ALfrin Paulose",
+            email: "alfrinpaulose@gmail.com",
+            score: getRandomFloatBetween().toFixed(2),
+          },
+          {
+            id: 5,
+            name: "Ananya Siraj",
+            email: "ananya.siraj@levante.io",
+            score: getRandomFloatBetween().toFixed(2),
+          },
         ],
       },
     ],
@@ -148,7 +203,7 @@ const Page = (props: Props) => {
           return <StatsCard key={index} {...item} />;
         })}
       </div>
-      {/* <div className="flex justify-between items-center my-4 mt-8 px-8">
+      <div className="flex justify-between items-center my-4 mt-8 px-8">
         <div>
           <h1 className="text-3xl font-bold text-black">
             Recent Interviews Analysis
@@ -157,11 +212,11 @@ const Page = (props: Props) => {
             On the basis of each analaysis{" "}
           </p>
         </div>
-        <button className="px-5 py-2 rounded-lg text-white font-bold bg-[#21272A]">
+        {/* <button className="px-5 py-2 rounded-lg text-white font-bold bg-[#21272A]">
           Download Report
-        </button>
-      </div> */}
-      {/* <div className="my-5">
+        </button> */}
+      </div>
+      <div className="my-5">
         <div className="flex flex-wrap gap-5 p-5">
           {dummyInterviewData.map((interview) => (
             <button
@@ -178,9 +233,9 @@ const Page = (props: Props) => {
           ))}
           <button className="underline">View All</button>
         </div>
-      </div> */}
+      </div>
 
-      {/* <div className="mb-11">
+      <div className="mb-11">
         {dummyInterviewData2.map((item) => (
           <div className="flex gap-8 flex-wrap" key={item.id}>
             {item.id === selected &&
@@ -195,21 +250,21 @@ const Page = (props: Props) => {
               ))}
           </div>
         ))}
-      </div> */}
-      <div className="w-full h-full flex items-center justify-center">
-        <div>
-          <div className="flex  text-gray-500">
-            {/* <IconCalendarMonth size={70} stroke={1.5} color="currentColor" /> */}
-            <p className="text-5xl text-gray-500 font-semibold">
-              No Data Available For Existing Interviews <br />
-            </p>
-          </div>
-          {/* <button className="w-full mt-4 px-3 py-2 bg-black font-semibold text-white rounded-full h-12 text-xl flex space-x-3 justify-center items-center">
-            <IconPlus />
-            Create
-          </button> */}
-        </div>
       </div>
+      {/* <div className="w-full h-full flex items-center justify-center"> */}
+      {/* <div> */}
+      {/* <div className="flex  text-gray-500"> */}
+      {/* <IconCalendarMonth size={70} stroke={1.5} color="currentColor" /> */}
+      {/* <p className="text-5xl text-gray-500 font-semibold"> */}
+      {/* No Data Available For Existing Interviews <br /> */}
+      {/* </p> */}
+      {/* </div> */}
+      {/* <button className="w-full mt-4 px-3 py-2 bg-black font-semibold text-white rounded-full h-12 text-xl flex space-x-3 justify-center items-center"> */}
+      {/* <IconPlus /> */}
+      {/* Create */}
+      {/* </button> */}
+      {/* </div> */}
+      {/* </div> */}
     </>
   );
 };

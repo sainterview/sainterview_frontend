@@ -28,7 +28,7 @@ const Page = (props: Props) => {
     return res.data;
   };
   const { data, error, isLoading } = useSWR(
-    `${API_BASE_URL}/interviews`,
+    `${API_BASE_URL}/interview`,
     fetcher,
   );
   if (isLoading) {
@@ -99,7 +99,7 @@ function InterviewCard({
   industry,
   created_at,
   designation,
-  tags,
+  parameters,
   job_role,
   status,
 }: InterviewCardType) {
@@ -128,7 +128,7 @@ function InterviewCard({
       <h2 className="font-bold text-xl">{designation}</h2>
       <p className="text-gray-500">{job_role}</p>
       <div className="flex flex-wrap gap-2">
-        {tags.map((tag) => (
+        {parameters.map((tag) => (
           <Badge content={tag} color="gray" radius="full" key={tag} />
         ))}
       </div>

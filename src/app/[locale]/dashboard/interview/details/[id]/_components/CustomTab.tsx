@@ -4,15 +4,16 @@ import React, { useState } from "react";
 import CompleteListCard from "./CompleteListCard";
 
 enum TabList {
-  Overall = "Overall",
+  UserDetails = "User Details",
   Parameters = "Parameters",
   CultureFit = "Culture Fit",
   JDCVMatch = "JD/CV Match",
   CustomQuestions = "Custom Questions",
+  Overall = "Overall",
 }
 export const tabList = [
   {
-    name: TabList.Overall,
+    name: TabList.UserDetails,
     color: "gray",
   },
   {
@@ -63,6 +64,12 @@ const CustomTabPanel = () => {
   return (
     <div className="flex-1 flex flex-col gap-2 overflow-auto p-3">
       <CompleteListCard />
+      <CompleteListCard />
+      <CompleteListCard />
+      <CompleteListCard />
+      <CompleteListCard />
+      <CompleteListCard />
+      <CompleteListCard />
     </div>
   );
 };
@@ -76,7 +83,6 @@ export const CustomTab = () => {
   return (
     <div className="h-full p-3 flex flex-col gap-2 overflow-auto">
       <CustomTabList {...tabListProps} />
-      <CustomTabPanel />
       <CustomTabPanel />
     </div>
   );
