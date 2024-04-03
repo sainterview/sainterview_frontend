@@ -55,7 +55,6 @@ const CustomisedQuestionsModal: React.FC = () => {
       { question: queAns.question, answer: queAns.answer },
     ]);
     const updatedQuestions = [
-      ...state.customQuestions.customQuestionsList,
       { question: queAns.question, answer: queAns.answer },
     ];
 

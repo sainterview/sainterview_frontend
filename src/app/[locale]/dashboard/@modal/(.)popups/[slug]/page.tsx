@@ -88,6 +88,7 @@ export default function PhotoModal({
           participants: state.invitationDetails.endDate,
           start_date: state.invitationDetails.startDate,
           end_date: state.invitationDetails.endDate,
+          company_logo: state.customRemarks.CompanyLogo,
         },
         {
           headers: {

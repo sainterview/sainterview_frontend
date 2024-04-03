@@ -21,9 +21,10 @@ export type CreateInterviewType = {
     customQuestionsList: { question: string; answer: string }[];
   };
   customRemarks: {
-    jobdescription?: string;
+    jobdescription: string;
+    culturalFit: string;
     nameOnScreen?: string;
-    CompanyLogo?: Blob | string;
+    CompanyLogo: File | null;
   };
   avatar: number | string;
   invitationDetails: {

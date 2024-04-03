@@ -45,14 +45,13 @@ const initialInterviewState: CreateInterviewType = {
     parameters: [],
   },
   customQuestions: {
-    customQuestionsList: [
-      { question: "Tell me about your previous projects.", answer: "" },
-    ],
+    customQuestionsList: [],
   },
   customRemarks: {
     jobdescription: "",
     nameOnScreen: "",
-    CompanyLogo: "",
+    CompanyLogo: null,
+    culturalFit: "",
   },
   avatar: 0,
   invitationDetails: {
