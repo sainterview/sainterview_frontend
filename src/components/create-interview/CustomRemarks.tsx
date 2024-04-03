@@ -10,12 +10,14 @@ type Props = {};
 const CustomRemarks = (props: Props) => {
   const { state, dispatch } = useData();
   const [fileBlob, setFileBlob] = React.useState<string | null>(null);
-  const [companyLogo, setCompanyLogo] = React.useState<File | null>(null);
+  const [companyLogo, setCompanyLogo] = React.useState<File | null>(
+    state.customRemarks.CompanyLogo,
+  );
   const [jobDescription, setJobDescription] = React.useState<string>(
     state.customRemarks.jobdescription,
   );
   const [culturalFit, setCulturalFit] = React.useState<string>(
-    state.customRemarks.jobdescription,
+    state.customRemarks.culturalFit,
   );
   const [interviewerName, setInterviewerName] = React.useState<string>("");
 
