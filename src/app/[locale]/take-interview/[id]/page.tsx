@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef, useState, useEffect } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import logo from "@/assets/logos/logo.png";
 
@@ -48,7 +48,7 @@ const Page = (props: any) => {
   );
 
   const [isPlaying, setIsPlaying] = React.useState(false);
-  const [isMuted, setIsMuted] = React.useState(true);
+  const [isMuted, setIsMuted] = React.useState(false);
   const [isVideoEnabled, setIsVideoEnabled] = React.useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const clientVdoRef = useRef<HTMLVideoElement | null>(null);
@@ -62,14 +62,16 @@ const Page = (props: any) => {
   const [timeRemaining, setTimeRemaining] = React.useState(300); // 5 mins
   const [ModalData, setModalData] = React.useState({
     isOpen: false,
-    type: "Video",
+    type: "MEDIA_NOT_ENABLED",
   });
+  const router = useRouter();
 
   const questionlinks =
     !isLoading && data && data.data && data.data.questions
       ? data.data.questions
       : [];
 
+  console.log(questionlinks);
   const handleTogglePlay = () => {
     setIsPlaying((prevIsPlaying) => !prevIsPlaying);
 
@@ -173,6 +175,10 @@ const Page = (props: any) => {
     }
   };
 
+  const handleExit = () => {
+    router.push(`/take-interview/${interview_id}/verify`);
+  };
+
   React.useEffect(() => {
     const intervalId = setInterval(() => {
       if (!ModalData) {
@@ -209,6 +215,10 @@ const Page = (props: any) => {
   }, [mediaStream]);
 
   React.useEffect(() => {
+    const token = localStorage.getItem("attendeeToken");
+    if (!token) {
+      router.push(`/take-interview/${interview_id}/verify`);
+    }
     startRecording();
     const checkMediaPermissions = async () => {
       try {
@@ -233,7 +243,7 @@ const Page = (props: any) => {
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
-      {ModalData && <MediaPermissionsModal />}
+      {ModalData.isOpen && <MediaPermissionsModal type={ModalData.type} />}
       <div className="w-full px-6 relative transition-all duration-200 flex ">
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
@@ -372,9 +382,7 @@ const Page = (props: any) => {
               <button
                 className="bg-red-700 px-3 py-1 rounded-lg"
                 onClick={() => {
-                  alert(
-                    "Couln't connect to the server. Please try again later.",
-                  );
+                  handleExit();
                 }}
               >
                 <p className="text-white font-semibold">Exit Interview</p>
@@ -394,7 +402,10 @@ const Page = (props: any) => {
             transition={{ duration: 0.5 }}
           >
             <div className="h-full max-w-[350px] w-full ">
-              <ChatSection />
+              <ChatSection
+                questions={questionlinks}
+                currentQuestionIndex={currentQueIndex}
+              />
             </div>
           </motion.div>
         )}
@@ -405,14 +416,18 @@ const Page = (props: any) => {
 
 export default Page;
 
-const MediaPermissionsModal = () => {
+const MediaPermissionsModal = ({ type }: { type: string }) => {
   return (
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
       <div className="bg-white p-6 rounded">
-        <p>
-          Please enable microphone and camera access to proceed with the
-          interview.
-        </p>
+        {type === "MEDIA_NOT_ENABLED" ? (
+          <p>
+            Please enable microphone and camera access to proceed with the
+            interview.
+          </p>
+        ) : (
+          <p>Please wait While we save your answer.</p>
+        )}
       </div>
     </div>
   );
