@@ -59,7 +59,7 @@ const Page = (props: any) => {
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const [showMessages, setShowMessages] = React.useState(false);
   const [currentQueIndex, setCurrentQueIndex] = React.useState(0);
-  const [timeRemaining, setTimeRemaining] = React.useState(300); // 5 mins
+  const [timeRemaining, setTimeRemaining] = React.useState(900); // 15 mins
   const [ModalData, setModalData] = React.useState({
     isOpen: false,
     type: "MEDIA_NOT_ENABLED",
@@ -167,11 +167,17 @@ const Page = (props: any) => {
       }
       console.log(currentQueIndex + 1);
       setCurrentQueIndex((prevIndex) => prevIndex + 1);
-      setTimeRemaining(300);
+      setTimeRemaining(900);
       setAudioBlob(null);
       startRecording();
     } else {
-      alert("No more questions");
+      if (
+        confirm(
+          "No more questions. Would you like to proceed to the results page?",
+        )
+      ) {
+        router.push(`/take-interview/${interview_id}/verify`);
+      }
     }
   };
 

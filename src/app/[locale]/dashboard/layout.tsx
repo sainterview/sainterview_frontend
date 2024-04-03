@@ -2,13 +2,20 @@
 import Header from "@/components/custom/header/Header";
 import InnerTopBar from "@/components/navigation/InnerTopBar";
 import SideBar from "@/components/navigation/SideBar";
+import { useAuth } from "@/context/AuthContext";
 import { DataProvider } from "@/context/CreateInterviewContext";
 
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 export default function RootLayout(props: any) {
   const pathname = usePathname();
   const shouldShowModal = pathname.includes("/popups/");
+  const { verifyToken } = useAuth();
+
+  useEffect(() => {
+    verifyToken();
+  }, [pathname]);
   return (
     <main className="flex">
       <SideBar />

@@ -39,9 +39,13 @@ const ChatSection = (props: Props) => {
       </div>
 
       <div className="space-y-6 p-5">
-        <Chat
-          message={props.questions[props.currentQuestionIndex].question ?? ""}
-        />
+        {props.questions[props.currentQuestionIndex] ? (
+          <Chat
+            message={props.questions[props.currentQuestionIndex].question ?? ""}
+          />
+        ) : (
+          ""
+        )}
       </div>
     </div>
   );

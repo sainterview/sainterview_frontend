@@ -6,6 +6,7 @@ import React, {
   useContext,
   ReactNode,
   useState,
+  useEffect,
 } from "react";
 import { API_BASE_URL } from "@/utils/config";
 import { useRouter } from "next/navigation";
@@ -28,6 +29,7 @@ type AuthState = {
 };
 type AuthContextType = {
   state: AuthState;
+  verifyToken: () => void;
   login: (username: string, password: string) => void;
   logout: () => void;
   signup: (
@@ -114,6 +116,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             "Something went wrong",
         });
       });
+  };
+
+  const verifyToken = () => {
+    const token = localStorage.getItem("jwtToken");
+    if (!token) {
+      router.push(`/auth/login`);
+    }
   };
 
   const signup = (
@@ -283,6 +292,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     updateCompanyInfo,
     updatePersonalInfo,
     forgotPassword,
+    verifyToken,
   };
 
   return (
