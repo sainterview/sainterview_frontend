@@ -69,7 +69,8 @@ const SigninForm = (props: Props) => {
       setError({
         email: "",
         password: "",
-        general: "An error occurred. Please try again.",
+        general:
+          "You Don't Have access to this Interview, PLease Contact your Manager.",
       });
     }
   };
