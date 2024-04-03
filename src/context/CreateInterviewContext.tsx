@@ -7,7 +7,10 @@ type Action =
       type: "UPDATE_BASIC_DETAILS";
       payload: CreateInterviewType["basicDetails"];
     }
-  | { type: "UPDATE_CUSTOM_QUESTIONS"; payload: Record<string, any> }
+  | {
+      type: "UPDATE_CUSTOM_QUESTIONS";
+      payload: { questions: { question: string; answer: string }[] };
+    }
   | {
       type: "UPDATE_INTERVIEW_TYPE";
       payload: CreateInterviewType["insterviewType"];
@@ -41,7 +44,11 @@ const initialInterviewState: CreateInterviewType = {
     location: "",
     parameters: [],
   },
-  customQuestions: {},
+  customQuestions: {
+    customQuestionsList: [
+      { question: "Tell me about your previous projects.", answer: "" },
+    ],
+  },
   customRemarks: {
     jobdescription: "",
     nameOnScreen: "",
@@ -63,7 +70,15 @@ const dataReducer = (
     case "UPDATE_BASIC_DETAILS":
       return { ...state, basicDetails: action.payload };
     case "UPDATE_CUSTOM_QUESTIONS":
-      return { ...state, customQuestions: action.payload };
+      return {
+        ...state,
+        customQuestions: {
+          customQuestionsList: [
+            ...state.customQuestions.customQuestionsList,
+            ...action.payload.questions,
+          ],
+        },
+      };
     case "UPDATE_INTERVIEW_TYPE":
       return { ...state, insterviewType: action.payload };
     case "UPDATE_CUSTOM_REMARKS":

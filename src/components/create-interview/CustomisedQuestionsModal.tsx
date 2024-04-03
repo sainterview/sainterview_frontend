@@ -16,19 +16,17 @@ type Question = {
 };
 
 const CustomisedQuestionsModal: React.FC = () => {
+  const { state, dispatch } = useData();
   const [fileBlob, setFileBlob] = useState<string | null>(null);
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [questions, setQuestions] = useState<Question[]>(
+    state.customQuestions.customQuestionsList,
+  );
   const [isNewQuestionAdded, setIsNewQuestionAdded] = useState(false);
   const [queAns, setQueAns] = useState<Question>({
     question: "",
     answer: "",
   });
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const { state, dispatch } = useData();
-
-  React.useEffect(() => {
-    dispatch({ type: "UPDATE_CUSTOM_QUESTIONS", payload: questions });
-  }, [questions]);
 
   const handleFileChange = (file: File) => {
     setFileBlob(URL.createObjectURL(file));
@@ -56,7 +54,16 @@ const CustomisedQuestionsModal: React.FC = () => {
       ...questions,
       { question: queAns.question, answer: queAns.answer },
     ]);
-    // Clear the input fields after adding the question
+    const updatedQuestions = [
+      ...state.customQuestions.customQuestionsList,
+      { question: queAns.question, answer: queAns.answer },
+    ];
+
+    dispatch({
+      type: "UPDATE_CUSTOM_QUESTIONS",
+      payload: { questions: updatedQuestions },
+    });
+
     setQueAns({
       answer: "",
       question: "",

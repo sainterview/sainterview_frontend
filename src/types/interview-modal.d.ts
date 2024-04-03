@@ -18,7 +18,7 @@ export type CreateInterviewType = {
     parameters: string[];
   };
   customQuestions: {
-    customQuestionsList?: { question: string; answer: string }[];
+    customQuestionsList: { question: string; answer: string }[];
   };
   customRemarks: {
     jobdescription?: string;
