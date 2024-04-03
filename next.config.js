@@ -28,6 +28,11 @@ const nextConfig = {
         hostname: "assets.aboutamazon.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.pixabay.com",
+        pathname: "**",
+      },
     ],
   },
 };

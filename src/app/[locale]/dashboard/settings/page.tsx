@@ -1,25 +1,61 @@
+"use client";
+import React, { useState } from "react";
 import Image from "next/image";
 import { IconLogout, IconSettings } from "@tabler/icons-react";
 import InputField from "@/components/custom/inputfield";
+import axios from "axios";
+import useSWR from "swr";
+import { API_BASE_URL } from "@/utils/config";
+import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 
 export default function Subscription() {
+  const [firstName, setFirstName] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+  const [password, setPassword] = useState("");
+
+  const fetcher = async (url: string) => {
+    const token = localStorage.getItem("jwtToken");
+    const headers = token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {
+          Authorization: `Bearer `,
+        };
+
+    const res = await axios.get(url, { headers });
+    return res.data;
+  };
+  const { data, error, isLoading } = useSWR(
+    `${API_BASE_URL}/organization`,
+    fetcher,
+  );
+  console.log(data);
+  if (isLoading) {
+    return <FullScreenLoader />;
+  }
+
+  const handleSave = () => {
+    // Handle save logic here
+  };
+
   return (
     <div className="grid grid-cols-6 gap-10 h-full p-5">
       <div className="grid grid-rows-4 col-span-2 gap-10">
         <div className="row-span-4 shadow-custom-md rounded-2xl p-6">
           <div className="w-64 h-64 rounded-full relative overflow-clip mx-auto">
             <Image
-              src="https://images.unsplash.com/photo-1556157382-97eda2d62296?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fHByb2ZpbGV8ZW58MHwwfDB8fHww"
+              src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"
               layout="fill"
               alt="profile Pic"
               className="object-cover object-center rounded-full"
             />
           </div>
           <h3 className="font-semibold text-gray-500 text-4xl text-center my-3">
-            Christo Paul
+            {data.data.email}
           </h3>
           <h4 className="font-semibold text-gray-500 text-xl text-center">
-            Levantate Labs
+            {data.data.name}
           </h4>
           <div className="w-full flex justify-center items-center space-x-2">
             <button className="my-5 border border-black/60 px-4 py-2 mx-auto rounded-2xl hover:bg-gray-200">
@@ -33,17 +69,33 @@ export default function Subscription() {
           Profile Info
         </h2>
         <div className="grid grid-cols-2 px-6 gap-6">
-          <InputField label="First Name" id="first_name" type="text" value="" />
           <InputField
-            label="Mobile Number"
+            label="First Name"
             id="first_name"
             type="text"
-            value=""
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
           />
-          <InputField label="Password" id="first_name" type="text" value="" />
+          <InputField
+            label="Mobile Number"
+            id="mobile_number"
+            type="text"
+            value={mobileNumber}
+            onChange={(e) => setMobileNumber(e.target.value)}
+          />
+          <InputField
+            label="Password"
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
         <div className="w-full flex justify-center items-center space-x-2 align-end">
-          <button className="my-5 border bg-black text-white px-4 py-2 mx-auto rounded-2xl hover:bg-gray-200 ">
+          <button
+            className="my-5 border bg-black text-white px-4 py-2 mx-auto rounded-2xl hover:bg-gray-200"
+            onClick={handleSave}
+          >
             Save
           </button>
         </div>

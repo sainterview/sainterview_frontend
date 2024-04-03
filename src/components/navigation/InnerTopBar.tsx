@@ -60,7 +60,10 @@ const InnerTopBar = (props: Props) => {
         </div>
       </div>
       {/* {data.data ? ( */}
-      <div className="bg-[#E7E7E7] rounded-full p-4 py-2 flex items-center justify-center space-x-2">
+      <Link
+        href={"/dashboard/settings"}
+        className="bg-[#E7E7E7] rounded-full p-4 py-2 flex items-center justify-center space-x-2"
+      >
         <div>
           <p className="text-gray-800 text-sm font-semibold">
             {data?.data?.name ?? "username"}
@@ -76,7 +79,7 @@ const InnerTopBar = (props: Props) => {
             alt="profile Pic"
           />
         </div>
-      </div>
+      </Link>
       {/* ) : (
         ""
       )} */}
