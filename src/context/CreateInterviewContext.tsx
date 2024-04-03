@@ -30,28 +30,28 @@ type Dispatch = (action: Action) => void;
 const initialInterviewState: CreateInterviewType = {
   insterviewType: "job-interview",
   basicDetails: {
-    industry: "Technology",
-    department: "Software Development",
-    jobRole: "Software Engineer",
-    designation: "Junior Software Engineer",
+    industry: "",
+    department: "",
+    jobRole: "",
+    designation: "",
     mode: "case-study",
     ratingScale: "1-5",
     jobLevel: "entry-level",
     jobType: "full-time",
-    location: "City Name",
-    parameters: ["Communication", "Problem Solving", "Technical Skills"],
+    location: "",
+    parameters: [],
   },
   customQuestions: {},
   customRemarks: {
-    jobdescription: "Thank you for your time.",
-    nameOnScreen: "Interviewer",
+    jobdescription: "",
+    nameOnScreen: "",
     CompanyLogo: "",
   },
   avatar: 0,
   invitationDetails: {
     startDate: new Date(),
     endDate: new Date(),
-    participants: ["Candidate1", "Candidate2"],
+    participants: [],
   },
 };
 

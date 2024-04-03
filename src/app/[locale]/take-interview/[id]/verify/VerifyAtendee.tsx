@@ -45,7 +45,7 @@ const SigninForm = (props: Props) => {
           password,
         },
       );
-
+      console.log(response);
       // Check the response status
       if (response.status === 200) {
         // Assuming the token is present in the response data

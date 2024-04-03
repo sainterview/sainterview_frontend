@@ -60,14 +60,15 @@ const Page = (props: any) => {
   const [showMessages, setShowMessages] = React.useState(false);
   const [currentQueIndex, setCurrentQueIndex] = React.useState(0);
   const [timeRemaining, setTimeRemaining] = React.useState(300); // 5 mins
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [ModalData, setModalData] = React.useState({
+    isOpen: false,
+    type: "Video",
+  });
 
   const questionlinks =
     !isLoading && data && data.data && data.data.questions
       ? data.data.questions
       : [];
-
-  console.log(questionlinks);
 
   const handleTogglePlay = () => {
     setIsPlaying((prevIsPlaying) => !prevIsPlaying);
@@ -137,10 +138,10 @@ const Page = (props: any) => {
   }, [isVideoEnabled, isMuted]);
 
   const handlenextquestion = async () => {
-    if (currentQueIndex + 1 < questionlinks.length) {
+    if (currentQueIndex + 1 <= questionlinks.length) {
       stopRecording();
-
       if (audioBlob) {
+        setModalData({ type: "NEXT_QUESTION", isOpen: true });
         const formData = new FormData();
         formData.append("audio", audioBlob, "recording.webm");
         formData.append("interview_id", `${interview_id}`);
@@ -155,6 +156,7 @@ const Page = (props: any) => {
             },
           });
           console.log("Audio uploaded successfully");
+          setModalData({ type: "NEXT_QUESTION", isOpen: false });
         } catch (error) {
           console.error("Error uploading audio:", error);
         }
@@ -162,12 +164,10 @@ const Page = (props: any) => {
         console.error("No audio recorded");
       }
       console.log(currentQueIndex + 1);
-      setCurrentQueIndex(currentQueIndex + 1);
-
       setCurrentQueIndex((prevIndex) => prevIndex + 1);
-      setTimeRemaining(300); // Reset timer
+      setTimeRemaining(300);
       setAudioBlob(null);
-      startRecording(); // Clear for the next recording
+      startRecording();
     } else {
       alert("No more questions");
     }
@@ -175,7 +175,7 @@ const Page = (props: any) => {
 
   React.useEffect(() => {
     const intervalId = setInterval(() => {
-      if (!isModalOpen) {
+      if (!ModalData) {
         // Check if modal is closed
         setTimeRemaining((prevTimeRemaining) => {
           // Clearer logic for the timer update
@@ -190,7 +190,7 @@ const Page = (props: any) => {
     }, 1000);
 
     return () => clearInterval(intervalId);
-  }, [currentQueIndex, handlenextquestion, isModalOpen]);
+  }, [currentQueIndex, handlenextquestion, ModalData]);
 
   // Set the srcObject of the video element when the media stream is available
   React.useEffect(() => {
@@ -219,7 +219,7 @@ const Page = (props: any) => {
         stream.getTracks().forEach((track) => track.stop()); // Immediately stop
       } catch (error) {
         console.error("Error accessing media devices:", error);
-        setIsModalOpen(true);
+        setModalData({ ...ModalData, isOpen: true });
       }
     };
 
@@ -233,7 +233,7 @@ const Page = (props: any) => {
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
-      {isModalOpen && <MediaPermissionsModal />}
+      {ModalData && <MediaPermissionsModal />}
       <div className="w-full px-6 relative transition-all duration-200 flex ">
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">

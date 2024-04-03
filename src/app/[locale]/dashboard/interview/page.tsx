@@ -128,9 +128,10 @@ function InterviewCard({
       <h2 className="font-bold text-xl">{designation}</h2>
       <p className="text-gray-500">{job_role}</p>
       <div className="flex flex-wrap gap-2">
-        {parameters.map((tag) => (
-          <Badge content={tag} color="gray" radius="full" key={tag} />
-        ))}
+        {parameters &&
+          parameters.map((tag) => (
+            <Badge content={tag} color="gray" radius="full" key={tag} />
+          ))}
       </div>
       <div className="mt-auto flex flex-col gap-2">
         <div className="flex gap-2">

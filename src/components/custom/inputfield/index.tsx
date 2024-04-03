@@ -31,6 +31,7 @@ const InputField: React.FC<InputFieldProps> = ({
           onChange={onChange}
           className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
           placeholder={placeholder}
+          required
         />
       ) : (
         <input
@@ -40,6 +41,7 @@ const InputField: React.FC<InputFieldProps> = ({
           onChange={onChange}
           className="border border-black/10 rounded-md px-2 py-3   text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
           placeholder={placeholder}
+          required
         />
       )}
     </div>

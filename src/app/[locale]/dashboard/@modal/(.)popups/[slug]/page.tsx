@@ -79,7 +79,7 @@ export default function PhotoModal({
           job_role: state.basicDetails.jobRole,
           designation: state.basicDetails.designation,
           job_level: state.basicDetails.jobLevel,
-          tags: state.basicDetails.parameters,
+          parameters: state.basicDetails.parameters,
           avatar_id: state.avatar,
           questions: state.customQuestions.customQuestionsList,
           question_count: state.customQuestions.customQuestionsList?.length,

@@ -33,8 +33,6 @@ const SigninForm = (props: Props) => {
     login(email, password);
   };
   useEffect(() => {
-    console.log(state);
-
     if (state.error) {
       if (state.error.toLowerCase().includes("password")) {
         setError({ ...error, password: state.error });
@@ -44,7 +42,6 @@ const SigninForm = (props: Props) => {
         setError({ ...error, general: state.error });
       }
     }
-
     if (state.loggedIn) {
       router.push("/dashboard");
     }

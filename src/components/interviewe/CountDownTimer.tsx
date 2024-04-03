@@ -1,5 +1,5 @@
-'use client'
-import React, { useState, useEffect } from 'react';
+"use client";
+import React, { useState, useEffect } from "react";
 
 interface CountdownTimerProps {
   initialDuration: number;
@@ -13,9 +13,9 @@ const CountdownTimer: React.FC<CountdownTimerProps> = ({ initialDuration }) => {
     const minutes = Math.floor((seconds % 3600) / 60);
     const remainingSeconds = seconds % 60;
 
-    const formattedHours = String(hours).padStart(2, '0');
-    const formattedMinutes = String(minutes).padStart(2, '0');
-    const formattedSeconds = String(remainingSeconds).padStart(2, '0');
+    const formattedHours = String(hours).padStart(2, "0");
+    const formattedMinutes = String(minutes).padStart(2, "0");
+    const formattedSeconds = String(remainingSeconds).padStart(2, "0");
 
     return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
   };
@@ -32,8 +32,8 @@ const CountdownTimer: React.FC<CountdownTimerProps> = ({ initialDuration }) => {
 
   return (
     <div>
-      <p className='px-1'>{formatTime(timeRemaining)}</p>
-      {timeRemaining === 0 && <p>Countdown Complete!</p>}
+      <p className="px-1">{formatTime(timeRemaining)}</p>
+      {timeRemaining === 0 && <p>00</p>}
     </div>
   );
 };
