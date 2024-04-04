@@ -2,6 +2,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { NotificationProvider } from "@/context/NotificationContext";
 import type { Metadata } from "next";
 import { Urbanist } from "next/font/google";
+import { Analytics } from "@vercel/analytics";
 
 const urbanist = Urbanist({ subsets: ["latin-ext"] });
 
