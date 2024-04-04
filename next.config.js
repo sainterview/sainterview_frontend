@@ -38,4 +38,4 @@ const nextConfig = {
 };
 
 module.exports = nextConfig;
-com;
+// com;

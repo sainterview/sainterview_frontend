@@ -4,6 +4,7 @@ import Chat from "./Chat";
 type Props = {
   questions: any[];
   currentQuestionIndex: number;
+  recognizedText: string;
 };
 
 const ChatSection = (props: Props) => {
@@ -46,6 +47,7 @@ const ChatSection = (props: Props) => {
         ) : (
           ""
         )}
+        <Chat message={props?.recognizedText ?? ""} />
       </div>
     </div>
   );

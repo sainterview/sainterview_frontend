@@ -47,8 +47,9 @@ const Page = (props: any) => {
     fetcher,
   );
 
+  const [recognition, setRecognition] = React.useState<SpeechRecognition>();
   const [isPlaying, setIsPlaying] = React.useState(false);
-  const [isMuted, setIsMuted] = React.useState(false);
+  const [isMuted, setIsMuted] = React.useState(true);
   const [isVideoEnabled, setIsVideoEnabled] = React.useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const clientVdoRef = useRef<HTMLVideoElement | null>(null);
@@ -58,6 +59,7 @@ const Page = (props: any) => {
   const [audioBlob, setAudioBlob] = React.useState<Blob | null>(null);
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const [showMessages, setShowMessages] = React.useState(false);
+  const [recognizedSpeech, setRecognizedSpeech] = React.useState("");
   const [currentQueIndex, setCurrentQueIndex] = React.useState(0);
   const [timeRemaining, setTimeRemaining] = React.useState(900); // 15 mins
   const [ModalData, setModalData] = React.useState({
@@ -86,7 +88,50 @@ const Page = (props: any) => {
     }
   };
 
+  function startSpeechRecognition() {
+    // Check for browser support
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      console.log("Sorry, your browser does not support Speech Recognition.");
+      return;
+    }
+
+    // Create a new instance of SpeechRecognition
+    const recognitionInstance = new SpeechRecognition();
+
+    // Set the recognition mode to continuous
+    recognitionInstance.continuous = true;
+
+    console.log("start Speech Recognition");
+
+    // Create a variable to store the transcriptions
+    let finalTranscript = "";
+
+    // Event handler for the 'result' event
+    recognitionInstance.onresult = (event: any) => {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        }
+      }
+      setRecognizedSpeech(finalTranscript);
+    };
+
+    // Start the speech recognition service
+    recognitionInstance.start();
+    setRecognition(recognitionInstance);
+  }
+
+  function stopSpeechRecognition() {
+    if (recognition) {
+      recognition.stop();
+    }
+    console.log("stopSpeechRecognition");
+  }
+
   const startRecording = (): any => {
+    // startSpeechRecognition();
     const constraints = { audio: true };
     navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
       mediaRecorder.current = new MediaRecorder(stream, {
@@ -100,6 +145,7 @@ const Page = (props: any) => {
   };
 
   const stopRecording = () => {
+    stopSpeechRecognition();
     if (mediaRecorder.current && mediaRecorder.current.state === "recording") {
       mediaRecorder.current.stop();
     }
@@ -137,39 +183,55 @@ const Page = (props: any) => {
         mediaStream.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [isVideoEnabled, isMuted]);
+  }, [isVideoEnabled]);
 
   const handlenextquestion = async () => {
     if (currentQueIndex + 1 <= questionlinks.length) {
       stopRecording();
-      if (audioBlob) {
-        setModalData({ type: "NEXT_QUESTION", isOpen: true });
-        const formData = new FormData();
-        formData.append("audio", audioBlob, "recording.webm");
-        formData.append("interview_id", `${interview_id}`);
-        formData.append("question_id", questionlinks[currentQueIndex].id);
 
-        try {
-          const token = localStorage.getItem("attendeeToken");
-          await axios.post(`${API_BASE_URL}/upload`, formData, {
+      setModalData({ type: "NEXT_QUESTION", isOpen: true });
+      const formData = new FormData();
+      formData.append(
+        "audio",
+        audioBlob ? audioBlob : new Blob(),
+        "recording.webm",
+      );
+      formData.append("interview_id", `${interview_id}`);
+      formData.append("recognized_text", `${recognizedSpeech}`);
+      formData.append("question_id", questionlinks[currentQueIndex].id);
+
+      try {
+        const token = localStorage.getItem("attendeeToken");
+        await axios
+          .post(`${API_BASE_URL}/upload`, formData, {
             headers: {
               "Content-Type": "multipart/form-data",
               Authorization: `Bearer ${token}`,
             },
+          })
+          .then((data) => {
+            if (data.status === 200) {
+              // stopSpeechRecognition();
+              setIsMuted(true);
+              setRecognizedSpeech("");
+              console.log("Audio uploaded successfully");
+              setModalData({ type: "NEXT_QUESTION", isOpen: false });
+              console.log(currentQueIndex + 1);
+              setCurrentQueIndex((prevIndex) => prevIndex + 1);
+              setTimeRemaining(900);
+              setAudioBlob(null);
+              startRecording();
+            } else {
+              localStorage.removeItem("attendeeToken");
+              alert(
+                "You have encountered an error. Please contact the administrator",
+              );
+              router.replace(`/take-interview/${interview_id}/verify`);
+            }
           });
-          console.log("Audio uploaded successfully");
-          setModalData({ type: "NEXT_QUESTION", isOpen: false });
-        } catch (error) {
-          console.error("Error uploading audio:", error);
-        }
-      } else {
-        console.error("No audio recorded");
+      } catch (error) {
+        console.error("Error uploading audio:", error);
       }
-      console.log(currentQueIndex + 1);
-      setCurrentQueIndex((prevIndex) => prevIndex + 1);
-      setTimeRemaining(900);
-      setAudioBlob(null);
-      startRecording();
     } else {
       if (
         confirm(
@@ -241,11 +303,20 @@ const Page = (props: any) => {
 
     checkMediaPermissions();
   }, []);
+
   React.useEffect(() => {
     if (videoRef) {
       videoRef?.current?.play();
     }
   }, [currentQueIndex]);
+
+  React.useEffect(() => {
+    if (!isMuted) {
+      startSpeechRecognition();
+    } else {
+      stopSpeechRecognition();
+    }
+  }, [isMuted, currentQueIndex]);
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
@@ -254,7 +325,11 @@ const Page = (props: any) => {
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
             <div className="w-[200px] relative overflow-">
-              <img src={companyLogo!} alt="company logo" />
+              {companyLogo ? (
+                <img src={companyLogo} alt="company logo" />
+              ) : (
+                <div className="text-white">No Logo</div>
+              )}
             </div>
             <div className=" flex justify-center items-center space-y-4 flex-col">
               <div>
@@ -353,10 +428,11 @@ const Page = (props: any) => {
               <button
                 className={`p-4 rounded-lg  transition duration-300 ${
                   isVideoEnabled
-                    ? "bg-white text-black"
-                    : "  bg-red-600 text-white "
+                    ? "bg-gray-400 text-black"
+                    : "bg-red-600 text-white "
                 }`}
                 onClick={() => setIsVideoEnabled((prev) => !prev)}
+                disabled
               >
                 {isVideoEnabled ? (
                   <IconVideo size={24} />
@@ -411,6 +487,7 @@ const Page = (props: any) => {
               <ChatSection
                 questions={questionlinks}
                 currentQuestionIndex={currentQueIndex}
+                recognizedText={recognizedSpeech}
               />
             </div>
           </motion.div>
