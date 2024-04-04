@@ -18,6 +18,7 @@ export type CreateInterviewType = {
     parameters: string[];
   };
   customQuestions: {
+    generated_questions_count: string;
     customQuestionsList: { question: string; answer: string }[];
   };
   customRemarks: {

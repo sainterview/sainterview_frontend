@@ -38,16 +38,16 @@ const ChooseTypeModal = (props: Props) => {
       icon: JobInterviewIcon,
       value: "job-interview",
     },
-    {
-      title: "College Interview",
-      icon: CollegeAdmissionIcon,
-      value: "college-admission",
-    },
-    {
-      title: "Exit Interview",
-      icon: ExitInterviewIcon,
-      value: "exit-interview",
-    },
+    // {
+    //   title: "College Interview",
+    //   icon: CollegeAdmissionIcon,
+    //   value: "college-admission",
+    // },
+    // {
+    //   title: "Exit Interview",
+    //   icon: ExitInterviewIcon,
+    //   value: "exit-interview",
+    // },
   ];
 
   return (

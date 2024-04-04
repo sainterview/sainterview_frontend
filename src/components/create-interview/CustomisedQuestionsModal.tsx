@@ -21,6 +21,8 @@ const CustomisedQuestionsModal: React.FC = () => {
   const [questions, setQuestions] = useState<Question[]>(
     state.customQuestions.customQuestionsList,
   );
+  const [generated_questions_count, setGeneratedQuestionsCount] =
+    useState<string>("");
   const [isNewQuestionAdded, setIsNewQuestionAdded] = useState(false);
   const [queAns, setQueAns] = useState<Question>({
     question: "",
@@ -34,7 +36,7 @@ const CustomisedQuestionsModal: React.FC = () => {
 
   const addQuestion = () => {
     // Check for empty fields before adding the question
-    if (!queAns.answer.trim() || !queAns.question.trim()) {
+    if (!queAns.question.trim()) {
       alert("Please fill out both question and answer fields before adding.");
       return;
     }
@@ -60,7 +62,10 @@ const CustomisedQuestionsModal: React.FC = () => {
 
     dispatch({
       type: "UPDATE_CUSTOM_QUESTIONS",
-      payload: { questions: updatedQuestions },
+      payload: {
+        questions: updatedQuestions,
+        generated_questions_count: generated_questions_count,
+      },
     });
 
     setQueAns({
@@ -140,6 +145,21 @@ const CustomisedQuestionsModal: React.FC = () => {
 
         <div className="col-span-2 text-start mt-5">
           <h3 className="my-1 text-gray-700 text-xl font-medium">
+            Ai Generated Questions
+          </h3>
+        </div>
+
+        <InputField
+          label="Question"
+          id="question"
+          type="text"
+          value={generated_questions_count}
+          onChange={(e) => setGeneratedQuestionsCount(e.target.value)}
+          placeholder="Type Your Question Here"
+        />
+
+        <div className="col-span-2 text-start mt-5">
+          <h3 className="my-1 text-gray-700 text-xl font-medium">
             Customized Questions
           </h3>
         </div>
@@ -153,7 +173,7 @@ const CustomisedQuestionsModal: React.FC = () => {
           placeholder="Type Your Question Here"
         />
 
-        <div>
+        {/* <div>
           <label className="my-2 text-gray-700 text-xl font-medium">
             Answer
           </label>
@@ -163,7 +183,7 @@ const CustomisedQuestionsModal: React.FC = () => {
             value={queAns.answer}
             onChange={(e) => setQueAns({ ...queAns, answer: e.target.value })}
           />
-        </div>
+        </div> */}
 
         <div className="w-full flex justify-between items-center px-6 my-3  md:flex-row flex-col-reverse space-y-6 md:space-y-0">
           <div>

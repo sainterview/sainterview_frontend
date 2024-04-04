@@ -15,6 +15,7 @@ import BottomBar from "@/components/create-interview/BottomBar";
 import { useData } from "@/context/CreateInterviewContext";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
+import { useNotification } from "@/context/NotificationContext";
 interface ComponentsMap {
   [key: string]: React.ComponentType<any>;
 }
@@ -37,6 +38,8 @@ export default function PhotoModal({
 
   const router = useRouter();
   const { state, dispatch } = useData();
+
+  const { notify } = useNotification();
 
   const getNextRoute = (currentRoute: string) => {
     switch (currentRoute) {
@@ -67,7 +70,6 @@ export default function PhotoModal({
   const onBack = () => {
     router.back();
   };
-
   const createInterview = async () => {
     try {
       const token = localStorage.getItem("jwtToken");
@@ -77,18 +79,22 @@ export default function PhotoModal({
         {
           industry: state.basicDetails.industry,
           job_role: state.basicDetails.jobRole,
+          job_description: state.customRemarks.jobdescription,
           designation: state.basicDetails.designation,
           job_level: state.basicDetails.jobLevel,
-          parameters: state.basicDetails.parameters,
           avatar_id: state.avatar,
-          questions: state.customQuestions.customQuestionsList,
-          question_count: state.customQuestions.customQuestionsList?.length,
-          job_description: state.customRemarks.jobdescription,
-          intervıwer_name: state.customRemarks.nameOnScreen,
-          participants: state.invitationDetails.endDate,
-          start_date: state.invitationDetails.startDate,
-          end_date: state.invitationDetails.endDate,
-          company_logo: state.customRemarks.CompanyLogo,
+          generated_questions_count: parseInt(
+            state.customQuestions.generated_questions_count,
+          ),
+          participants: state.invitationDetails.participants,
+          parameters: state.basicDetails.parameters,
+          extra_questions: state.customQuestions.customQuestionsList.map(
+            (q) => q.question,
+          ),
+          start_time: state.invitationDetails.startDate,
+          end_time: state.invitationDetails.endDate,
+          // intervıwer_name: state.customRemarks.nameOnScreen,
+          // company_logo: state.customRemarks.CompanyLogo,
         },
         {
           headers: {
@@ -97,8 +103,11 @@ export default function PhotoModal({
           },
         },
       );
-
-      router.push("/dashboard/interview");
+      if (response.status === 200) {
+        router.push("/dashboard/interview");
+      } else {
+        notify("error", "Error creating interview");
+      }
     } catch (error) {
       // Handle errors
       console.error("Error creating interview:", error);

@@ -9,7 +9,10 @@ type Action =
     }
   | {
       type: "UPDATE_CUSTOM_QUESTIONS";
-      payload: { questions: { question: string; answer: string }[] };
+      payload: {
+        questions: { question: string; answer: string }[];
+        generated_questions_count: string;
+      };
     }
   | {
       type: "UPDATE_INTERVIEW_TYPE";
@@ -45,6 +48,7 @@ const initialInterviewState: CreateInterviewType = {
     parameters: [],
   },
   customQuestions: {
+    generated_questions_count: "",
     customQuestionsList: [],
   },
   customRemarks: {
@@ -72,10 +76,12 @@ const dataReducer = (
       return {
         ...state,
         customQuestions: {
+          ...state.customQuestions,
           customQuestionsList: [
             ...state.customQuestions.customQuestionsList,
             ...action.payload.questions,
           ],
+          generated_questions_count: action.payload.generated_questions_count,
         },
       };
     case "UPDATE_INTERVIEW_TYPE":

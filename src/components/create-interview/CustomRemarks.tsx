@@ -95,7 +95,7 @@ const CustomRemarks = (props: Props) => {
         </div>
 
         <div className="space-y-11">
-          <div>
+          {/* <div>
             <p className="text-gray-600 font-semibold text-xl">Company Logo</p>
             <CustomFileUpload
               fileBlob={null}
@@ -105,7 +105,7 @@ const CustomRemarks = (props: Props) => {
               layout="fill"
             />
             {companyLogo && <p>Filename: {companyLogo.name}</p>}
-          </div>
+          </div> */}
           <div>
             <InputField
               label="Interviewer Name"
