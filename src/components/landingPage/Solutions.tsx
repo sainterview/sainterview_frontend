@@ -19,7 +19,7 @@ export default function Solutions() {
           {solutiondata.map((option, index) => (
             <button
               key={index}
-              className={`font-semibold text-nowrap text-sm sm:text-lg md:text-xl lg:text-2xl rounded-xl p-2 sm:py-3 sm:px-5 ${
+              className={`font-semibold text-nowrap text-sm md:text-lg lg:text-2xl rounded-xl p-2 sm:py-3 sm:px-5 ${
                 imgdesc === index
                   ? "bg-[#21272A] text-white"
                   : "border-[1px] border-[#A9A9A9]"

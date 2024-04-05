@@ -2,11 +2,49 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
 
 export default function Navbar() {
   const [click, setClick] = useState(false);
+  const [scroll, setScroll] = useState<number | 0>();
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setScroll(latest);
+  });
+
+  const navContainer = {
+    visible: {
+      x: 0,
+      opacity: 1,
+      transition: {
+        type: "linear",
+        stiffness: 300,
+        duration: 0.5,
+      },
+    },
+    hidden: {
+      x: -250,
+      opacity: 0,
+      transition: {
+        type: "linear",
+        stiffness: 300,
+        duration: 0.5,
+      },
+    },
+  };
+
   return (
-    <div className="w-full">
+    <nav
+      className={`w-full fixed z-50 backdrop-filter backdrop-blur-lg bg-opacity-30 ${
+        scroll && scroll > 650 ? "bg-black" : "bg-transparent"
+      }`}
+    >
       <div className="h-20 hidden lg:flex items-center justify-between text-xl p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto ">
         <div className="gap-12 items-center justify-start hidden lg:flex text-white">
           <Link href={"/"}>
@@ -39,9 +77,15 @@ export default function Navbar() {
         </Link>
       </div>
       <div className="lg:hidden p-5 sm:p-8 md:p-10 lg:p-16 w-full flex items-center justify-between relative">
-        <div>
-          {click ? (
-            <div className="z-50 min-h-screen w-full absolute inset-0 flex items-center justify-start flex-col bg-white">
+        <AnimatePresence>
+          {click && (
+            <motion.div
+              initial="hidden"
+              animate={click ? "visible" : "hidden"}
+              exit="hidden"
+              variants={navContainer}
+              className="z-50 min-h-screen w-full absolute inset-0 flex items-center justify-start flex-col bg-white"
+            >
               <div className="w-full flex items-center justify-end p-5 sm:p-8 md:p-10 lg:p-16 ">
                 <Image
                   src="/images/icons/close.svg"
@@ -49,10 +93,10 @@ export default function Navbar() {
                   width={45}
                   height={45}
                   className="object-contain"
-                  onClick={() => setClick(false)}
+                  onClick={() => setClick(!click)}
                 />
               </div>
-              <div className="center flex-col text-black text-3xl gap-5 mb-10">
+              <div className="center flex-col text-black text-5xl h-full center gap-10 mb-10">
                 <Link href={"#"} className="hover:underline cursor-pointer">
                   Solutions
                 </Link>
@@ -63,23 +107,24 @@ export default function Navbar() {
                   Contact Us
                 </Link>
                 <Link href={"/auth/signup"}>
-                  <button className="bg-white rounded-xl invert text-base sm:text-lg md:text-xl text-black font-semibold px-5 py-2">
+                  <button className="bg-white rounded-xl invert text-4xl text-black font-semibold px-5 py-2 min-w-fit">
                     Login
                   </button>
                 </Link>
               </div>
-            </div>
-          ) : (
-            <Image
-              src="/images/icons/menu.svg"
-              alt="logo"
-              width={45}
-              height={45}
-              className="object-contain"
-              onClick={() => setClick(true)}
-            />
+            </motion.div>
           )}
-        </div>
+        </AnimatePresence>
+        {!click && (
+          <Image
+            src="/images/icons/menu.svg"
+            alt="logo"
+            width={45}
+            height={45}
+            className="object-contain"
+            onClick={() => setClick(true)}
+          />
+        )}
         <div>
           <Link href={"#"}>
             <Image
@@ -92,6 +137,6 @@ export default function Navbar() {
           </Link>
         </div>
       </div>
-    </div>
+    </nav>
   );
 }

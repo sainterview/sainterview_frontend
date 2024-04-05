@@ -20,9 +20,9 @@ body {
   .text-balance {
     text-wrap: balance;
   }
-  .h-hero {
-    height: calc(100vh - 125px);
-  }
+  /* .h-hero {
+    height: calc(100vh - 50px);
+  } */
   .bg-hero {
     background-image: url("/images/bg_hero.png");
   }

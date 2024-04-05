@@ -15,7 +15,7 @@ export default function Home() {
         {/* End of Navbar Section */}
 
         {/* Hero Section */}
-        <section className="h-hero w-full">
+        <section className="h-screen w-full pt-20">
           <div className="h-full flex items-center justify-evenly flex-col px-5 sm:px-8 md:px-10 lg:px-16 max-w-screen-2xl mx-auto">
             <div>
               <Image
@@ -27,15 +27,15 @@ export default function Home() {
                 priority
               />
             </div>
-            <div className="w-full center gap-5 xl:gap-10 capitalize flex-col">
-              <p className=" text-lg sm:text-xl md:text-2xl lg:text-4xl 2xl:text-6xl font-normal text-center center flex-col gap-5 text-white">
+            <div className="w-full center gap-10 xl:gap-10 capitalize flex-col">
+              <p className="text-2xl lg:text-4xl 2xl:text-6xl font-normal text-center center flex-col gap-5 text-white">
                 <span className="font-semibold">
                   Revolutionizing Interviews with
                 </span>
-                <span className="normal-case font-light xl:text-5xl">
+                <p className="normal-case font-light xl:text-5xl">
                   A seamless fusion of Precision, Efficiency and Future-Ready
                   Innovation
-                </span>
+                </p>
               </p>
               <div className="flex tiems-center justify-center gap-8 font-medium">
                 <Link
