@@ -99,7 +99,8 @@ export default function PhotoModal({
         {
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json", // Adjust content type if needed
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
           },
         },
       );

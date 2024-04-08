@@ -34,7 +34,7 @@ const Page = (props: any) => {
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
     const headers = token
-      ? { Authorization: `Bearer ${token}` }
+      ? { Authorization: `Bearer ${token}`, "Access-Control-Allow-Origin": "*" }
       : {
           Authorization: `Bearer `,
         };
@@ -47,7 +47,7 @@ const Page = (props: any) => {
     fetcher,
   );
 
-  const [recognition, setRecognition] = React.useState<SpeechRecognition>();
+  const [recognition, setRecognition] = React.useState<any>();
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
   const [isVideoEnabled, setIsVideoEnabled] = React.useState(true);
@@ -91,7 +91,8 @@ const Page = (props: any) => {
   function startSpeechRecognition() {
     // Check for browser support
     const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       console.log("Sorry, your browser does not support Speech Recognition.");
       return;
