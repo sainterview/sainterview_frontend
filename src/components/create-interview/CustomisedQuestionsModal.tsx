@@ -150,12 +150,12 @@ const CustomisedQuestionsModal: React.FC = () => {
         </div>
 
         <InputField
-          label="Question"
+          label="Question' Count"
           id="question"
-          type="text"
+          type="number"
           value={generated_questions_count}
           onChange={(e) => setGeneratedQuestionsCount(e.target.value)}
-          placeholder="Type Your Question Here"
+          placeholder="Enter the Count here"
         />
 
         <div className="col-span-2 text-start mt-5">

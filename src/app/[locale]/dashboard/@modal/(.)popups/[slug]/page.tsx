@@ -107,6 +107,7 @@ export default function PhotoModal({
       if (response.status === 200) {
         router.push("/dashboard/interview");
       } else {
+        console.log(response);
         notify("error", "Error creating interview");
       }
     } catch (error) {
