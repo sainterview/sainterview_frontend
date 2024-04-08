@@ -7,7 +7,7 @@ const urbanist = Urbanist({ subsets: ["latin-ext"] });
 
 export const metadata: Metadata = {
   title: "Sainterview",
-  description: "AI Interviews: Reduce Bias, Improve Candidate Experience.",
+  description: "AI Interviews: Reduce Bias, Improve Candidate Experience .",
 };
 export default function RootLayout({
   children,
