@@ -4,6 +4,7 @@ import NotificationCard from "./NotificationCard";
 import useSWR from "swr";
 import { API_BASE_URL } from "@/utils/config";
 import { Key } from "react";
+import Spinner from "@/components/custom/spinner";
 
 export default function Notifications() {
   const fetcher = async (url: string) => {
@@ -25,7 +26,7 @@ export default function Notifications() {
   );
   console.log(data);
   if (isLoading) {
-    return <div>Loading....</div>;
+    return <Spinner />;
   }
 
   if (error) {

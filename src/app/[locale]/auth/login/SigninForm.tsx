@@ -16,6 +16,7 @@ const SigninForm = (props: Props) => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState({ email: "", password: "", general: "" });
   const { state, login } = useAuth();
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -31,6 +32,7 @@ const SigninForm = (props: Props) => {
     }
     console.log("submitting");
     login(email, password);
+    setLoading(true);
   };
   useEffect(() => {
     if (state.error) {
@@ -44,6 +46,7 @@ const SigninForm = (props: Props) => {
     }
     if (state.loggedIn) {
       router.push("/dashboard");
+      setLoading(false);
     }
   }, [state]);
 
@@ -67,12 +70,17 @@ const SigninForm = (props: Props) => {
           type="password"
           custom_error={error.password}
         />
-
+        <Link href={""} className="underline">
+          Forgot password?
+        </Link>
         <p className="mt-2 text-red-400">{error.general}</p>
         <div>
           <button
             type="submit"
-            className="block text-center bg-black text-white font-semibold rounded-md w-full py-3 mt-6"
+            disabled={loading}
+            className={`block text-center font-semibold rounded-md w-full py-3 mt-6 ${
+              loading ? "bg-warmGray-800 text-gray-100" : "bg-black text-white"
+            }`}
           >
             Login
           </button>
