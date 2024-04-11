@@ -26,7 +26,7 @@ export default function Notifications() {
   );
   console.log(data);
   if (isLoading) {
-    return <Spinner />;
+    return <Spinner h="full" w="full" />;
   }
 
   if (error) {

@@ -33,7 +33,7 @@ const Page = (props: Props) => {
     fetcher,
   );
   if (isLoading) {
-    return <Spinner />;
+    return <Spinner h="full" w="full" />;
   }
 
   if (error) {

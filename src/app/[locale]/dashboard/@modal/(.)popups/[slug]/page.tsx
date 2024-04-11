@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Modal from "@/components/custom/modal";
 import {
   ChooseTypeModal,
@@ -35,6 +35,8 @@ export default function PhotoModal({
   params: { slug: string };
 }) {
   const Component = componentsMap[slug] || (() => <Modal>fd</Modal>);
+
+  const [loader, setLoader] = useState(false);
 
   const router = useRouter();
   const { state, dispatch } = useData();
@@ -72,6 +74,7 @@ export default function PhotoModal({
   };
   const createInterview = async () => {
     try {
+      setLoader(true);
       const token = localStorage.getItem("jwtToken");
 
       const response = await axios.post(
@@ -105,13 +108,16 @@ export default function PhotoModal({
         },
       );
       if (response.status === 200) {
+        setLoader(false);
         router.push("/dashboard/interview");
       } else {
+        setLoader(false);
         console.log(response);
         notify("error", "Error creating interview");
       }
     } catch (error) {
       // Handle errors
+      setLoader(false);
       console.error("Error creating interview:", error);
     }
   };
@@ -119,7 +125,7 @@ export default function PhotoModal({
   return (
     <Modal
       type="interview"
-      bottomBar={<BottomBar onNext={onNext} onBack={onBack} />}
+      bottomBar={<BottomBar onNext={onNext} onBack={onBack} loading={loader} />}
     >
       <Component />
     </Modal>

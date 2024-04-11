@@ -1,8 +1,13 @@
 import React from "react";
 
-export default function Spinner() {
+type Props = {
+  h: string;
+  w: string;
+};
+
+export default function Spinner({ h, w }: Props) {
   return (
-    <div className="w-full h-full flex items-center justify-center">
+    <div className={`w-${w} h-${h} flex items-center justify-center`}>
       <svg className="h-12 w-h-12 animate-spin" viewBox="0 0 100 100">
         <circle
           fill="none"

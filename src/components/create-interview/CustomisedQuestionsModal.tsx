@@ -150,7 +150,7 @@ const CustomisedQuestionsModal: React.FC = () => {
         </div>
 
         <InputField
-          label="Question' Count"
+          label="Question Count"
           id="question"
           type="number"
           value={generated_questions_count}

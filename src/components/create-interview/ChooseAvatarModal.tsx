@@ -98,7 +98,7 @@ const ChooseAvatarModal = (props: Props) => {
         <h2 className="">Create a Job Interview</h2>
       </div>
 
-      <h2 className="my-3 px-11  text-2xl font-bold text-black/50 max-w-screen-xl mx-auto">
+      <h2 className="my-3 px-11 text-2xl font-bold text-black/50 max-w-screen-xl mx-auto">
         Choose your avatar
       </h2>
 
