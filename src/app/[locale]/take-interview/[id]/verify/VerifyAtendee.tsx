@@ -56,7 +56,8 @@ const SigninForm = (props: Props) => {
         localStorage.setItem("attendeeToken", token);
         console.log(response.data);
         // Redirect to the desired route
-        router.push(`/take-interview/${id}/welcome`);
+        // router.push(`/take-interview/${id}/welcome`);
+        router.push(`/take-interview/${id}/cv`);
       } else {
         // Handle other status codes if needed
         setError({

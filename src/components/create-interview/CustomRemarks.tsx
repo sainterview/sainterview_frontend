@@ -59,7 +59,7 @@ const CustomRemarks = (props: Props) => {
         <h2 className="flex">Create a Job Interview</h2>
       </div>
 
-      <div className="grid grid-cols-2 xl:gap-24 max-w-screen-xl mx-auto gap-5 h-screen overflow-y-hidden">
+      <div className="grid grid-cols-2 xl:gap-24 max-w-screen-xl mx-auto gap-5 h-screen overflow-y-audto no-scrollbar">
         <div className="space-y-11">
           {/* <div>
             <label className="my-2 text-gray-700 text-xl font-medium'">

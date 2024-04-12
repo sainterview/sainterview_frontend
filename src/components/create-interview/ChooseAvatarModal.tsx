@@ -102,7 +102,7 @@ const ChooseAvatarModal = (props: Props) => {
         Choose your avatar
       </h2>
 
-      <div className="flex items-center justify-center flex-wrap gap-6 overflow-y-scroll px-11 max-w-screen-xl mx-auto">
+      <div className="flex items-center justify-center flex-wrap gap-6 overflow-y-auto no-scrollbar px-11 max-w-screen-xl mx-auto">
         {data.data.map((item: AvatarInfo) => (
           <button
             onClick={() => setSelectedAvatar(item.id)}
