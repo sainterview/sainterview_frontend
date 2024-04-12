@@ -127,9 +127,9 @@ function InterviewCard({
         content={industry}
         color="gray"
         type="custom"
-        customClassName="bg-black max-w-fit px-2 py-1 text-white rounded-md"
+        customClassName="bg-black max-w-fit px-2 py-1 text-white rounded-md capitalize"
       />
-      <h2 className="font-bold text-xl">{designation}</h2>
+      <h2 className="font-bold text-xl ">{designation}</h2>
       <p className="text-gray-500">{job_role}</p>
       <div className="flex flex-wrap gap-2">
         {parameters &&

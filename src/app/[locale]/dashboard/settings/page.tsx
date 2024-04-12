@@ -40,9 +40,9 @@ export default function Subscription() {
   };
 
   return (
-    <div className="grid grid-cols-6 gap-10 h-full p-5">
-      <div className="grid grid-rows-4 col-span-2 gap-10">
-        <div className="row-span-4 col-span-2 shadow-custom-md rounded-2xl p-6">
+    <div className="grid grid-cols-6 gap-5 w-full h-full p-5">
+      <div className="col-span-6 h-full xl:col-span-2">
+        <div className="col-span-2 shadow-custom-md rounded-2xl p-6 h-full">
           <div className="w-64 h-64 rounded-full relative overflow-clip mx-auto">
             <Image
               src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"
@@ -51,10 +51,10 @@ export default function Subscription() {
               className="object-cover object-center rounded-full"
             />
           </div>
-          <h3 className="font-semibold text-gray-500 text-4xl text-center my-3">
+          <h3 className="font-semibold text-gray-500 text-wrap w-full text-lg md:text-xl lg:text-3xl xl:text-2xl text-center my-3">
             {data.data.email}
           </h3>
-          <h4 className="font-semibold text-gray-500 text-xl text-center">
+          <h4 className="font-semibold w-full text-gray-500 text-xl text-center capitalize">
             {data.data.name}
           </h4>
           <div className="w-full flex justify-center items-center space-x-2">
@@ -64,30 +64,30 @@ export default function Subscription() {
           </div>
         </div>
       </div>
-      <div className="shadow-custom-md col-span-4 rounded-2xl p-4">
+      <div className="shadow-custom-md col-span-6 xl:col-span-4 rounded-2xl p-4">
         <h2 className="text-center my-3 text-3xl font-bold text-black">
           Profile Info
         </h2>
-        <div className="grid grid-cols-2 px-6 gap-6">
+        <div className="grid grid-col-1 lg:grid-cols-2 px-6 gap-6">
           <InputField
             label="First Name"
             id="first_name"
             type="text"
-            value={""}
+            value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
           />
           <InputField
             label="Mobile Number"
             id="mobile_number"
             type="text"
-            value={""}
+            value={mobileNumber}
             onChange={(e) => setMobileNumber(e.target.value)}
           />
           <InputField
             label="Password"
             id="password"
             type="password"
-            value={""}
+            value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>

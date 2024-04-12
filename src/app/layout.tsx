@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="bg-[#121619]">
+    <html lang="en" className="bg-[#121619] noscrollbar">
       <head>
         <link
           rel="apple-touch-icon"
