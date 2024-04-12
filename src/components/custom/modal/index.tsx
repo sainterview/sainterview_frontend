@@ -39,7 +39,7 @@ export default function Modal({
           <div className="fixed inset-0 bg-gray-500/80 transition-opacity" />
         </Transition.Child>
 
-        <div className="fixed inset-0 z-10 w-screen overflow-y-hidden no-scrollbar">
+        <div className="fixed inset-0 z-10 w-screen overflow-y-auto no-scrollbar">
           <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
             <Transition.Child
               as={Fragment}
