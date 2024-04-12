@@ -42,7 +42,7 @@ export default function Subscription() {
   return (
     <div className="grid grid-cols-6 gap-10 h-full p-5">
       <div className="grid grid-rows-4 col-span-2 gap-10">
-        <div className="row-span-4 shadow-custom-md rounded-2xl p-6">
+        <div className="row-span-4 col-span-2 shadow-custom-md rounded-2xl p-6">
           <div className="w-64 h-64 rounded-full relative overflow-clip mx-auto">
             <Image
               src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"

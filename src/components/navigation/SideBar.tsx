@@ -46,9 +46,9 @@ const SideBar = (props: Props) => {
   return (
     <div className=" min-w-[300px] bg-white min-h-screen shadow-lg text-black   p-4">
       <div className="grid grid-rows-6 h-full">
-        <div className="flex items-center justify-center">
+        <Link className="flex items-center justify-center" href={"reports"}>
           <Image src={logo_black} alt="Sainterview" width={200} height={50} />
-        </div>
+        </Link>
         <div className="flex flex-col justify-center items-start row-span-3 px-5">
           {navlinks.map((link, index) => (
             <Link
