@@ -6,6 +6,7 @@ import axios from "axios";
 import useSWR from "swr";
 import { API_BASE_URL } from "@/utils/config";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
+import { Icon24Hours, IconCalendarMonth } from "@tabler/icons-react";
 
 enum TabList {
   UserDetails = "User Details",
@@ -82,7 +83,16 @@ const CustomTabList = (props: CustomTabListProps) => {
     <>
       {" "}
       {data.data.length <= 0 ? (
-        <div>No Results</div>
+        <div className="w-full h-full flex items-center justify-center">
+          <div>
+            <div className="flex flex-col items-center  text-gray-500">
+              <Icon24Hours size={70} stroke={1.5} color="currentColor" />
+              <p className="text-5xl text-gray-500 font-semibold mt-3">
+                No Data Available For Existing Interviews <br />
+              </p>
+            </div>
+          </div>
+        </div>
       ) : (
         <div>
           <div className="grid grid-cols-5">

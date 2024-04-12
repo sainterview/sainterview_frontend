@@ -7,6 +7,7 @@ import { API_BASE_URL } from "@/utils/config";
 import Image from "next/image";
 import { IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
+import NavbarLoader from "../custom/loaders/NavbarLoader";
 
 type Props = {};
 
@@ -30,7 +31,7 @@ const InnerTopBar = (props: Props) => {
   );
   console.log(data);
   if (isLoading) {
-    return <div>Loading....</div>;
+    return <NavbarLoader />;
   }
 
   // if (error) {

@@ -2,8 +2,6 @@
 
 import DynamicLabelInput from "@/components/forms/DynamicLabelInput";
 import { useAuth } from "@/context/AuthContext";
-import axios from "axios";
-import { error } from "console";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { use, useEffect, useState } from "react";
@@ -30,11 +28,11 @@ const SigninForm = (props: Props) => {
       });
       return;
     }
-    console.log("submitting");
-    login(email, password);
     setLoading(true);
+    login(email, password);
   };
   useEffect(() => {
+    setLoading(false);
     if (state.error) {
       if (state.error.toLowerCase().includes("password")) {
         setError({ ...error, password: state.error });
