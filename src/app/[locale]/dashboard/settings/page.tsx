@@ -73,21 +73,21 @@ export default function Subscription() {
             label="First Name"
             id="first_name"
             type="text"
-            value={""}
+            value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
           />
           <InputField
             label="Mobile Number"
             id="mobile_number"
             type="text"
-            value={""}
+            value={mobileNumber}
             onChange={(e) => setMobileNumber(e.target.value)}
           />
           <InputField
             label="Password"
             id="password"
             type="password"
-            value={""}
+            value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
