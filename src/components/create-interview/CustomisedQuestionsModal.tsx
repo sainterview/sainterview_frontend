@@ -57,7 +57,7 @@ const CustomisedQuestionsModal: React.FC = () => {
       { Question: queAns.Question, Answer: queAns.Answer },
     ]);
     const updatedQuestions = [
-      { question: queAns.Question, answer: queAns.Answer },
+      { Question: queAns.Question, Answer: queAns.Answer },
     ];
 
     dispatch({
@@ -84,6 +84,19 @@ const CustomisedQuestionsModal: React.FC = () => {
     }
   };
 
+  const handleGenratedQuestinCount = (value: string) => {
+    setGeneratedQuestionsCount(value);
+    const updatedQuestions = [
+      { Question: queAns.Question, Answer: queAns.Answer },
+    ];
+    dispatch({
+      type: "UPDATE_CUSTOM_QUESTIONS",
+      payload: {
+        questions: updatedQuestions,
+        generated_questions_count: generated_questions_count,
+      },
+    });
+  };
   const handleNextQuestion = () => {
     if (currentQuestionIndex === questions.length - 1 && !isNewQuestionAdded) {
       // Add a new question to the questions array
@@ -154,7 +167,7 @@ const CustomisedQuestionsModal: React.FC = () => {
           id="question"
           type="number"
           value={generated_questions_count}
-          onChange={(e) => setGeneratedQuestionsCount(e.target.value)}
+          onChange={(e) => handleGenratedQuestinCount(e.target.value)}
           placeholder="Enter the Count here"
         />
 

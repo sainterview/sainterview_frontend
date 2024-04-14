@@ -10,7 +10,7 @@ type Action =
   | {
       type: "UPDATE_CUSTOM_QUESTIONS";
       payload: {
-        questions: { question: string; answer: string }[];
+        questions: { Question: string; Answer: string }[];
         generated_questions_count: string;
       };
     }
@@ -24,7 +24,7 @@ type Action =
     }
   | {
       type: "UPDATE_AVATAR";
-      payload: string;
+      payload: number;
     }
   | {
       type: "UPDATE_PARTICIPANTS";
