@@ -11,8 +11,8 @@ import Link from "next/link";
 import { useData } from "@/context/CreateInterviewContext";
 
 type Question = {
-  question: string;
-  answer: string;
+  Question: string;
+  Answer: string;
 };
 
 const CustomisedQuestionsModal: React.FC = () => {
@@ -25,8 +25,8 @@ const CustomisedQuestionsModal: React.FC = () => {
     useState<string>("");
   const [isNewQuestionAdded, setIsNewQuestionAdded] = useState(false);
   const [queAns, setQueAns] = useState<Question>({
-    question: "",
-    answer: "",
+    Question: "",
+    Answer: "",
   });
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
@@ -36,13 +36,13 @@ const CustomisedQuestionsModal: React.FC = () => {
 
   const addQuestion = () => {
     // Check for empty fields before adding the question
-    if (!queAns.question.trim()) {
+    if (!queAns.Question.trim()) {
       alert("Please fill out both question and answer fields before adding.");
       return;
     }
     // Check if the question is already in the list
     const isQuestionDuplicate = questions.some(
-      (q) => q.question.toLowerCase() === queAns.question.toLowerCase(),
+      (q) => q.Question.toLowerCase() === queAns.Question.toLowerCase(),
     );
     if (isQuestionDuplicate) {
       alert(
@@ -54,10 +54,10 @@ const CustomisedQuestionsModal: React.FC = () => {
     // Add the question to the list
     setQuestions([
       ...questions,
-      { question: queAns.question, answer: queAns.answer },
+      { Question: queAns.Question, Answer: queAns.Answer },
     ]);
     const updatedQuestions = [
-      { question: queAns.question, answer: queAns.answer },
+      { question: queAns.Question, answer: queAns.Answer },
     ];
 
     dispatch({
@@ -69,8 +69,8 @@ const CustomisedQuestionsModal: React.FC = () => {
     });
 
     setQueAns({
-      answer: "",
-      question: "",
+      Answer: "",
+      Question: "",
     });
   };
 
@@ -78,8 +78,8 @@ const CustomisedQuestionsModal: React.FC = () => {
     if (currentQuestionIndex !== 0) {
       setCurrentQuestionIndex((prevIndex) => prevIndex - 1);
       setQueAns({
-        question: questions[currentQuestionIndex - 1].question,
-        answer: questions[currentQuestionIndex - 1].answer,
+        Question: questions[currentQuestionIndex - 1].Question,
+        Answer: questions[currentQuestionIndex - 1].Answer,
       });
     }
   };
@@ -88,8 +88,8 @@ const CustomisedQuestionsModal: React.FC = () => {
     if (currentQuestionIndex === questions.length - 1 && !isNewQuestionAdded) {
       // Add a new question to the questions array
       const newQuestion = {
-        question: "New Question",
-        answer: "New Answer",
+        Question: "New Question",
+        Answer: "New Answer",
       };
       setQuestions((prevQuestions) => [...prevQuestions, newQuestion]);
       setIsNewQuestionAdded(true); // Set the flag to true
@@ -98,8 +98,8 @@ const CustomisedQuestionsModal: React.FC = () => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
       setQueAns({
-        question: questions[currentQuestionIndex + 1].question,
-        answer: questions[currentQuestionIndex + 1].answer,
+        Question: questions[currentQuestionIndex + 1].Question,
+        Answer: questions[currentQuestionIndex + 1].Answer,
       });
     }
   };
@@ -168,8 +168,8 @@ const CustomisedQuestionsModal: React.FC = () => {
           label="Question"
           id="question"
           type="text"
-          value={queAns.question}
-          onChange={(e) => setQueAns({ ...queAns, question: e.target.value })}
+          value={queAns.Question}
+          onChange={(e) => setQueAns({ ...queAns, Question: e.target.value })}
           placeholder="Type Your Question Here"
         />
 

@@ -91,9 +91,7 @@ export default function PhotoModal({
           ),
           participants: state.invitationDetails.participants,
           parameters: state.basicDetails.parameters,
-          extra_questions: state.customQuestions.customQuestionsList.map(
-            (q) => q.question,
-          ),
+          extra_questions: state.customQuestions.customQuestionsList,
           start_time: state.invitationDetails.startDate,
           end_time: state.invitationDetails.endDate,
           // intervıwer_name: state.customRemarks.nameOnScreen,

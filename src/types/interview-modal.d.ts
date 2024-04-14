@@ -19,7 +19,7 @@ export type CreateInterviewType = {
   };
   customQuestions: {
     generated_questions_count: string;
-    customQuestionsList: { question: string; answer: string }[];
+    customQuestionsList: { Question: string; Answer: string }[];
   };
   customRemarks: {
     jobdescription: string;
