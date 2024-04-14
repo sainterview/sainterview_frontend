@@ -19,7 +19,9 @@ const CustomRemarks = (props: Props) => {
   const [culturalFit, setCulturalFit] = React.useState<string>(
     state.customRemarks.culturalFit,
   );
-  const [interviewerName, setInterviewerName] = React.useState<string>("");
+  const [interviewerName, setInterviewerName] = React.useState<string>(
+    state.customRemarks.nameOnScreen,
+  );
 
   React.useEffect(() => {
     dispatch({

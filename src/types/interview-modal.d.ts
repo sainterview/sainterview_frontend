@@ -7,7 +7,7 @@ export type CreateInterviewType = {
     designation: string;
     mode: "general" | "case-study";
     ratingScale?: "1-5" | "1-10" | "1-100";
-    jobLevel?:
+    jobLevel:
       | "entry-level"
       | "mid-level"
       | "senior-level"
@@ -24,10 +24,10 @@ export type CreateInterviewType = {
   customRemarks: {
     jobdescription: string;
     culturalFit: string;
-    nameOnScreen?: string;
+    nameOnScreen: string;
     CompanyLogo: File | null;
   };
-  avatar: number | string;
+  avatar: number;
   invitationDetails: {
     startDate: Date;
     endDate: Date;
