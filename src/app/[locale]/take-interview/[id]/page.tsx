@@ -187,8 +187,6 @@ const Page = (props: any) => {
   }, [isVideoEnabled]);
 
   const handlenextquestion = async () => {
-    console.log(questionlinks.length, "total number");
-    console.log(currentQueIndex + 1, "current number");
     if (currentQueIndex + 1 <= questionlinks.length) {
       stopRecording();
       setModalData({ type: "NEXT_QUESTION", isOpen: true });
