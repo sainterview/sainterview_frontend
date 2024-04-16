@@ -76,50 +76,36 @@ export default function PhotoModal({
     try {
       setLoader(true);
       const token = localStorage.getItem("jwtToken");
-      const formData = new FormData();
-      formData.append("industry", state.basicDetails.industry);
-      formData.append("job_role", state.basicDetails.jobRole);
-      formData.append("job_description", state.customRemarks.jobdescription);
-      formData.append("designation", state.basicDetails.designation);
-      formData.append("job_level", state.basicDetails.jobLevel);
-      formData.append("avatar_id", String(state.avatar));
-      formData.append(
-        "generated_questions_count",
-        String(state.customQuestions.generated_questions_count),
-      );
-      formData.append(
-        "participants",
-        JSON.stringify(state.invitationDetails.participants),
-      );
-      formData.append(
-        "parameters",
-        JSON.stringify(state.basicDetails.parameters),
-      );
-      formData.append(
-        "extra_questions",
-        JSON.stringify(state.customQuestions.customQuestionsList),
-      );
-      formData.append(
-        "start_time",
-        state.invitationDetails.startDate.toISOString(),
-      );
-
-      formData.append(
-        "end_time",
-        state.invitationDetails.endDate.toISOString(),
-      );
-      formData.append("intervıwer_name", state.customRemarks.nameOnScreen);
-      if (state.customRemarks.CompanyLogo) {
-        formData.append("company_logo", state.customRemarks.CompanyLogo);
-      }
-
-      const response = await axios.post(`${API_BASE_URL}/interview`, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-          "Access-Control-Allow-Origin": "*",
+      const response = await axios.post(
+        `${API_BASE_URL}/interview`,
+        {
+          industry: state.basicDetails.industry,
+          job_role: state.basicDetails.jobRole,
+          job_description: state.customRemarks.jobdescription,
+          designation: state.basicDetails.designation,
+          job_level: state.basicDetails.jobLevel,
+          avatar_id: state.avatar,
+          generated_questions_count: parseInt(
+            state.customQuestions.generated_questions_count,
+          ),
+          participants: state.invitationDetails.participants,
+          parameters: state.basicDetails.parameters,
+          extra_questions: state.customQuestions.customQuestionsList,
+          start_time: state.invitationDetails.startDate,
+          end_time: state.invitationDetails.endDate,
+          intervıwer_name: state.customRemarks.nameOnScreen,
+          opening_remarks: state.customRemarks.openingRemarks,
+          closing_remarks: state.customRemarks.closingRemarks,
+          // company_logo: state.customRemarks.CompanyLogo,
         },
-      });
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        },
+      );
       if (response.status === 200) {
         setLoader(false);
         router.push("/dashboard/interview");

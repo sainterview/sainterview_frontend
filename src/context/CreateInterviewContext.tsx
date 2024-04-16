@@ -10,7 +10,7 @@ type Action =
   | {
       type: "UPDATE_CUSTOM_QUESTIONS";
       payload: {
-        questions: { Question: string; Answer: string }[];
+        questions: { question: string; answer: string }[];
         generated_questions_count: string;
       };
     }
@@ -56,6 +56,8 @@ const initialInterviewState: CreateInterviewType = {
     nameOnScreen: "",
     CompanyLogo: null,
     culturalFit: "",
+    openingRemarks: "",
+    closingRemarks: "",
   },
   avatar: 0,
   invitationDetails: {

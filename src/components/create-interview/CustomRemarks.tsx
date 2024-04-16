@@ -19,6 +19,12 @@ const CustomRemarks = (props: Props) => {
   const [culturalFit, setCulturalFit] = React.useState<string>(
     state.customRemarks.culturalFit,
   );
+  const [openingRemarks, setOpeningRemarks] = React.useState<string>(
+    state.customRemarks.culturalFit,
+  );
+  const [closingRemarks, setClosingRemarks] = React.useState<string>(
+    state.customRemarks.culturalFit,
+  );
   const [interviewerName, setInterviewerName] = React.useState<string>(
     state.customRemarks.nameOnScreen,
   );
@@ -31,6 +37,8 @@ const CustomRemarks = (props: Props) => {
         nameOnScreen: interviewerName,
         culturalFit: culturalFit,
         CompanyLogo: companyLogo,
+        closingRemarks: closingRemarks,
+        openingRemarks: openingRemarks,
       },
     });
   }, [jobDescription, interviewerName]);
@@ -45,6 +53,16 @@ const CustomRemarks = (props: Props) => {
   ) => {
     setJobDescription(event.target.value);
   };
+  const handleOpeningRemarksChange = (
+    event: React.ChangeEvent<HTMLTextAreaElement>,
+  ) => {
+    setOpeningRemarks(event.target.value);
+  };
+  const handleclosingRemarksChange = (
+    event: React.ChangeEvent<HTMLTextAreaElement>,
+  ) => {
+    setClosingRemarks(event.target.value);
+  };
 
   const culturalFitChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     setCulturalFit(event.target.value);
@@ -57,67 +75,64 @@ const CustomRemarks = (props: Props) => {
   };
   return (
     <div>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-11">
+      <div className="w-full text-start mb-3 text-3xl font-bold text-black ">
         <h2 className="flex">Create a Job Interview</h2>
       </div>
 
-      <div className="grid grid-cols-2 xl:gap-24 max-w-screen-xl mx-auto gap-5 h-screen overflow-y-audto no-scrollbar">
-        <div className="space-y-11">
-          {/* <div>
-            <label className="my-2 text-gray-700 text-xl font-medium'">
-              Custom opening remarks
-            </label>
-            <textarea
-              id="description"
-              className="border border-black/10 rounded-md px-2 py-3 h-32  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-            />
-          </div> */}
-          <div>
-            <label className="my-2 text-gray-700 text-xl font-medium'">
-              Cultural Fit
-            </label>
-            <textarea
-              id="description"
-              className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-              value={culturalFit}
-              onChange={culturalFitChange}
-            />
-          </div>
-          <div>
-            <label className="my-2 text-gray-700 text-xl font-medium'">
-              Job Description
-            </label>
-            <textarea
-              id="description"
-              className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-              value={jobDescription}
-              onChange={handleJobDescriptionChange}
-            />
-          </div>
+      <div className="grid grid-cols-3 xl:gap-8 max-w-screen-xl mx-auto gap-5 h-screen overflow-y-auto no-scrollbar items-start place-content-start">
+        <div>
+          <label className="my-2 text-gray-700 text-xl font-medium'">
+            Cultural Fit
+          </label>
+          <textarea
+            id="description"
+            className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+            value={culturalFit}
+            onChange={culturalFitChange}
+          />
         </div>
-
-        <div className="space-y-11">
-          {/* <div>
-            <p className="text-gray-600 font-semibold text-xl">Company Logo</p>
-            <CustomFileUpload
-              fileBlob={null}
-              width={100}
-              height={52}
-              onFileChange={handleFileChange}
-              layout="fill"
-            />
-            {companyLogo && <p>Filename: {companyLogo.name}</p>}
-          </div> */}
-          <div>
-            <InputField
-              label="Interviewer Name"
-              placeholder="Enter interviewer name"
-              type="text"
-              id="interviewerName"
-              value={interviewerName}
-              onChange={handleInterviewerNameChange}
-            />
-          </div>
+        <div>
+          <label className="my-2 text-gray-700 text-xl font-medium'">
+            Job Description
+          </label>
+          <textarea
+            id="description"
+            className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+            value={jobDescription}
+            onChange={handleJobDescriptionChange}
+          />
+        </div>
+        <div>
+          <label className="my-2 text-gray-700 text-xl font-medium'">
+            Opening remarks
+          </label>
+          <textarea
+            id="description"
+            className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+            value={openingRemarks}
+            onChange={handleOpeningRemarksChange}
+          />
+        </div>
+        <div>
+          <label className="my-2 text-gray-700 text-xl font-medium'">
+            Closing Remarks
+          </label>
+          <textarea
+            id="description"
+            className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+            value={closingRemarks}
+            onChange={handleclosingRemarksChange}
+          />
+        </div>
+        <div>
+          <InputField
+            label="Interviewer Name"
+            placeholder="Enter interviewer name"
+            type="text"
+            id="interviewerName"
+            value={interviewerName}
+            onChange={handleInterviewerNameChange}
+          />
         </div>
       </div>
     </div>
