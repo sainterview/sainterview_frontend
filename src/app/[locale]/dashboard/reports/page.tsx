@@ -5,21 +5,12 @@ import { useNotification } from "@/context/NotificationContext";
 import { IconCalendarMonth, IconPlus } from "@tabler/icons-react";
 import React, { useEffect } from "react";
 import { getRandomFloatBetween } from "../interview/details/[id]/_components/CompleteListCard";
+import axios from "axios";
+import useSWR from "swr";
+import { API_BASE_URL } from "@/utils/config";
+import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 
 type Props = {};
-
-const interviewStats = [
-  {
-    value: 0,
-    label: "Interviews",
-    title: "Interview Created",
-  },
-  {
-    value: 0,
-    label: "Reports",
-    title: "Reports Genarated",
-  },
-];
 
 const dummyInterviewData = [
   {
@@ -181,10 +172,38 @@ const Page = (props: Props) => {
   const [selected, setSelected] = React.useState(1);
   const { notify } = useNotification();
 
-  useEffect(() => {
-    // Example of using notify to display a notification
-    notify("success", "This is a success message!");
-  }, []);
+  const fetcher = async (url: string) => {
+    const token = localStorage.getItem("jwtToken");
+    const headers = token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {
+          Authorization: `Bearer `,
+        };
+
+    const res = await axios.get(url, { headers });
+    return res.data;
+  };
+  const { data, error, isLoading } = useSWR(
+    `${API_BASE_URL}/organization`,
+    fetcher,
+  );
+  if (isLoading) {
+    return <FullScreenLoader />;
+  }
+  const interviewStats = [
+    {
+      value: data.data ? data.data.interviews.length : 0,
+      label: "Interviews",
+      title: "Interview Created",
+    },
+    {
+      value: 0,
+      label: "Reports",
+      title: "Reports Genarated",
+    },
+  ];
 
   return (
     <>
