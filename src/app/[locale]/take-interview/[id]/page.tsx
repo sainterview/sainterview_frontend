@@ -189,7 +189,6 @@ const Page = (props: any) => {
   const handlenextquestion = async () => {
     if (currentQueIndex + 1 <= questionlinks.length) {
       stopRecording();
-
       setModalData({ type: "NEXT_QUESTION", isOpen: true });
       const formData = new FormData();
       formData.append(
@@ -217,8 +216,20 @@ const Page = (props: any) => {
               setRecognizedSpeech("");
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              console.log(currentQueIndex + 1);
-              setCurrentQueIndex((prevIndex) => prevIndex + 1);
+              if (currentQueIndex + 1 == questionlinks.length) {
+                if (
+                  confirm(
+                    "No more questions. Would you like to proceed to the results page?",
+                  )
+                ) {
+                  router.push(`/take-interview/${interview_id}/verify`);
+                }
+              } else {
+                setCurrentQueIndex((prevIndex) => {
+                  const newIndex = prevIndex + 1;
+                  return newIndex;
+                });
+              }
               setTimeRemaining(900);
               setAudioBlob(null);
               startRecording();
