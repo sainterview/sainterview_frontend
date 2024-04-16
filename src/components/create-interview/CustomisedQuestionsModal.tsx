@@ -186,17 +186,17 @@ const CustomisedQuestionsModal: React.FC = () => {
           placeholder="Type Your Question Here"
         />
 
-        {/* <div>
+        <div>
           <label className="my-2 text-gray-700 text-xl font-medium">
             Answer
           </label>
           <textarea
             id="description"
             className="border border-black/10 rounded-md px-2 py-3 h-32 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-            value={queAns.answer}
-            onChange={(e) => setQueAns({ ...queAns, answer: e.target.value })}
+            value={queAns.Answer}
+            onChange={(e) => setQueAns({ ...queAns, Answer: e.target.value })}
           />
-        </div> */}
+        </div>
 
         <div className="w-full flex justify-between items-center px-6 my-3  md:flex-row flex-col-reverse space-y-6 md:space-y-0">
           <div>
