@@ -1,4 +1,3 @@
-"use client";
 import React, { useState } from "react";
 import Image from "next/image";
 import { IconLogout, IconSettings } from "@tabler/icons-react";
@@ -12,8 +11,10 @@ export default function Subscription() {
   const [firstName, setFirstName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [password, setPassword] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [profilePicUrl, setProfilePicUrl] = useState("");
 
-  const fetcher = async (url: string) => {
+  const fetcher = async (url: any) => {
     const token = localStorage.getItem("jwtToken");
     const headers = token
       ? {
@@ -30,13 +31,42 @@ export default function Subscription() {
     `${API_BASE_URL}/organization`,
     fetcher,
   );
-  console.log(data);
+
   if (isLoading) {
     return <FullScreenLoader />;
   }
 
-  const handleSave = () => {
-    // Handle save logic here
+  const handleFileChange = (e: any) => {
+    setSelectedFile(e.target.files[0]); // Set the selected file when a new file is chosen
+  };
+
+  const handleSave = async () => {
+    try {
+      const formData = new FormData();
+      if (selectedFile) {
+        formData.append("profile_pic", selectedFile);
+      } // Append the selected file to form data
+
+      const response = await axios.post(
+        `${API_BASE_URL}/organization/profile`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: `Bearer ${localStorage.getItem("jwtToken")}`,
+          },
+        },
+      );
+
+      // Assuming the response contains the URL of the uploaded image
+      setProfilePicUrl(response.data.profile_pic);
+
+      // Additional logic for saving other profile information can be added here
+
+      console.log("Profile pic uploaded successfully");
+    } catch (error) {
+      console.error("Error uploading profile pic:", error);
+    }
   };
 
   return (
@@ -45,7 +75,10 @@ export default function Subscription() {
         <div className="col-span-2 shadow-custom-md rounded-2xl p-6 h-full">
           <div className="w-64 h-64 rounded-full relative overflow-clip mx-auto">
             <Image
-              src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"
+              src={
+                profilePicUrl ||
+                "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"
+              }
               layout="fill"
               alt="profile Pic"
               className="object-cover object-center rounded-full"
@@ -58,7 +91,11 @@ export default function Subscription() {
             {data.data.name}
           </h4>
           <div className="w-full flex justify-center items-center space-x-2">
-            <button className="my-5 border border-black/60 px-4 py-2 mx-auto rounded-2xl hover:bg-gray-200">
+            <input type="file" onChange={handleFileChange} />
+            <button
+              className="my-5 border border-black/60 px-4 py-2 mx-auto rounded-2xl hover:bg-gray-200"
+              onClick={handleSave}
+            >
               Change
             </button>
           </div>
