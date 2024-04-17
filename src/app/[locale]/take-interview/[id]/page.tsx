@@ -337,8 +337,8 @@ const Page = (props: any) => {
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
             <div className="w-[200px] relative overflow-">
-              {companyLogo ? (
-                <img src={companyLogo} alt="company logo" />
+              {data.data.profile_pic ? (
+                <img src={data.data.profile_pic} alt="company logo" />
               ) : (
                 <div className="text-white">No Logo</div>
               )}

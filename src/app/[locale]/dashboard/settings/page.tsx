@@ -38,12 +38,10 @@ export default function Subscription() {
   }
 
   const handleFileChange = (e: any) => {
-    setSelectedFile(e.target.files[0]); // Set the selected file when a new file is chosen
+    setSelectedFile(e.target.files[0]);
   };
 
   console.log(data);
-
-  setProfilePicUrl(data.data.profile_pic ? data.data.profile_pic : "");
 
   const handleSave = async () => {
     try {
@@ -81,8 +79,9 @@ export default function Subscription() {
           <div className="w-64 h-64 rounded-full relative overflow-clip mx-auto">
             <Image
               src={
-                profilePicUrl ||
-                "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"
+                data?.data?.profile_pic
+                  ? data.data.profile_pic
+                  : "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"
               }
               layout="fill"
               alt="profile Pic"
