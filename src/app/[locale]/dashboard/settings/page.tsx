@@ -43,11 +43,7 @@ export default function Subscription() {
 
   console.log(data);
 
-  useEffect(() => {
-    if (data.data.profile_pic) {
-      setProfilePicUrl(data.data.profile_pic);
-    }
-  }, []);
+  setProfilePicUrl(data.data.profile_pic ? data.data.profile_pic : "");
 
   const handleSave = async () => {
     try {
