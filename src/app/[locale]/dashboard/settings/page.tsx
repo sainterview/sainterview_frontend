@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { IconLogout, IconSettings } from "@tabler/icons-react";
 import InputField from "@/components/custom/inputfield";
@@ -39,6 +39,14 @@ export default function Subscription() {
   const handleFileChange = (e: any) => {
     setSelectedFile(e.target.files[0]); // Set the selected file when a new file is chosen
   };
+
+  console.log(data);
+
+  useEffect(() => {
+    if (data.data.profile_pic) {
+      setProfilePicUrl(data.data.profile_pic);
+    }
+  }, []);
 
   const handleSave = async () => {
     try {
