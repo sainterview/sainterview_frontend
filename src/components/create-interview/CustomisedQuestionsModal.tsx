@@ -132,7 +132,7 @@ const CustomisedQuestionsModal: React.FC = () => {
       <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-2">
         <h2 className="flex">Create a Job Interview</h2>
       </div>
-      <div className="col-span-2 my-2 shadow-custom-md mx-4 rounded-2xl p-4">
+      <div className="col-span-2 my-2 shadow-custom-md mx-4 rounded-2xl p-4 xl:mb-0 mb-32">
         {/* <div className="flex space-x-3 px-8 flex-wrap items-center justify-center md:justify-start">
           <div>
             <p className="text-gray-600 font-semibold text-xl">
