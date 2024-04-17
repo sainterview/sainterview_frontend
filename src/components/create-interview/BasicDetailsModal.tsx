@@ -79,7 +79,7 @@ const BasicDetailsModal = (props: Props) => {
           Create a Job Interview
         </h2>
       </div>
-      <div className="grid md:grid-cols-2 grid-cols-1 gap-10 lg:mb-28 xl:mb-0 h-full max-w-screen-xl mx-auto">
+      <div className="grid md:grid-cols-2 grid-cols-1 gap-10 mb-32 md:mb-48 xl:mb-0 h-fit lg:h-full max-w-screen-xl mx-auto">
         <div className="">
           <Dropdown
             options={[
