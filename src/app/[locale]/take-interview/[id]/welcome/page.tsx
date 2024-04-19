@@ -44,7 +44,8 @@ const Page = (props: Props) => {
     fetcher,
   );
 
-  console.log(avatarData);
+  console.log(interviewData.data, "interviewData");
+  console.log(avatarData, "avatar data");
   // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching interview data</div>;
@@ -57,7 +58,7 @@ const Page = (props: Props) => {
       <div className="flex justify-center items-center">
         <Image
           src={
-            interviewData.data.organisation.profile_pic ??
+            interviewData.data.organization.profile_pic ||
             "https://assets.aboutamazon.com/88/05/0feec6ff47bab443d2c82944bb09/amazon-logo.png"
           }
           width={200}
@@ -98,7 +99,7 @@ const Page = (props: Props) => {
         </div>
         <div className="relative h-[350px] overflow-clip">
           <Image
-            src={avatarData.data ? avatarData.data.thumbnail_path : ""}
+            src={interviewData.data?.avatar?.thumbnail_path || ""}
             layout="fill"
             alt=""
             className="rounded-2xl object-cover object-center bg-gray-700"
