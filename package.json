@@ -12,7 +12,6 @@
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.4.0",
     "@headlessui/react": "^1.7.17",
-    "@mui/x-date-pickers": "^6.18.0",
     "@svgr/webpack": "^8.1.0",
     "@tabler/icons-react": "^2.42.0",
     "@types/node": "20.5.4",
@@ -28,7 +27,7 @@
     "immer": "^10.0.3",
     "lamejs": "^1.2.1",
     "negotiator": "^0.6.3",
-    "next": "13.5",
+    "next": "14.2",
     "next-images": "^1.8.5",
     "postcss": "8.4.28",
     "react": "18.2.0",
