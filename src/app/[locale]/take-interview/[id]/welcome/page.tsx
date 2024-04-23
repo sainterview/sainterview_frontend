@@ -52,7 +52,7 @@ const Page = (props: Props) => {
   if (avatarError) return <div>Error fetching avatar data</div>;
 
   return (
-    <div className="bg-[#F2F4F8] xl:h-screen h-full  p-11">
+    <div className="bg-[#F2F4F8] xl:h-screen h-full p-11">
       <div className="flex justify-center items-center">
         <Image
           src={

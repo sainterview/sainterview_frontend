@@ -45,7 +45,7 @@ export default function Navbar() {
         scroll && scroll > 650 ? "bg-black" : "bg-transparent"
       }`}
     >
-      <div className="h-20 hidden lg:flex items-center justify-between text-xl p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto ">
+      <div className="h-16 hidden lg:flex items-center justify-between text-xl p-5 sm:p-8 md:p-10 lg:p-16 max-w-screen-2xl mx-auto ">
         <div className="gap-12 items-center justify-start hidden lg:flex text-white">
           <Link href={"/"}>
             <Image
@@ -96,15 +96,30 @@ export default function Navbar() {
                   onClick={() => setClick(!click)}
                 />
               </div>
-              <div className="center flex-col text-black text-5xl h-full center gap-10 mb-10">
-                <Link href={"#"} className="hover:underline cursor-pointer">
+              <div className="center flex-col text-black text-3xl h-full center gap-10 mb-10">
+                <Link
+                  href={"#solutions"}
+                  className="hover:underline cursor-pointer"
+                >
                   Solutions
                 </Link>
-                <Link href={"#"} className="hover:underline cursor-pointer">
+                <Link
+                  href={"#feature"}
+                  className="hover:underline cursor-pointer"
+                >
                   Features
                 </Link>
-                <Link href={"#"} className="hover:underline cursor-pointer">
+                <Link
+                  href={"#contact"}
+                  className="hover:underline cursor-pointer"
+                >
                   Contact Us
+                </Link>
+                <Link
+                  href={"#benefits"}
+                  className="hover:underline cursor-pointer"
+                >
+                  Benefits
                 </Link>
                 <Link href={"/auth/signup"}>
                   <button className="bg-white rounded-xl invert text-4xl text-black font-semibold px-5 py-2 min-w-fit">

@@ -7,7 +7,7 @@ export default function Home() {
     <>
       <section className="py-14 md:px-6 h-full ">
         <div className="text-left w-full">
-          <h2 className="mb-5 px-6 text-5xl font-bold">Contact us</h2>
+          <h2 className="mb-5 px-6 text-4xl font-bold">Contact us</h2>
         </div>
         <div className="flex flex-wrap">
           <p className="mb-5 w-full text-left text-xl shrink-0 grow-0 basis-auto lg:mb-0 lg:w-5/12 px-6 text-black">
@@ -133,7 +133,7 @@ export default function Home() {
         </div>
         <div className="mx-auto w-full rounded-2xl p-2 text-lg">
           <div className="text-left w-full">
-            <h2 className="mb-5 px-2 text-5xl font-bold">FAQ</h2>
+            <h2 className="mb-5 px-2 text-4xl font-bold">FAQ</h2>
           </div>
           {faqs.map((faq, index) => (
             <Disclosure key={faq.id}>
