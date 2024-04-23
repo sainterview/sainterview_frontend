@@ -1,10 +1,10 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import Image from "next/image";
 import { IconHandFinger, IconAlertTriangle } from "@tabler/icons-react";
 import logo from "@/assets/logos/logo-black.png";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
@@ -15,6 +15,7 @@ type Props = {};
 const Page = (props: Props) => {
   const pathname = usePathname();
   const segments = pathname.split("/");
+  const router = useRouter();
   const id = segments.length >= 3 ? segments[3] : null;
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
@@ -33,24 +34,15 @@ const Page = (props: Props) => {
     isLoading: interviewIsLoading,
   } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
 
-  const {
-    data: avatarData,
-    error: avatarError,
-    isLoading: avatarIsLoading,
-  } = useSWR(
-    interviewData?.data?.avatar_id
-      ? `${API_BASE_URL}/avatar/${interviewData.data.avatar_id}`
-      : null,
-    fetcher,
-  );
-  console.log(avatarData, "avatar data");
+  useEffect(() => {
+    if (localStorage.getItem("attendeeToken")) {
+      router.push(`/take-interview/${id}/verify`);
+    }
+  }, []);
+
   // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching interview data</div>;
-
-  if (avatarIsLoading) return <FullScreenLoader />;
-  if (avatarError) return <div>Error fetching avatar data</div>;
-
   return (
     <div className="bg-[#F2F4F8] xl:h-screen h-full  p-11">
       <div className="flex justify-center items-center">
