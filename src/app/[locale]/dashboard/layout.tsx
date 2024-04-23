@@ -24,14 +24,14 @@ export default function RootLayout(props: any) {
             Exclusive Access on Larger Screens
           </h1>
           <p className="text-gray-700">
-            Oops! It looks like you're accessing our application on a smaller
+            Oops! It looks like you&#39re accessing our application on a smaller
             screen. To unlock all the amazing features and functionalities, we
             recommend switching to a device with a larger screen.
           </p>
 
           <p className="text-gray-700 mt-2">
             Unfortunately, some features are exclusively available on larger
-            screens. Here's what you're missing out on:
+            screens. Here&#39s what you&#39re missing out on:
           </p>
 
           <ul className="mt-3">
@@ -48,7 +48,7 @@ export default function RootLayout(props: any) {
                 Optimized Experience:
               </h2>
               <p className="text-sm">
-                Get the best experience possible with our application's full
+                Get the best experience possible with our application&#39s full
                 capabilities.
               </p>
             </li>
@@ -64,9 +64,9 @@ export default function RootLayout(props: any) {
             </li>
           </ul>
           <p className="text-gray-700 mt-2">
-            We apologize for any inconvenience, but we're committed to providing
-            the best experience for our users. Make the switch to a larger
-            screen to enjoy our app to its fullest potential.
+            We apologize for any inconvenience, but we&#39re committed to
+            providing the best experience for our users. Make the switch to a
+            larger screen to enjoy our app to its fullest potential.
           </p>
           <p className="text-gray-700 mt-2">
             Thank you for understanding, and we hope to see you soon on a larger
