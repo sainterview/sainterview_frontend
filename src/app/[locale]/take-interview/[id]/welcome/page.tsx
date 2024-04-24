@@ -35,7 +35,7 @@ const Page = (props: Props) => {
   } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
 
   useEffect(() => {
-    if (localStorage.getItem("attendeeToken")) {
+    if (!localStorage.getItem("attendeeToken")) {
       router.push(`/take-interview/${id}/verify`);
     }
   }, []);
