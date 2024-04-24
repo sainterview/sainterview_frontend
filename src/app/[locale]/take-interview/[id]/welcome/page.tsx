@@ -44,9 +44,6 @@ const Page = (props: Props) => {
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching interview data</div>;
 
-  if (avatarIsLoading) return <FullScreenLoader />;
-  if (avatarError) return <div>Error fetching avatar data</div>;
-
   return (
     <div className="bg-[#F2F4F8] xl:h-screen h-full p-11">
       <div className="flex justify-center items-center">
