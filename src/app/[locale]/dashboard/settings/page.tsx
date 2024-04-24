@@ -7,6 +7,7 @@ import axios from "axios";
 import useSWR from "swr";
 import { API_BASE_URL } from "@/utils/config";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
+import Spinner from "@/components/custom/spinner";
 
 export default function Subscription() {
   const [firstName, setFirstName] = useState("");
@@ -14,6 +15,7 @@ export default function Subscription() {
   const [password, setPassword] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [profilePicUrl, setProfilePicUrl] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
   const fetcher = async (url: any) => {
     const token = localStorage.getItem("jwtToken");
@@ -28,11 +30,15 @@ export default function Subscription() {
     const res = await axios.get(url, { headers });
     return res.data;
   };
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     `${API_BASE_URL}/organization`,
     fetcher,
   );
-
+  useEffect(() => {
+    if (data && data.data) {
+      setProfilePicUrl(data.data.profile_pic || "");
+    }
+  }, [data]);
   if (isLoading) {
     return <FullScreenLoader />;
   }
@@ -40,47 +46,44 @@ export default function Subscription() {
   const handleFileChange = (e: any) => {
     setSelectedFile(e.target.files[0]);
   };
-
-  console.log(data);
-
   const handleSave = async () => {
     try {
+      setIsUploading(true);
       const formData = new FormData();
       if (selectedFile) {
         formData.append("profile_pic", selectedFile);
-      } // Append the selected file to form data
+      }
 
-      const response = await axios.post(
-        `${API_BASE_URL}/organization/profile`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${localStorage.getItem("jwtToken")}`,
-          },
+      await axios.post(`${API_BASE_URL}/organization/profile`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${localStorage.getItem("jwtToken")}`,
         },
-      );
-
-      // Assuming the response contains the URL of the uploaded image
-      setProfilePicUrl(response.data.profile_pic);
-
-      // Additional logic for saving other profile information can be added here
-
-      console.log("Profile pic uploaded successfully");
+      });
+      mutate();
+      setIsUploading(false);
     } catch (error) {
-      console.error("Error uploading profile pic:", error);
+      setIsUploading(false);
     }
   };
 
   return (
     <div className="grid grid-cols-6 gap-5 w-full h-full p-5">
+      {isUploading && (
+        <div className="fixed top-0 left-0 right-0 bottom-0 backdrop-blur-sm z-50 flex justify-center items-center">
+          <div className="bg-white p-8 rounded-lg shadow-lg flex gap-10 items-center justify-center ">
+            <Spinner h="10" w="10" />
+            <p className="text-center text-gray-600">Updating Details ...</p>
+          </div>
+        </div>
+      )}
       <div className="col-span-6 h-full xl:col-span-2">
         <div className="col-span-2 shadow-custom-md rounded-2xl p-6 h-full">
           <div className="w-64 h-64 rounded-full relative overflow-clip mx-auto">
             <Image
               src={
-                data?.data?.profile_pic
-                  ? data.data.profile_pic
+                profilePicUrl
+                  ? profilePicUrl
                   : "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"
               }
               layout="fill"
