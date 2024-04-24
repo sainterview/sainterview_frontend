@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import Image from "next/image";
 import { IconHandFinger, IconAlertTriangle } from "@tabler/icons-react";
 import logo from "@/assets/logos/logo-black.png";
@@ -50,6 +50,10 @@ const Page = (props: Props) => {
 
   if (avatarIsLoading) return <FullScreenLoader />;
   if (avatarError) return <div>Error fetching avatar data</div>;
+
+  useEffect(() => {
+    navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+  }, []);
 
   return (
     <div className="bg-[#F2F4F8] xl:h-screen h-full p-11">

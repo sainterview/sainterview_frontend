@@ -3,7 +3,6 @@ import React, { useRef, useState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import logo from "@/assets/logos/logo.png";
-
 import {
   IconMicrophone,
   IconMicrophoneOff,
