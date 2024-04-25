@@ -34,15 +34,21 @@ const Page = (props: Props) => {
   } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
 
   useEffect(() => {
-    if (localStorage.getItem("attendeeToken")) {
+    if (!localStorage.getItem("attendeeToken")) {
       router.push(`/take-interview/${id}/verify`);
     }
   }, []);
+
+  useEffect(() => {
+    navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+  }, []);
+
   // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching interview data</div>;
+
   return (
-    <div className="bg-[#F2F4F8] xl:h-screen h-full  p-11">
+    <div className="bg-[#F2F4F8] 2xl:h-screen h-full p-11">
       <div className="flex justify-center items-center">
         <Image
           src={

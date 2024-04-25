@@ -82,7 +82,7 @@ const Page = (props: Props) => {
       >
         <div className="w-full h-full">
           <div className="text-3xl font-bold textt-black mt-3">CV Details</div>
-          <textarea className="w-full h-1/2" cols={5} rows={7}></textarea>
+          <textarea className="w-full" cols={5} rows={7}></textarea>
         </div>
       </Modal>
     </div>

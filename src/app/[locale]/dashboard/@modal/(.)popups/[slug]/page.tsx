@@ -9,7 +9,6 @@ import {
   ChooseAvatarModal,
   InviteModal,
 } from "@/components/create-interview/";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BottomBar from "@/components/create-interview/BottomBar";
 import { useData } from "@/context/CreateInterviewContext";
@@ -93,7 +92,7 @@ export default function PhotoModal({
           extra_questions: state.customQuestions.customQuestionsList,
           start_time: state.invitationDetails.startDate,
           end_time: state.invitationDetails.endDate,
-          intervıwer_name: state.customRemarks.nameOnScreen,
+          interviwer_name: state.customRemarks.nameOnScreen,
           opening_remarks: state.customRemarks.openingRemarks,
           closing_remarks: state.customRemarks.closingRemarks,
           // company_logo: state.customRemarks.CompanyLogo,
@@ -117,6 +116,7 @@ export default function PhotoModal({
     } catch (error) {
       // Handle errors
       setLoader(false);
+      notify("error", "Error creating interview");
       console.error("Error creating interview:", error);
     }
   };

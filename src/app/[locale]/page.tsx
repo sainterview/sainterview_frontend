@@ -165,16 +165,19 @@ export default function Home() {
             />
           </div>
           <div className="center gap-10 text-lg sm:text-xl md:text-2xl lg:text-3xl">
-            <Link href={"#"} className="hover:underline cursor-pointer">
+            <Link
+              href={"#solutions"}
+              className="hover:underline cursor-pointer"
+            >
               Solutions
             </Link>
-            <Link href={"#"} className="hover:underline cursor-pointer">
+            <Link href={"#feature"} className="hover:underline cursor-pointer">
               Features
             </Link>
-            <Link href={"#"} className="hover:underline cursor-pointer">
+            <Link href={"#contact"} className="hover:underline cursor-pointer">
               Contact Us
             </Link>
-            <Link href={"#"} className="hover:underline cursor-pointer">
+            <Link href={"#benefits"} className="hover:underline cursor-pointer">
               Benefits
             </Link>
           </div>
