@@ -27,7 +27,6 @@ const Page = (props: Props) => {
 
     return axios.get(url, { headers }).then((res) => res.data);
   };
-
   const {
     data: interviewData,
     error: interviewError,
@@ -39,7 +38,6 @@ const Page = (props: Props) => {
       router.push(`/take-interview/${id}/verify`);
     }
   }, []);
-
   // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching interview data</div>;
