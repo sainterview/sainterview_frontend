@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import InputField from "../custom/inputfield";
 import { useData } from "@/context/CreateInterviewContext";
+import { DateTime } from "luxon";
 
 type Props = {};
 
@@ -14,7 +15,9 @@ const InviteModal = (props: Props) => {
   const [startDate, setStartDate] = useState<Date>(
     state.invitationDetails.startDate,
   );
+  const [startTime, setStartTime] = useState("");
   const [endDate, setEndDate] = useState<Date>(state.invitationDetails.endDate);
+  const [endTime, setEndTime] = useState("");
 
   // State for the list of participants
   const [participantEmail, setParticipantEmail] = useState<string>("");
@@ -22,16 +25,39 @@ const InviteModal = (props: Props) => {
     state.invitationDetails.participants,
   );
 
+  const startDateData = {
+    year: Number(startDate.toISOString().slice(0, 4)),
+    month: Number(startDate.toISOString().slice(5, 7)),
+    day: Number(startDate.toISOString().slice(8, 10)),
+    hour: Number(startTime.slice(0, 2)),
+    minute: Number(startTime.slice(3, 5)),
+  };
+
+  const endDateData = {
+    year: Number(endDate.toISOString().slice(0, 4)),
+    month: Number(endDate.toISOString().slice(5, 7)),
+    day: Number(endDate.toISOString().slice(8, 10)),
+    hour: Number(endTime.slice(0, 2)),
+    minute: Number(endTime.slice(3, 5)),
+  };
+
   React.useEffect(() => {
     dispatch({
       type: "UPDATE_PARTICIPANTS",
       payload: {
         participants: participantEmails,
-        startDate: startDate,
-        endDate: endDate,
+        startDate: DateTime.fromObject(startDateData).toJSDate(),
+        endDate: DateTime.fromObject(startDateData).toJSDate(),
       },
     });
-  }, [participantEmails, startDate, endDate]);
+    console.log({
+      participants: participantEmails,
+      startDate: startDate,
+      endDate: endDate,
+      startTime: startTime,
+      endTime: endTime,
+    });
+  }, [participantEmails, startDate, endDate, startTime, endTime]);
 
   // Function to handle adding participants from the textarea
   const handleAddParticipants = (
@@ -64,38 +90,73 @@ const InviteModal = (props: Props) => {
           <h3 className="text-2xl text-gray-800 font-bold">Schedule</h3>
 
           <div className="ml-3 space-y-9">
-            <div>
-              <label
-                className="text-xl text-gray-500 font-bold"
-                htmlFor="startDate"
-              >
-                Start Date
-              </label>
-              <input
-                type="date"
-                id="startDate"
-                value={startDate.toISOString().slice(0, 10)}
-                onChange={(e) => setStartDate(new Date(e.target.value))}
-                className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-                placeholder={"placeholder"}
-              />
+            <div className="center gap-2">
+              <div>
+                <label
+                  className="text-xl text-gray-500 font-bold"
+                  htmlFor="startDate"
+                >
+                  Start Date
+                </label>
+                <input
+                  type="date"
+                  id="startDate"
+                  value={startDate.toISOString().slice(0, 10)}
+                  onChange={(e) => setStartDate(new Date(e.target.value))}
+                  className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                  placeholder={"placeholder"}
+                />
+              </div>
+              <div>
+                <label
+                  className="text-xl text-gray-500 font-bold"
+                  htmlFor="startTime"
+                >
+                  Start Time
+                </label>
+                <input
+                  type="time"
+                  id="startTime"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                  placeholder={"placeholder"}
+                />
+              </div>
             </div>
-
-            <div>
-              <label
-                className="text-xl text-gray-500 font-bold"
-                htmlFor="endDate"
-              >
-                End Date
-              </label>
-              <input
-                type="date"
-                id="endDate"
-                value={endDate.toISOString().slice(0, 10)}
-                onChange={(e) => setEndDate(new Date(e.target.value))}
-                className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-                placeholder={"placeholder"}
-              />
+            <div className="center gap-2">
+              <div>
+                <label
+                  className="text-xl text-gray-500 font-bold"
+                  htmlFor="endDate"
+                >
+                  End Date
+                </label>
+                <input
+                  type="date"
+                  id="endDate"
+                  value={endDate.toISOString().slice(0, 10)}
+                  onChange={(e) => setEndDate(new Date(e.target.value))}
+                  className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                  placeholder={"placeholder"}
+                />
+              </div>
+              <div>
+                <label
+                  className="text-xl text-gray-500 font-bold"
+                  htmlFor="endTime"
+                >
+                  End Time
+                </label>
+                <input
+                  type="time"
+                  id="endTime"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                  placeholder={"placeholder"}
+                />
+              </div>
             </div>
           </div>
         </div>

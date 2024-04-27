@@ -38,9 +38,6 @@ const Page = (props: Props) => {
     if (!localStorage.getItem("attendeeToken")) {
       router.push(`/take-interview/${id}/verify`);
     }
-  }, []);
-
-  useEffect(() => {
     navigator.mediaDevices.getUserMedia({ audio: true, video: true });
   }, []);
 
