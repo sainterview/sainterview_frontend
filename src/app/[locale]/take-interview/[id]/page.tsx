@@ -131,14 +131,18 @@ const Page = (props: any) => {
   }
 
   const startRecording = (): any => {
-    // startSpeechRecognition();
     const constraints = { audio: true };
     navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
       mediaRecorder.current = new MediaRecorder(stream, {
         mimeType: "audio/webm",
       });
+      let chunks: Blob[] = [];
       mediaRecorder.current.ondataavailable = (e) => {
-        setAudioBlob(e.data);
+        chunks.push(e.data);
+      };
+      mediaRecorder.current.onstop = () => {
+        const audioBlob = new Blob(chunks, { type: "audio/webm" });
+        setAudioBlob(audioBlob);
       };
       mediaRecorder.current.start();
     });
