@@ -194,11 +194,10 @@ const Page = (props: any) => {
       stopRecording();
       setModalData({ type: "NEXT_QUESTION", isOpen: true });
       const formData = new FormData();
-      formData.append(
-        "audio",
-        audioBlob ? audioBlob : new Blob(),
-        "recording.webm",
-      );
+      if (!audioBlob) {
+        setModalData({ type: "NO_AUDIO", isOpen: true });
+      }
+      formData.append("audio", audioBlob!);
       formData.append("interview_id", `${interview_id}`);
       formData.append("recognized_text", `${recognizedSpeech}`);
       formData.append("question_id", questionlinks[currentQueIndex].id);
@@ -515,17 +514,27 @@ const Page = (props: any) => {
 export default Page;
 
 const MediaPermissionsModal = ({ type }: { type: string }) => {
+  let message = "";
+
+  switch (type) {
+    case "MEDIA_NOT_ENABLED":
+      message =
+        "Please enable microphone and camera access to proceed with the interview.";
+      break;
+    case "SAVING_ANSWER":
+      message = "Please wait while we save your answer.";
+      break;
+    case "NO_AUDIO":
+      message = "Please Answer Once Again. No audio  Was Recorded";
+      break;
+    default:
+      message = "Default message.";
+  }
+
   return (
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
       <div className="bg-white p-6 rounded">
-        {type === "MEDIA_NOT_ENABLED" ? (
-          <p>
-            Please enable microphone and camera access to proceed with the
-            interview.
-          </p>
-        ) : (
-          <p>Please wait While we save your answer.</p>
-        )}
+        <p>{message}</p>
       </div>
     </div>
   );
