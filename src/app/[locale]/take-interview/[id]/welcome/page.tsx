@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { IconHandFinger, IconAlertTriangle } from "@tabler/icons-react";
 import logo from "@/assets/logos/logo-black.png";
@@ -9,6 +9,7 @@ import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
+import { Console } from "console";
 
 type Props = {};
 
@@ -17,6 +18,7 @@ const Page = (props: Props) => {
   const segments = pathname.split("/");
   const router = useRouter();
   const id = segments.length >= 3 ? segments[3] : null;
+  const [mediaAccessError, setMediaAccessError] = useState(false);
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
     const headers = token
@@ -27,7 +29,6 @@ const Page = (props: Props) => {
 
     return axios.get(url, { headers }).then((res) => res.data);
   };
-
   const {
     data: interviewData,
     error: interviewError,
@@ -38,7 +39,24 @@ const Page = (props: Props) => {
     if (!localStorage.getItem("attendeeToken")) {
       router.push(`/take-interview/${id}/verify`);
     }
-    navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+  }, []);
+
+  const getMediaPermissions = () => {
+    console.log("Getting media permissions");
+    navigator.mediaDevices
+      .getUserMedia({ audio: true, video: true })
+      .then(() => {
+        console.log("Media access granted");
+        setMediaAccessError(false);
+      })
+      .catch(() => {
+        console.log("Media access denied");
+        setMediaAccessError(true);
+      });
+  };
+
+  useEffect(() => {
+    getMediaPermissions();
   }, []);
 
   // Handle loading and error states
@@ -47,6 +65,15 @@ const Page = (props: Props) => {
 
   return (
     <div className="bg-[#F2F4F8] 2xl:h-screen h-full p-11">
+      {mediaAccessError ? (
+        <MediaPermissionsModal
+          message="Please enable camera and microphone access to proceed with the interview."
+          onTryAgain={getMediaPermissions}
+        />
+      ) : (
+        ""
+      )}
+
       <div className="flex justify-center items-center">
         <Image
           src={
@@ -108,12 +135,14 @@ const Page = (props: Props) => {
           </p>
         </div>
 
-        <Link
-          href={`/take-interview/${id}`}
-          className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
-        >
-          Start Interview
-        </Link>
+        {!mediaAccessError && (
+          <Link
+            href={`/take-interview/${id}`}
+            className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
+          >
+            Start Interview
+          </Link>
+        )}
       </div>
       <div className=" flex justify-center items-center space-y-4 flex-col">
         <div>
@@ -128,3 +157,25 @@ const Page = (props: Props) => {
 };
 
 export default Page;
+
+const MediaPermissionsModal = ({
+  message,
+  onTryAgain,
+}: {
+  message: string;
+  onTryAgain: () => void;
+}) => {
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
+      <div className="bg-white p-6 rounded">
+        <p>{message}</p>
+        <button
+          onClick={onTryAgain}
+          className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600"
+        >
+          Try Again
+        </button>
+      </div>
+    </div>
+  );
+};
