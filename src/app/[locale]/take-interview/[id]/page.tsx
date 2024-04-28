@@ -205,6 +205,9 @@ const Page = (props: any) => {
       formData.append("recognized_text", `${recognizedSpeech}`);
       formData.append("question_id", questionlinks[currentQueIndex].id);
 
+      console.log(formData);
+      console.log(audioBlob);
+
       try {
         const token = localStorage.getItem("attendeeToken");
         await axios
@@ -288,7 +291,6 @@ const Page = (props: any) => {
     if (clientVdoRef.current) {
       clientVdoRef.current.srcObject = mediaStream;
     }
-    console.log("mediaStream", mediaStream);
     return () => {
       if (
         mediaRecorder.current &&
@@ -531,7 +533,7 @@ const MediaPermissionsModal = ({ type }: { type: string }) => {
       message = "Please Answer Once Again. No audio  Was Recorded";
       break;
     default:
-      message = "Default message.";
+      message = "Saving Your Answer";
   }
 
   return (

@@ -73,16 +73,20 @@ const Page = (props: Props) => {
                 href={`/take-interview/${id}/welcome`}
                 className="px-4 py-2 rounded-full text-white text-xl font-semibold bg-black"
               >
-                Save As
+                Save & Continue
               </Link>
             </div>
           </>
           // <BottomBar onNext={onNext} onBack={onBack} loading={loader} />
         }
       >
-        <div className="w-full h-full">
-          <div className="text-3xl font-bold textt-black mt-3">CV Details</div>
-          <textarea className="w-full" cols={5} rows={7}></textarea>
+        <div className="w-full h-full p-6">
+          <div className="text-3xl font-bold text-black mt-3">CV Details</div>
+          <textarea
+            className="w-full rounded-lg border border-gray-300 p-2"
+            cols={5}
+            rows={7}
+          ></textarea>
         </div>
       </Modal>
     </div>
