@@ -59,6 +59,10 @@ const Page = (props: Props) => {
     getMediaPermissions();
   }, []);
 
+  const handleInterview = () => {
+    // CountDownModal({ nextroute: `/take-interview/${id}`, start: 5 });
+  };
+
   // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching interview data</div>;
@@ -136,12 +140,13 @@ const Page = (props: Props) => {
         </div>
 
         {!mediaAccessError && (
-          <Link
-            href={`/take-interview/${id}`}
+          <button
+            // href={`/take-interview/${id}`}
+            onClick={handleInterview}
             className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
           >
             Start Interview
-          </Link>
+          </button>
         )}
       </div>
       <div className=" flex justify-center items-center space-y-4 flex-col">
