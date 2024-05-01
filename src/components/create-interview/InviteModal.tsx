@@ -3,7 +3,6 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import InputField from "../custom/inputfield";
 import { useData } from "@/context/CreateInterviewContext";
-import { DateTime } from "luxon";
 
 type Props = {};
 
@@ -12,11 +11,9 @@ const InviteModal = (props: Props) => {
   const { state, dispatch } = useData();
 
   // States for start and end dates
-  const [startDate, setStartDate] = useState<Date>(
-    state.invitationDetails.startDate,
-  );
+  const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("");
-  const [endDate, setEndDate] = useState<Date>(state.invitationDetails.endDate);
+  const [endDate, setEndDate] = useState("");
   const [endTime, setEndTime] = useState("");
 
   // State for the list of participants
@@ -25,37 +22,17 @@ const InviteModal = (props: Props) => {
     state.invitationDetails.participants,
   );
 
-  const startDateData = {
-    year: Number(startDate.toISOString().slice(0, 4)),
-    month: Number(startDate.toISOString().slice(5, 7)),
-    day: Number(startDate.toISOString().slice(8, 10)),
-    hour: Number(startTime.slice(0, 2)),
-    minute: Number(startTime.slice(3, 5)),
-  };
-
-  const endDateData = {
-    year: Number(endDate.toISOString().slice(0, 4)),
-    month: Number(endDate.toISOString().slice(5, 7)),
-    day: Number(endDate.toISOString().slice(8, 10)),
-    hour: Number(endTime.slice(0, 2)),
-    minute: Number(endTime.slice(3, 5)),
-  };
-
   React.useEffect(() => {
+    const startDateTime = new Date(startDate + "T" + startTime);
+    const endDateTime = new Date(endDate + "T" + endTime);
+
     dispatch({
       type: "UPDATE_PARTICIPANTS",
       payload: {
         participants: participantEmails,
-        startDate: DateTime.fromObject(startDateData).toJSDate(),
-        endDate: DateTime.fromObject(startDateData).toJSDate(),
+        startDate: startDateTime,
+        endDate: endDateTime,
       },
-    });
-    console.log({
-      participants: participantEmails,
-      startDate: startDate,
-      endDate: endDate,
-      startTime: startTime,
-      endTime: endTime,
     });
   }, [participantEmails, startDate, endDate, startTime, endTime]);
 
@@ -101,8 +78,8 @@ const InviteModal = (props: Props) => {
                 <input
                   type="date"
                   id="startDate"
-                  value={startDate.toISOString().slice(0, 10)}
-                  onChange={(e) => setStartDate(new Date(e.target.value))}
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
                   className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
                   placeholder={"placeholder"}
                 />
@@ -135,8 +112,8 @@ const InviteModal = (props: Props) => {
                 <input
                   type="date"
                   id="endDate"
-                  value={endDate.toISOString().slice(0, 10)}
-                  onChange={(e) => setEndDate(new Date(e.target.value))}
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
                   className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
                   placeholder={"placeholder"}
                 />
