@@ -195,7 +195,7 @@ const Page = (props: any) => {
       setModalData({ type: "NEXT_QUESTION", isOpen: true });
       const formData = new FormData();
       if (!audioBlob) {
-        setModalData({ type: "NO_AUDIO", isOpen: true });
+        // setModalData({ type: "NO_AUDIO", isOpen: true });
         setTimeout(() => {
           setModalData({ type: "NO_AUDIO", isOpen: false });
         }, 3000);
