@@ -79,10 +79,12 @@ const CustomTabList = (props: CustomTabListProps) => {
   if (isLoading) {
     return <FullScreenLoader />;
   }
+
+  console.log(data);
   return (
     <>
       {" "}
-      {data.data.length <= 0 ? (
+      {data.data.length == 10 ? (
         <div className="w-full h-full flex items-center justify-center">
           <div>
             <div className="flex flex-col items-center  text-gray-500">
@@ -96,7 +98,7 @@ const CustomTabList = (props: CustomTabListProps) => {
       ) : (
         <div>
           <div className="grid grid-cols-5">
-            {props.tabList.map(({ color, name }) => (
+            {/* {props.tabList.map(({ color, name }) => (
               <button
                 key={color + name}
                 className={` p-3 bg-${color}-100 text-${color}-600 rounded-t-md font-[600] min-w-[100px] w-auto ${
@@ -106,7 +108,7 @@ const CustomTabList = (props: CustomTabListProps) => {
               >
                 {name}
               </button>
-            ))}
+            ))} */}
           </div>
           <div>
             <CustomTabPanel data={data.data} />

@@ -11,15 +11,11 @@ interface Props {
   parameter_score: number;
   questions: number;
 }
-export function getRandomFloatBetween(min = 4, max = 10) {
-  return Math.random() * (max - min) + min;
-}
+
 export default function CompleteListCard(props: Props) {
-  const scores = [
-    getRandomFloatBetween(),
-    getRandomFloatBetween(),
-    getRandomFloatBetween(),
-  ];
+  const roundValue = (value: number) => {
+    return Math.round(value * 100) / 100;
+  };
 
   const tabscores = [
     { name: "JD/CV Match", value: props.jdcv_match, color: "green" },
@@ -49,7 +45,7 @@ export default function CompleteListCard(props: Props) {
               className={`px-5 py-5 flex flex-col items-center max-w-fit bg-${color}-100 rounded-md shadow text-${color}-600`}
             >
               <span className="font-bold text-xs">Overall Score</span>
-              <span className="text-2xl font-bold">{value}</span>
+              <span className="text-2xl font-bold">{roundValue(value)}</span>
             </div>
           </div>
         ))}
