@@ -43,7 +43,7 @@ const SigninForm = (props: Props) => {
       setLoading(false);
     }
     if (state.loggedIn) {
-      router.push("/dashboard");
+      router.push("/dashboard/interview");
       setLoading(false);
     }
   }, [state]);
