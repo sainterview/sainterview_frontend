@@ -329,13 +329,13 @@ const Page = (props: any) => {
     }
   }, [currentQueIndex]);
 
-  React.useEffect(() => {
-    if (!isMuted) {
-      startSpeechRecognition();
-    } else {
-      stopSpeechRecognition();
-    }
-  }, [isMuted, currentQueIndex]);
+  // React.useEffect(() => {
+  //   if (!isMuted) {
+  //     startSpeechRecognition();
+  //   } else {
+  //     stopSpeechRecognition();
+  //   }
+  // }, [isMuted, currentQueIndex]);
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
