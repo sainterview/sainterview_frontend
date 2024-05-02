@@ -8,7 +8,6 @@ import { useData } from "@/context/CreateInterviewContext";
 import { CreateInterviewType } from "@/types/interview-modal";
 import Switch from "@/components/custom/switch";
 import RadioButton from "@/components/custom/radioButton";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 type Props = {};
@@ -71,60 +70,61 @@ const BasicDetailsModal = (props: Props) => {
     "Adaptability",
   ];
 
+  const industry_choice = [
+    { value: "technology", label: "Technology" },
+    { value: "healthcare", label: "Healthcare" },
+    { value: "finance", label: "Finance" },
+    { value: "education", label: "Education" },
+    { value: "manufacturing", label: "Manufacturing" },
+    { value: "retail", label: "Retail" },
+    { value: "hospitality", label: "Hospitality" },
+    { value: "automotive", label: "Automotive" },
+    {
+      value: "media_and_entertainment",
+      label: "Media and Entertainment",
+    },
+    { value: "real_estate", label: "Real Estate" },
+  ];
+
+  const department_choice = [
+    { value: "sales", label: "Sales" },
+    { value: "marketing", label: "Marketing" },
+    { value: "human_resources", label: "Human Resources" },
+    { value: "finance", label: "Finance" },
+    {
+      value: "information_technology",
+      label: "Information Technology",
+    },
+    { value: "customer_service", label: "Customer Service" },
+    { value: "operations", label: "Operations" },
+    {
+      value: "research_and_development",
+      label: "Research and Development",
+    },
+    { value: "legal", label: "Legal" },
+    {
+      value: "supply_chain_management",
+      label: "Supply Chain Management",
+    },
+  ];
+
   return (
     <>
       <div className="w-full text-start mb-3 text-3xl font-bold text-black max-w-screen-xl mx-auto">
-        <h2 className="flex">
-          <IconArrowLeft className="ml-2 h-10 w-10 " aria-hidden="true" />{" "}
-          Create a Job Interview
-        </h2>
+        <h2 className="flex">Create a Job Interview</h2>
       </div>
       <div className="grid md:grid-cols-2 grid-cols-1 gap-10 mb-32 md:mb-48 xl:mb-0 h-fit lg:h-full max-w-screen-xl mx-auto">
         <div className="">
           <Dropdown
-            options={[
-              { value: "technology", label: "Technology" },
-              { value: "healthcare", label: "Healthcare" },
-              { value: "finance", label: "Finance" },
-              { value: "education", label: "Education" },
-              { value: "manufacturing", label: "Manufacturing" },
-              { value: "retail", label: "Retail" },
-              { value: "hospitality", label: "Hospitality" },
-              { value: "automotive", label: "Automotive" },
-              {
-                value: "media_and_entertainment",
-                label: "Media and Entertainment",
-              },
-              { value: "real_estate", label: "Real Estate" },
-            ]}
-            defaultValue={data.industry}
+            options={industry_choice}
+            defaultValue={industry_choice[0].value}
             onStateChange={handleIndustryChange}
             label="Industry"
           />
 
           <Dropdown
-            options={[
-              { value: "sales", label: "Sales" },
-              { value: "marketing", label: "Marketing" },
-              { value: "human_resources", label: "Human Resources" },
-              { value: "finance", label: "Finance" },
-              {
-                value: "information_technology",
-                label: "Information Technology",
-              },
-              { value: "customer_service", label: "Customer Service" },
-              { value: "operations", label: "Operations" },
-              {
-                value: "research_and_development",
-                label: "Research and Development",
-              },
-              { value: "legal", label: "Legal" },
-              {
-                value: "supply_chain_management",
-                label: "Supply Chain Management",
-              },
-            ]}
-            defaultValue={data.department}
+            options={department_choice}
+            defaultValue={department_choice[0].value}
             onStateChange={handleDepartmentChange}
             label="Department"
           />
