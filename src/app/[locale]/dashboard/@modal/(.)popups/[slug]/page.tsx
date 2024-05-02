@@ -63,14 +63,26 @@ export default function PhotoModal({
       const nextRoute = getNextRoute(slug);
       router.push(nextRoute);
     } else {
-      console.log("Add Participants");
-      createInterview();
+      if (state.invitationDetails.participants.length == 0) {
+        alert("Please add atleast one participant");
+        return;
+      } else if (
+        state.invitationDetails.startDate > state.invitationDetails.endDate
+      ) {
+        alert("Check the Dates !");
+        return;
+      } else {
+        console.log("Add Participants");
+        notify("error", "Error creating interview");
+        createInterview();
+      }
     }
   };
 
   const onBack = () => {
     router.back();
   };
+
   const createInterview = async () => {
     try {
       setLoader(true);
@@ -105,6 +117,7 @@ export default function PhotoModal({
           },
         },
       );
+
       if (response.status === 200) {
         setLoader(false);
         router.push("/dashboard/interview");

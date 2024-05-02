@@ -36,7 +36,7 @@ const CustomisedQuestionsModal: React.FC = () => {
 
   const addQuestion = () => {
     // Check for empty fields before adding the question
-    if (!queAns.question.trim()) {
+    if (!queAns.answer || !queAns.question) {
       alert("Please fill out both question and answer fields before adding.");
       return;
     }
