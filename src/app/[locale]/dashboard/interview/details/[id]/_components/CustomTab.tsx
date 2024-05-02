@@ -79,10 +79,12 @@ const CustomTabList = (props: CustomTabListProps) => {
   if (isLoading) {
     return <FullScreenLoader />;
   }
+
+  console.log(data);
   return (
     <>
       {" "}
-      {data.data.length <= 0 ? (
+      {data.data.length == 10 ? (
         <div className="w-full h-full flex items-center justify-center">
           <div>
             <div className="flex flex-col items-center  text-gray-500">
