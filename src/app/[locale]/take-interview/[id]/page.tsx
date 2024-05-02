@@ -225,13 +225,14 @@ const Page = (props: any) => {
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
               if (currentQueIndex + 1 == questionlinks.length) {
-                if (
-                  confirm(
-                    "No more questions. Would you like to proceed to the results page?",
-                  )
-                ) {
-                  router.push(`/take-interview/${interview_id}/verify`);
-                }
+                InterviewExitModal({ id: interview_id });
+                // if (
+                //   confirm(
+                //     "No more questions. Would you like to proceed to the results page?"
+                //   )
+                // ) {
+                //   router.push(`/take-interview/${interview_id}/verify`);
+                // }
               } else {
                 setCurrentQueIndex((prevIndex) => {
                   const newIndex = prevIndex + 1;
@@ -253,13 +254,14 @@ const Page = (props: any) => {
         console.error("Error uploading audio:", error);
       }
     } else {
-      if (
-        confirm(
-          "No more questions. Would you like to proceed to the results page?",
-        )
-      ) {
-        router.push(`/take-interview/${interview_id}/verify`);
-      }
+      InterviewExitModal({ id: interview_id });
+      // if (
+      //   confirm(
+      //     "No more questions. Would you like to proceed to the results page?"
+      //   )
+      // ) {
+      //   router.push(`/take-interview/${interview_id}/verify`);
+      // }
     }
   };
 
@@ -544,3 +546,22 @@ const MediaPermissionsModal = ({ type }: { type: string }) => {
     </div>
   );
 };
+
+export function InterviewExitModal({ id }: { id: string | null }) {
+  const router = useRouter();
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
+      <div className="bg-white p-6 rounded flex items-center justify-center flex-col gap-5">
+        <p>No more questions. Would you like to proceed to the results page?</p>
+        <button
+          className="p-2 rounded-md bg-black"
+          onClick={() => {
+            router.push(`/take-interview/${id}/verify`);
+          }}
+        >
+          Yes
+        </button>
+      </div>
+    </div>
+  );
+}
