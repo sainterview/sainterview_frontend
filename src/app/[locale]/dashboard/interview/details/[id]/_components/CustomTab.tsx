@@ -98,7 +98,7 @@ const CustomTabList = (props: CustomTabListProps) => {
       ) : (
         <div>
           <div className="grid grid-cols-5">
-            {/* {props.tabList.map(({ color, name }) => (
+            {props.tabList.map(({ color, name }) => (
               <button
                 key={color + name}
                 className={` p-3 bg-${color}-100 text-${color}-600 rounded-t-md font-[600] min-w-[100px] w-auto ${
@@ -108,7 +108,7 @@ const CustomTabList = (props: CustomTabListProps) => {
               >
                 {name}
               </button>
-            ))} */}
+            ))}
           </div>
           <div>
             <CustomTabPanel data={data.data} />
