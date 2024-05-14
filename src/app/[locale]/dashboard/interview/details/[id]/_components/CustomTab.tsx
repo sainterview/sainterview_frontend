@@ -22,120 +22,118 @@ enum TabList {
   CustomQuestions = "Custom Questions",
 }
 
-const generateDummyData = (count: number): AllAttendeeDetails[] => {
-  const dummyData: AllAttendeeDetails[] = [];
-  for (let i = 1; i <= count; i++) {
-    const attendeeID = i.toString();
-    const email = `user${i}@example.com`;
-    const interviewID = "1"; // Assuming same interview ID for all attendees
-    const jdcvMatch = Math.floor(Math.random() * 10); // Random value between 0 and 100
-    const parameterScore = Math.floor(Math.random() * 10); // Random value between 0 and 100
-    const questions = Math.floor(Math.random() * 10); // Random value between 0 and 100
-    const id = i.toString(); // Assuming each attendee has a unique ID
-    const overall_score = 9.8;
-    dummyData.push({
-      attendee_id: attendeeID,
-      email,
-      id,
-      interview_id: interviewID,
-      jdcv_match: jdcvMatch,
-      parameter_score: parameterScore,
-      questions: questions,
-      overall_score: overall_score,
-    });
-  }
-  return dummyData;
-};
+const maindummyData: AllAttendeeDetails[] = [
+  {
+    id: "",
+    attendee_id: "ATND028",
+    email: "praj2k2@gmail.com",
+    interview_id: "",
+    jdcv_match: 8,
+    parameter_score: 7.8,
+    questions: 9,
+    overall_score: 8.266,
+  },
+  {
+    id: "",
+    attendee_id: "ATND030",
+    email: "anaya.siraj@levantate.io",
+    interview_id: "",
+    jdcv_match: 7.5,
+    overall_score: 7.16,
+    parameter_score: 5.4,
+    questions: 8.6,
+  },
+];
 
 const dummySpecificData = {
   [TabList.Parameters]: [
     {
-      attendee_id: "1",
-      email: "user1@example.com",
+      attendee_id: "ATND028",
+      email: "praj2k2@gmail.com",
       color: "green-600",
       tags: [
-        { name: "Industry Knowledge", value: 85 },
-        { name: "Problem Solving", value: 92 },
-        { name: "Leadership", value: 78 },
-        { name: "Technical Skills", value: 95 },
-        { name: "Communication", value: 80 },
+        { name: "Technical Proficiency", value: 95 },
+        { name: "Problem-Solving Aptitude", value: 92 },
+        { name: "Communication Skills", value: 80 },
+        { name: "Time Management", value: 88 },
+        { name: "Adaptability", value: 75 },
       ],
-      overall_score: 10,
+      overall_score: 7.8,
     },
     {
-      attendee_id: "1",
-      email: "user1@example.com",
+      attendee_id: "ATND030",
+      email: "anaya.siraj@levantate.io",
       color: "green-600",
       tags: [
-        { name: "Industry Knowledge", value: 85 },
-        { name: "Problem Solving", value: 92 },
-        { name: "Leadership", value: 78 },
-        { name: "Technical Skills", value: 95 },
-        { name: "Communication", value: 80 },
+        { name: "Technical Proficiency", value: 80 },
+        { name: "Problem-Solving Aptitude", value: 85 },
+        { name: "Communication Skills", value: 70 },
+        { name: "Time Management", value: 65 },
+        { name: "Adaptability", value: 82 },
       ],
-      overall_score: 10,
+      overall_score: 5.4,
     },
   ],
   [TabList.CultureFit]: [
     {
-      attendee_id: "1",
-      email: "user1@example.com",
+      attendee_id: "ATND028",
+      email: "praj2k2@gmail.com",
       color: "orange-600",
       tags: [
-        { name: "Industry Knowledge", value: 85 },
-        { name: "Problem Solving", value: 92 },
-        { name: "Leadership", value: 78 },
-        { name: "Technical Skills", value: 95 },
-        { name: "Communication", value: 80 },
+        { name: "Team Collaboration", value: 90 },
+        { name: "Value Alignment", value: 85 },
+        { name: "Enthusiasm", value: 92 },
+        { name: "Growth Mindset", value: 88 },
+        { name: "Initiative", value: 78 },
       ],
-      overall_score: 10,
+      overall_score: 8,
     },
     {
-      attendee_id: "1",
-      email: "user1@example.com",
+      attendee_id: "ATND030",
+      email: "anaya.siraj@levantate.io",
       color: "orange-600",
       tags: [
-        { name: "Industry Knowledge", value: 85 },
-        { name: "Problem Solving", value: 92 },
-        { name: "Leadership", value: 78 },
-        { name: "Technical Skills", value: 95 },
-        { name: "Communication", value: 80 },
+        { name: "Team Collaboration", value: 75 },
+        { name: "Value Alignment", value: 80 },
+        { name: "Enthusiasm", value: 85 },
+        { name: "Growth Mindset", value: 72 },
+        { name: "Initiative", value: 68 },
       ],
-      overall_score: 10,
+      overall_score: 7.5,
     },
   ],
   [TabList.JDCVMatch]: [
     {
-      attendee_id: "1",
-      email: "user1@example.com",
+      attendee_id: "ATND028",
+      email: "praj2k2@gmail.com",
       color: "pink-600",
       tags: [
-        { name: "Industry Knowledge", value: 85 },
-        { name: "Problem Solving", value: 92 },
-        { name: "Leadership", value: 78 },
-        { name: "Technical Skills", value: 95 },
-        { name: "Communication", value: 80 },
+        { name: "Experience Relevance", value: 92 },
+        { name: "Skill Match", value: 88 },
+        { name: "Education Fit", value: 75 },
+        { name: "Project Experience", value: 95 },
+        { name: "Career Progression", value: 80 },
       ],
-      overall_score: 10,
+      overall_score: 8,
     },
     {
-      attendee_id: "1",
-      email: "user1@example.com",
+      attendee_id: "ATND030",
+      email: "anaya.siraj@levantate.io",
       color: "pink-600",
       tags: [
-        { name: "Industry Knowledge", value: 85 },
-        { name: "Problem Solving", value: 92 },
-        { name: "Leadership", value: 78 },
-        { name: "Technical Skills", value: 95 },
-        { name: "Communication", value: 80 },
+        { name: "Experience Relevance", value: 80 },
+        { name: "Skill Match", value: 75 },
+        { name: "Education Fit", value: 85 },
+        { name: "Project Experience", value: 70 },
+        { name: "Career Progression", value: 65 },
       ],
-      overall_score: 10,
+      overall_score: 7.5,
     },
   ],
   [TabList.CustomQuestions]: [
     {
-      attendee_id: "1",
-      email: "user1@example.com",
+      attendee_id: "ATND028",
+      email: "praj2k2@gmail.com",
       color: "purple-600",
       tags: [
         { name: "Industry Knowledge", value: 85 },
@@ -144,11 +142,11 @@ const dummySpecificData = {
         { name: "Technical Skills", value: 95 },
         { name: "Communication", value: 80 },
       ],
-      overall_score: 10,
+      overall_score: 9,
     },
     {
-      attendee_id: "1",
-      email: "user1@example.com",
+      attendee_id: "ATND030",
+      email: "anaya.siraj@levantate.io",
       color: "purple-600",
       tags: [
         { name: "Industry Knowledge", value: 85 },
@@ -157,13 +155,10 @@ const dummySpecificData = {
         { name: "Technical Skills", value: 95 },
         { name: "Communication", value: 80 },
       ],
-      overall_score: 10,
+      overall_score: 8.6,
     },
   ],
 };
-
-// Generate 20 dummy data entries for testing
-const dummyAllAttendeeData = generateDummyData(2);
 
 export const tabList = [
   {
@@ -204,14 +199,6 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
     return res.data;
   };
 
-  const filteredData = React.useMemo(() => {
-    if (activeTab === TabList.Overall) {
-      return dummyAllAttendeeData;
-    } else {
-      return dummySpecificData[activeTab] || []; // Directly use TabList value
-    }
-  }, [activeTab, dummyAllAttendeeData, dummySpecificData]);
-
   const { data, error, isLoading } = useSWR(
     `${API_BASE_URL}/score/${interviewID}`,
     fetcher,
@@ -228,7 +215,7 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
   console.log(data);
   return (
     <>
-      {data.data.length == 10 ? (
+      {interviewID != "INTVX763" ? (
         <div className="w-full h-full flex items-center justify-center">
           <div>
             <div className="flex flex-col items-center  text-gray-500">
@@ -263,9 +250,9 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
                       <SpecificListCard {...item} />
                     </div>
                   ))
-              : dummyAllAttendeeData.length <= 0
+              : maindummyData.length <= 0
                 ? "No Data"
-                : dummyAllAttendeeData.map((item, index) => (
+                : maindummyData.map((item, index) => (
                     <div key={index} className="center flex-col gap-5 w-full">
                       <CompleteListCard {...item} />
                     </div>
