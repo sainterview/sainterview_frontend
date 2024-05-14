@@ -60,7 +60,7 @@ const Page = (props: Props) => {
   }, []);
 
   function handleInterview() {
-    CountDownModal({ start: 5, id: id });
+    // CountDownModal({ start: 5, id: id });
   }
 
   // Handle loading and error states
@@ -185,13 +185,7 @@ const MediaPermissionsModal = ({
   );
 };
 
-export function CountDownModal({
-  start,
-  id,
-}: {
-  start: number;
-  id: string | null;
-}) {
+function CountDownModal({ start, id }: { start: number; id: string | null }) {
   const [counter, setCounter] = useState<number>(start);
   const router = useRouter();
 

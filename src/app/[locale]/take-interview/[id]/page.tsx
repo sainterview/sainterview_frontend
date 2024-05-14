@@ -18,6 +18,7 @@ import CountdownTimer from "@/components/interviewe/CountDownTimer";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import axios from "axios";
+import Link from "next/link";
 
 type Props = {
   id: string;
@@ -225,7 +226,7 @@ const Page = (props: any) => {
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
               if (currentQueIndex + 1 == questionlinks.length) {
-                InterviewExitModal({ id: interview_id });
+                setModalData({ type: "INTERVIEW_EXIT", isOpen: true });
                 // if (
                 //   confirm(
                 //     "No more questions. Would you like to proceed to the results page?"
@@ -254,7 +255,7 @@ const Page = (props: any) => {
         console.error("Error uploading audio:", error);
       }
     } else {
-      InterviewExitModal({ id: interview_id });
+      setModalData({ type: "INTERVIEW_EXIT", isOpen: true });
       // if (
       //   confirm(
       //     "No more questions. Would you like to proceed to the results page?"
@@ -341,7 +342,12 @@ const Page = (props: any) => {
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
-      {ModalData.isOpen && <MediaPermissionsModal type={ModalData.type} />}
+      {ModalData.isOpen && (
+        <MediaPermissionsModal
+          type={ModalData.type}
+          indterviewiD={interview_id}
+        />
+      )}
       <div className="w-full px-6 relative transition-all duration-200 flex ">
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
@@ -520,19 +526,39 @@ const Page = (props: any) => {
 
 export default Page;
 
-const MediaPermissionsModal = ({ type }: { type: string }) => {
+const MediaPermissionsModal = ({
+  type,
+  indterviewiD,
+}: {
+  type: string;
+  indterviewiD: string | null;
+}) => {
   let message = "";
+  let buttonText = null;
+  let buttonLink = null;
 
   switch (type) {
     case "MEDIA_NOT_ENABLED":
       message =
         "Please enable microphone and camera access to proceed with the interview.";
+      buttonText = null;
+      buttonLink = null;
       break;
     case "SAVING_ANSWER":
       message = "Please wait while we save your answer.";
+      buttonText = null;
+      buttonLink = null;
       break;
     case "NO_AUDIO":
       message = "Please Answer Once Again. No audio  Was Recorded";
+      buttonText = null;
+      buttonLink = null;
+      break;
+    case "INTERVIEW_EXIT":
+      message =
+        "Please enable microphone and camera access to proceed with the interview.";
+      buttonText = "Completer Interview"; // Optional button text
+      buttonLink = `/take-interview/${indterviewiD}/verify`; // Optional button link
       break;
     default:
       message = "Saving Your Answer";
@@ -542,26 +568,15 @@ const MediaPermissionsModal = ({ type }: { type: string }) => {
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
       <div className="bg-white p-6 rounded">
         <p>{message}</p>
+        {buttonText && buttonLink && (
+          <Link
+            href={buttonLink}
+            className="p-2 rounded-md bg-blue-500 text-white mt-5"
+          >
+            {buttonText}
+          </Link>
+        )}
       </div>
     </div>
   );
 };
-
-export function InterviewExitModal({ id }: { id: string | null }) {
-  const router = useRouter();
-  return (
-    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
-      <div className="bg-white p-6 rounded flex items-center justify-center flex-col gap-5">
-        <p>No more questions. Would you like to proceed to the results page?</p>
-        <button
-          className="p-2 rounded-md bg-black"
-          onClick={() => {
-            router.push(`/take-interview/${id}/verify`);
-          }}
-        >
-          Yes
-        </button>
-      </div>
-    </div>
-  );
-}

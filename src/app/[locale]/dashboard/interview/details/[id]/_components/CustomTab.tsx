@@ -14,6 +14,14 @@ import {
   Tag,
 } from "@/types/interview";
 
+enum TabList {
+  Overall = "Overall",
+  Parameters = "Parameters",
+  CultureFit = "Culture Fit",
+  JDCVMatch = "JD/CV Match",
+  CustomQuestions = "Custom Questions",
+}
+
 const generateDummyData = (count: number): AllAttendeeDetails[] => {
   const dummyData: AllAttendeeDetails[] = [];
   for (let i = 1; i <= count; i++) {
@@ -39,49 +47,123 @@ const generateDummyData = (count: number): AllAttendeeDetails[] => {
   return dummyData;
 };
 
-const generateDummySpecificData = (
-  count: number,
-): SpecificAttendeeDetails[] => {
-  const dummyData: SpecificAttendeeDetails[] = [];
-  const tags = [
-    "Industry Knowledge",
-    "Problem Solving",
-    "Leadership",
-    "Technical Skills",
-    "Communication",
-  ];
-  for (let i = 1; i <= count; i++) {
-    const attendeeID = i.toString();
-    const email = `user${i}@example.com`;
-    const color = "red-600";
-    const dummyTags: Tag[] = [];
-    for (const tag of tags) {
-      const value = Math.floor(Math.random() * 100); // Random value between 0 and 100
-      dummyTags.push({ name: tag, value });
-    }
-    const overall_score = 10;
-    dummyData.push({
-      attendee_id: attendeeID,
-      email: email,
-      color: color,
-      tags: dummyTags,
-      overall_score: overall_score,
-    });
-  }
-  return dummyData;
+const dummySpecificData = {
+  [TabList.Parameters]: [
+    {
+      attendee_id: "1",
+      email: "user1@example.com",
+      color: "green-600",
+      tags: [
+        { name: "Industry Knowledge", value: 85 },
+        { name: "Problem Solving", value: 92 },
+        { name: "Leadership", value: 78 },
+        { name: "Technical Skills", value: 95 },
+        { name: "Communication", value: 80 },
+      ],
+      overall_score: 10,
+    },
+    {
+      attendee_id: "1",
+      email: "user1@example.com",
+      color: "green-600",
+      tags: [
+        { name: "Industry Knowledge", value: 85 },
+        { name: "Problem Solving", value: 92 },
+        { name: "Leadership", value: 78 },
+        { name: "Technical Skills", value: 95 },
+        { name: "Communication", value: 80 },
+      ],
+      overall_score: 10,
+    },
+  ],
+  [TabList.CultureFit]: [
+    {
+      attendee_id: "1",
+      email: "user1@example.com",
+      color: "orange-600",
+      tags: [
+        { name: "Industry Knowledge", value: 85 },
+        { name: "Problem Solving", value: 92 },
+        { name: "Leadership", value: 78 },
+        { name: "Technical Skills", value: 95 },
+        { name: "Communication", value: 80 },
+      ],
+      overall_score: 10,
+    },
+    {
+      attendee_id: "1",
+      email: "user1@example.com",
+      color: "orange-600",
+      tags: [
+        { name: "Industry Knowledge", value: 85 },
+        { name: "Problem Solving", value: 92 },
+        { name: "Leadership", value: 78 },
+        { name: "Technical Skills", value: 95 },
+        { name: "Communication", value: 80 },
+      ],
+      overall_score: 10,
+    },
+  ],
+  [TabList.JDCVMatch]: [
+    {
+      attendee_id: "1",
+      email: "user1@example.com",
+      color: "pink-600",
+      tags: [
+        { name: "Industry Knowledge", value: 85 },
+        { name: "Problem Solving", value: 92 },
+        { name: "Leadership", value: 78 },
+        { name: "Technical Skills", value: 95 },
+        { name: "Communication", value: 80 },
+      ],
+      overall_score: 10,
+    },
+    {
+      attendee_id: "1",
+      email: "user1@example.com",
+      color: "pink-600",
+      tags: [
+        { name: "Industry Knowledge", value: 85 },
+        { name: "Problem Solving", value: 92 },
+        { name: "Leadership", value: 78 },
+        { name: "Technical Skills", value: 95 },
+        { name: "Communication", value: 80 },
+      ],
+      overall_score: 10,
+    },
+  ],
+  [TabList.CustomQuestions]: [
+    {
+      attendee_id: "1",
+      email: "user1@example.com",
+      color: "purple-600",
+      tags: [
+        { name: "Industry Knowledge", value: 85 },
+        { name: "Problem Solving", value: 92 },
+        { name: "Leadership", value: 78 },
+        { name: "Technical Skills", value: 95 },
+        { name: "Communication", value: 80 },
+      ],
+      overall_score: 10,
+    },
+    {
+      attendee_id: "1",
+      email: "user1@example.com",
+      color: "purple-600",
+      tags: [
+        { name: "Industry Knowledge", value: 85 },
+        { name: "Problem Solving", value: 92 },
+        { name: "Leadership", value: 78 },
+        { name: "Technical Skills", value: 95 },
+        { name: "Communication", value: 80 },
+      ],
+      overall_score: 10,
+    },
+  ],
 };
 
 // Generate 20 dummy data entries for testing
-const dummyAllAttendeeData = generateDummyData(20);
-const dummySpecificAttendeeData = generateDummySpecificData(20);
-
-enum TabList {
-  Overall = "Overall",
-  Parameters = "Parameters",
-  CultureFit = "Culture Fit",
-  JDCVMatch = "JD/CV Match",
-  CustomQuestions = "Custom Questions",
-}
+const dummyAllAttendeeData = generateDummyData(2);
 
 export const tabList = [
   {
@@ -121,6 +203,15 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
     const res = await axios.get(url, { headers });
     return res.data;
   };
+
+  const filteredData = React.useMemo(() => {
+    if (activeTab === TabList.Overall) {
+      return dummyAllAttendeeData;
+    } else {
+      return dummySpecificData[activeTab] || []; // Directly use TabList value
+    }
+  }, [activeTab, dummyAllAttendeeData, dummySpecificData]);
+
   const { data, error, isLoading } = useSWR(
     `${API_BASE_URL}/score/${interviewID}`,
     fetcher,
@@ -165,9 +256,9 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
           </div>
           <div className="flex-1 flex flex-col gap-10 overflow-auto p-3 mt-8">
             {activeTab !== "Overall"
-              ? dummySpecificAttendeeData.length <= 0
+              ? dummySpecificData == null
                 ? "No Data"
-                : dummySpecificAttendeeData.map((item, index) => (
+                : dummySpecificData[activeTab].map((item, index) => (
                     <div key={index}>
                       <SpecificListCard {...item} />
                     </div>
