@@ -59,12 +59,16 @@ const Page = (props: Props) => {
     getMediaPermissions();
   }, []);
 
+  function handleInterview() {
+    CountDownModal({ start: 5, id: id });
+  }
+
   // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching interview data</div>;
 
   return (
-    <div className="bg-[#F2F4F8] 2xl:h-screen h-full p-11">
+    <div className="bg-[#F2F4F8] 3xl:h-screen h-full p-11">
       {mediaAccessError ? (
         <MediaPermissionsModal
           message="Please enable camera and microphone access to proceed with the interview."
@@ -136,12 +140,13 @@ const Page = (props: Props) => {
         </div>
 
         {!mediaAccessError && (
-          <Link
-            href={`/take-interview/${id}`}
+          <button
+            // href={`/take-interview/${id}`}
+            onClick={handleInterview}
             className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
           >
             Start Interview
-          </Link>
+          </button>
         )}
       </div>
       <div className=" flex justify-center items-center space-y-4 flex-col">
@@ -179,3 +184,33 @@ const MediaPermissionsModal = ({
     </div>
   );
 };
+
+export function CountDownModal({
+  start,
+  id,
+}: {
+  start: number;
+  id: string | null;
+}) {
+  const [counter, setCounter] = useState<number>(start);
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCounter((prev) => prev - 1);
+    }, 1000);
+
+    if (counter === 0) {
+      router.push(`/take-interview/${id}`);
+    }
+    return () => clearInterval(timer);
+  }, [start, id, counter, router]);
+
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
+      <div className="bg-white p-6 rounded">
+        <p>Your interview will start in {counter} seconds</p>
+      </div>
+    </div>
+  );
+}
