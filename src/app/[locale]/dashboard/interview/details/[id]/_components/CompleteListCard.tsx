@@ -27,7 +27,11 @@ export default function CompleteListCard(props: AllAttendeeDetails) {
         <span>{props.attendee_id}</span>
         <div className="flex gap-2 flex-1">
           <CustomButton Icon={IconVideo} label="Video" />
-          <CustomButton Icon={IconFile} label="Download" variant="gray" />
+          <CustomButton
+            Icon={IconFile}
+            label="Download Report"
+            variant="gray"
+          />
         </div>
       </div>
       <div className="flex-1 gap-5 flex-wrap flex justify-center items-center">
@@ -43,7 +47,7 @@ export default function CompleteListCard(props: AllAttendeeDetails) {
               className={`py-2 px-3 flex flex-col items-center max-w-fit bg-${color}-100 rounded-lg shadow text-${color}-600`}
             >
               <span className="font-medium text-sm">Overall Score</span>
-              <span className="text-4xl font-bold">{roundValue(value)}</span>
+              <span className="text-5xl font-bold">{roundValue(value)}</span>
             </div>
           </div>
         ))}

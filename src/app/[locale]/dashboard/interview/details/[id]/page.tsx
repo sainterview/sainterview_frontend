@@ -40,19 +40,23 @@ const Page = ({ params }: { params: { id: string } }) => {
   return (
     <div className="flex flex-col h-full">
       <Header title="Interview Details" />
-      <div className="flex justify-between mt-5">
+      <div className="flex justify-between mt-5 px-10">
         <div>
           <h2 className="text-2xl font-bold "></h2>
           <span className="text-gray-400 text-lg"></span>
         </div>
-        <StatsCard
-          title="Job Interview"
-          value={data.data.length ? data.data.length : "0"}
-          label="attendees"
-        />
+        <div className="mr-10">
+          <StatsCard
+            title="Job Interview"
+            value={data.data.length ? data.data.length : "0"}
+            label="attendees"
+          />
+        </div>
       </div>
       <div className="mt-3"></div>
-      <CustomTab interviewID={params.id} />
+      <div>
+        <CustomTab interviewID={params.id} />
+      </div>
     </div>
   );
 };

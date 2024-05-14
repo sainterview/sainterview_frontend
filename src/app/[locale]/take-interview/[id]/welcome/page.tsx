@@ -1,7 +1,11 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { IconHandFinger, IconAlertTriangle } from "@tabler/icons-react";
+import {
+  IconHandFinger,
+  IconAlertTriangle,
+  IconClockExclamation,
+} from "@tabler/icons-react";
 import logo from "@/assets/logos/logo-black.png";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,7 +13,6 @@ import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
-import { Console } from "console";
 
 type Props = {};
 
@@ -19,6 +22,7 @@ const Page = (props: Props) => {
   const router = useRouter();
   const id = segments.length >= 3 ? segments[3] : null;
   const [mediaAccessError, setMediaAccessError] = useState(false);
+  const [countDown, setCountDown] = useState(false);
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
     const headers = token
@@ -59,9 +63,9 @@ const Page = (props: Props) => {
     getMediaPermissions();
   }, []);
 
-  function handleInterview() {
-    // CountDownModal({ start: 5, id: id });
-  }
+  const startCountdown = () => {
+    setCountDown(true); // Set state to show the countdown modal
+  };
 
   // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
@@ -69,6 +73,9 @@ const Page = (props: Props) => {
 
   return (
     <div className="bg-[#F2F4F8] 3xl:h-screen h-full p-11">
+      {countDown && (
+        <CountDownModal start={10} id={id} setCountDown={setCountDown} />
+      )}
       {mediaAccessError ? (
         <MediaPermissionsModal
           message="Please enable camera and microphone access to proceed with the interview."
@@ -142,7 +149,7 @@ const Page = (props: Props) => {
         {!mediaAccessError && (
           <button
             // href={`/take-interview/${id}`}
-            onClick={handleInterview}
+            onClick={startCountdown}
             className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
           >
             Start Interview
@@ -185,8 +192,16 @@ const MediaPermissionsModal = ({
   );
 };
 
-function CountDownModal({ start, id }: { start: number; id: string | null }) {
-  const [counter, setCounter] = useState<number>(start);
+const CountDownModal = ({
+  start,
+  id,
+  setCountDown,
+}: {
+  start: number;
+  id: string | null;
+  setCountDown: (value: boolean) => void;
+}) => {
+  const [counter, setCounter] = useState(start);
   const router = useRouter();
 
   useEffect(() => {
@@ -202,9 +217,19 @@ function CountDownModal({ start, id }: { start: number; id: string | null }) {
 
   return (
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
-      <div className="bg-white p-6 rounded">
-        <p>Your interview will start in {counter} seconds</p>
+      <div className="bg-white p-6 rounded-lg h-1/3 w-1/3 flex items-center justify-evenly flex-col text-2xl gap-5">
+        <IconClockExclamation size={70} stroke={1.5} color="currentColor" />
+        <p>
+          Your interview will start in{" "}
+          <span className="text-red-600 font-bold text-3xl">{counter}</span>
+        </p>
+        <button
+          className="w-1/3 text-center py-2 rounded-xl text-white bg-black text-2xl"
+          onClick={() => setCountDown(false)}
+        >
+          Cancel
+        </button>
       </div>
     </div>
   );
-}
+};
