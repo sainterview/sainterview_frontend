@@ -16,25 +16,32 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
           <span>{props.attendee_id}</span>
           <div className="flex gap-2 flex-1">
             <CustomButton Icon={IconVideo} label="Video" />
-            <CustomButton Icon={IconFile} label="Download" variant="gray" />
+            <CustomButton
+              Icon={IconFile}
+              label="Download Report"
+              variant="gray"
+            />
           </div>
         </div>
-        <div className="flex-1 gap-5  items-center flex justify-center">
+        <div className="flex-1 gap-5  items-center flex justify-center flex-wrap">
           {props.tags?.map((tag) => (
             <div
-              className={`center  rounded-full px-4 py-1 border border-${props.color?.toLowerCase()} text-${props.color?.toLowerCase()} w-fit`}
+              className={`center rounded-full px-4 py-1 text-${props.color?.toLowerCase()} w-fit`}
+              style={{
+                border: `1px solid ${props.color?.toLowerCase().slice(0, -4)}`,
+              }}
               key={tag.name}
             >
-              <span className=" mr-2">{tag.name}</span>
+              <span className="mr-2 min-w-fit">{tag.name}</span>
               <span className="text-lg font-semibold">{tag.value}</span>
             </div>
           ))}
         </div>
       </div>
       <div
-        className={`py-2 px-3 flex text-white flex-col items-center max-w-fit justify-center text-center bg-${props.color?.toLowerCase()} rounded-tl-lg rounded-bl-lg`}
+        className={`py-2 px-3 flex text-white flex-col items-center min-w-fit justify-center text-center bg-${props.color?.toLowerCase()} rounded-tl-lg rounded-bl-lg`}
       >
-        <span className="font-medium text-sm">Overall Score</span>
+        <span className="font-medium text-sm min-w-fit">Overall Score</span>
         <span className="text-4xl font-bold">{props.overall_score}</span>
       </div>
     </div>

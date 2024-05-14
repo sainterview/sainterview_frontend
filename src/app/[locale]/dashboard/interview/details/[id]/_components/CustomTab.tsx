@@ -8,11 +8,7 @@ import { API_BASE_URL } from "@/utils/config";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 import { Icon24Hours } from "@tabler/icons-react";
 import SpecificListCard from "./SpecificListCard";
-import {
-  AllAttendeeDetails,
-  SpecificAttendeeDetails,
-  Tag,
-} from "@/types/interview";
+import { AllAttendeeDetails } from "@/types/interview";
 
 enum TabList {
   Overall = "Overall",
@@ -36,7 +32,7 @@ const maindummyData: AllAttendeeDetails[] = [
   {
     id: "",
     attendee_id: "ATND030",
-    email: "anaya.siraj@levantate.io",
+    email: "ananya.siraj@levantate.io",
     interview_id: "",
     jdcv_match: 7.5,
     overall_score: 7.16,
@@ -62,7 +58,7 @@ const dummySpecificData = {
     },
     {
       attendee_id: "ATND030",
-      email: "anaya.siraj@levantate.io",
+      email: "ananya.siraj@levantate.io",
       color: "green-600",
       tags: [
         { name: "Technical Proficiency", value: 80 },
@@ -90,7 +86,7 @@ const dummySpecificData = {
     },
     {
       attendee_id: "ATND030",
-      email: "anaya.siraj@levantate.io",
+      email: "ananya.siraj@levantate.io",
       color: "orange-600",
       tags: [
         { name: "Team Collaboration", value: 75 },
@@ -118,7 +114,7 @@ const dummySpecificData = {
     },
     {
       attendee_id: "ATND030",
-      email: "anaya.siraj@levantate.io",
+      email: "ananya.siraj@levantate.io",
       color: "pink-600",
       tags: [
         { name: "Experience Relevance", value: 80 },
@@ -146,7 +142,7 @@ const dummySpecificData = {
     },
     {
       attendee_id: "ATND030",
-      email: "anaya.siraj@levantate.io",
+      email: "ananya.siraj@levantate.io",
       color: "purple-600",
       tags: [
         { name: "Industry Knowledge", value: 85 },
@@ -227,12 +223,12 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
           </div>
         </div>
       ) : (
-        <div>
+        <div className="p-10">
           <div className="grid grid-cols-5 gap-3 p-5">
             {tabList?.map(({ color, name }) => (
               <button
                 key={color + name}
-                className={` p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[100px] w-auto text-xl ${
+                className={` p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[100px] min-h-[70px] w-auto text-xl ${
                   activeTab === name && `scale-125`
                 }`}
                 onClick={() => setActiveTab(name)}
