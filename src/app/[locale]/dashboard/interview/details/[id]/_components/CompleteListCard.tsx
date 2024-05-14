@@ -14,7 +14,6 @@ export default function CompleteListCard(props: AllAttendeeDetails) {
   };
 
   const tabscores = [
-    { name: "Overall", value: props.jdcv_match, color: "green" },
     { name: "Parameters", value: props.parameter_score, color: "pink" },
     { name: "Culture Fit", value: props.questions, color: "purple" },
     { name: "JD/CV Match", value: props.jdcv_match, color: "green" },

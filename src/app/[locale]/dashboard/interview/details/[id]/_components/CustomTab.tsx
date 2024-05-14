@@ -7,7 +7,7 @@ import useSWR from "swr";
 import { API_BASE_URL } from "@/utils/config";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 import { Icon24Hours } from "@tabler/icons-react";
-import SpecificListCard from "./SpecificListCard.tsx";
+import SpecificListCard from "./SpecificListCard";
 import {
   AllAttendeeDetails,
   SpecificAttendeeDetails,
@@ -20,9 +20,9 @@ const generateDummyData = (count: number): AllAttendeeDetails[] => {
     const attendeeID = i.toString();
     const email = `user${i}@example.com`;
     const interviewID = "1"; // Assuming same interview ID for all attendees
-    const jdcvMatch = Math.floor(Math.random() * 100); // Random value between 0 and 100
-    const parameterScore = Math.floor(Math.random() * 100); // Random value between 0 and 100
-    const questions = Math.floor(Math.random() * 100); // Random value between 0 and 100
+    const jdcvMatch = Math.floor(Math.random() * 10); // Random value between 0 and 100
+    const parameterScore = Math.floor(Math.random() * 10); // Random value between 0 and 100
+    const questions = Math.floor(Math.random() * 10); // Random value between 0 and 100
     const id = i.toString(); // Assuming each attendee has a unique ID
     const overall_score = 9.8;
     dummyData.push({
@@ -154,7 +154,7 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
             {tabList?.map(({ color, name }) => (
               <button
                 key={color + name}
-                className={` p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[100px] w-auto text-2xl ${
+                className={` p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[100px] w-auto text-xl ${
                   activeTab === name && `scale-125`
                 }`}
                 onClick={() => setActiveTab(name)}
