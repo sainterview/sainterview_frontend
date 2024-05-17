@@ -206,7 +206,14 @@ const CountDownModal = ({
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCounter((prev) => prev - 1);
+      setCounter((prev) => {
+        if (prev > 0) {
+          return prev - 1;
+        } else {
+          clearInterval(timer);
+          return prev;
+        }
+      });
     }, 1000);
 
     if (counter === 0) {
