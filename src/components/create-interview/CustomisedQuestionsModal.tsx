@@ -129,8 +129,11 @@ const CustomisedQuestionsModal: React.FC = () => {
 
   return (
     <div>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-2">
+      <div className="w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto">
         <h2 className="flex">Create a Job Interview</h2>
+        <span className="center text-lg text-red-600">
+          &#42; Mandatory fields
+        </span>
       </div>
       <div className="col-span-2 shadow-custom-md mx-4 rounded-2xl p-4 mb-32">
         {/* <div className="flex space-x-3 px-8 flex-wrap items-center justify-center md:justify-start">
@@ -164,6 +167,7 @@ const CustomisedQuestionsModal: React.FC = () => {
           label="Question Count"
           id="question"
           type="number"
+          required
           value={generated_questions_count}
           onChange={(e) => handleGenratedQuestinCount(e.target.value)}
           placeholder="Enter the Count here"

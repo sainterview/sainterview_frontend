@@ -110,8 +110,11 @@ const BasicDetailsModal = (props: Props) => {
 
   return (
     <>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black max-w-screen-xl mx-auto">
+      <div className="w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto">
         <h2 className="flex">Create a Job Interview</h2>
+        <span className="center text-lg text-red-600">
+          &#42; Mandatory fields
+        </span>
       </div>
       <div className="grid md:grid-cols-2 grid-cols-1 gap-10 mb-32 md:mb-48 xl:mb-0 h-fit lg:h-full max-w-screen-xl mx-auto">
         <div className="">
@@ -120,6 +123,7 @@ const BasicDetailsModal = (props: Props) => {
             defaultValue={industry_choice[0].value}
             onStateChange={handleIndustryChange}
             label="Industry"
+            required
           />
 
           <Dropdown
@@ -127,12 +131,14 @@ const BasicDetailsModal = (props: Props) => {
             defaultValue={department_choice[0].value}
             onStateChange={handleDepartmentChange}
             label="Department"
+            required
           />
 
           <InputField
             label="Job Role"
             id="designation"
             type="text"
+            required
             value={data.jobRole}
             onChange={(event) =>
               setData({ ...data, jobRole: event.target.value })
@@ -143,6 +149,7 @@ const BasicDetailsModal = (props: Props) => {
             label="Designation"
             id="designation"
             type="text"
+            required
             value={data.designation}
             onChange={(event) =>
               setData({ ...data, designation: event.target.value })
@@ -229,6 +236,7 @@ const BasicDetailsModal = (props: Props) => {
               { value: "director", label: "Director" },
               { value: "executive", label: "Executive" },
             ]}
+            required
             defaultValue={data.jobLevel}
             onStateChange={handlejobLevelChange}
             label="Job Level"
@@ -249,6 +257,7 @@ const BasicDetailsModal = (props: Props) => {
             <h3 className="my-3 text-gray-700 text-xl font-medium">
               Selected Parameters{" "}
               <span className="text-base text-gray-600">( max upto 5)</span>
+              <span className="text-red-500 text-2xl">&#42;</span>
             </h3>
             <div className="flex flex-wrap gap-2">
               {dummyParameters.map((parameter) => (
