@@ -11,13 +11,12 @@ import { useData } from "@/context/CreateInterviewContext";
 type Props = {};
 
 const ChooseAvatarModal = (props: Props) => {
-  const [selectedAvatar, setSelectedAvatar] = React.useState<number>(0);
+  const { state, dispatch } = useData();
+  const [selectedAvatar, setSelectedAvatar] = React.useState<number>(
+    state.avatar,
+  );
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
   const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
-
-  console.log(data, "avatar data");
-
-  const { state, dispatch } = useData();
 
   React.useEffect(() => {
     dispatch({ type: "UPDATE_AVATAR", payload: selectedAvatar });
