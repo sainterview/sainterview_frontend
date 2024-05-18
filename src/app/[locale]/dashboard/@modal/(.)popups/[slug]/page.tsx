@@ -15,6 +15,7 @@ import { useData } from "@/context/CreateInterviewContext";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import { useNotification } from "@/context/NotificationContext";
+import toast from "react-hot-toast";
 interface ComponentsMap {
   [key: string]: React.ComponentType<any>;
 }
@@ -36,7 +37,6 @@ export default function PhotoModal({
   const Component = componentsMap[slug] || (() => <Modal>fd</Modal>);
 
   const [loader, setLoader] = useState(false);
-  const [error, setError] = useState(false);
 
   const router = useRouter();
   const { state, dispatch } = useData();
@@ -57,11 +57,10 @@ export default function PhotoModal({
             state.basicDetails.parameters === null) ||
           state.basicDetails.parameters.length == 0
         ) {
-          setError(true);
+          toast.error("Required Fields not found", { position: "top-right" });
           notify("error", "Required Fields not found");
           return "/dashboard/popups/basic-interview-details";
         } else {
-          setError(false);
           return "/dashboard/popups/add-custom-questions";
         }
       case "add-custom-questions":
@@ -69,30 +68,28 @@ export default function PhotoModal({
           state.customQuestions.generated_questions_count == null ||
           state.customQuestions.generated_questions_count == ""
         ) {
-          setError(true);
+          toast.error("Enter Question Count", { position: "top-right" });
           notify("error", "Enter Question Count");
           return "/dashboard/popups/add-custom-questions";
         } else {
-          setError(false);
           return "/dashboard/popups/add-custom-interview-remarks";
         }
       case "add-custom-interview-remarks":
         if (state.customRemarks.jobdescription == "") {
-          setError(true);
+          toast.error("Enter Job Description", { position: "top-right" });
           notify("error", "Enter Job Description");
           return "/dashboard/popups/add-custom-interview-remarks";
         } else {
-          setError(false);
           return "/dashboard/popups/choose-interview-avatar";
         }
       case "choose-interview-avatar":
-        if (state.avatar == 0) {
-          setError(true);
-          notify("error", "Select Avatar");
-          return "/dashboard/popups/choose-interview-avatar";
-        } else {
-          return "/dashboard/popups/add-participants";
-        }
+        // if (false) {
+        //   toast.error("Avatar not selected", { position: "top-right" });
+        //   notify("error", "Select Avatar");
+        //   return "/dashboard/popups/choose-interview-avatar";
+        // } else {
+        return "/dashboard/popups/add-participants";
+      // }
       default:
         return "/dashboard/popups/basic-interview-details";
     }
@@ -103,16 +100,26 @@ export default function PhotoModal({
       router.push(nextRoute);
     } else {
       if (state.invitationDetails.participants.length == 0) {
-        alert("Please add atleast one participant");
+        toast.error("Please add atleast one participant", {
+          position: "top-right",
+        });
         notify("error", "Please add atleast one participant");
         return;
       } else if (
         state.invitationDetails.startDate > state.invitationDetails.endDate
       ) {
-        alert("Check the Dates !");
+        toast.error("Check the Dates !", { position: "top-right" });
+        notify("error", "Check the Dates !");
+        return;
+      } else if (
+        isNaN(Date.parse(state.invitationDetails.startDate.toString())) ||
+        isNaN(Date.parse(state.invitationDetails.endDate.toString()))
+      ) {
+        toast.error("Dates not found !", { position: "top-right" });
         notify("error", "Check the Dates !");
         return;
       } else {
+        console.log(state.invitationDetails.startDate);
         console.log("Add Participants");
         createInterview();
       }
@@ -177,14 +184,7 @@ export default function PhotoModal({
   return (
     <Modal
       type="interview"
-      bottomBar={
-        <BottomBar
-          onNext={onNext}
-          onBack={onBack}
-          loading={loader}
-          error={error && "Required fields not found !!"}
-        />
-      }
+      bottomBar={<BottomBar onNext={onNext} onBack={onBack} loading={loader} />}
     >
       <Component />
     </Modal>
