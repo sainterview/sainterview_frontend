@@ -51,7 +51,7 @@ const SigninForm = (props: Props) => {
   return (
     <div className=" m-6 p-11  w-full md:min-w-[500px] rounded-md md:px-16 text-black px-8 mb-11 ">
       <div className="text-center">
-        <h2 className=" font-bold  text-4xl md:text-[40px]">Hey There 👋</h2>
+        <h2 className=" font-bold  text-4xl md:text-[40px]">Hey There </h2>
         <p className=" -ml-4">Please enter your details</p>
       </div>
       <form className="relative" onSubmit={handleSubmit}>
