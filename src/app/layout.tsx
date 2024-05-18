@@ -2,6 +2,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { NotificationProvider } from "@/context/NotificationContext";
 import type { Metadata } from "next";
 import { Urbanist } from "next/font/google";
+import { Toaster } from "react-hot-toast";
 
 const urbanist = Urbanist({ subsets: ["latin-ext"] });
 
@@ -42,6 +43,7 @@ export default function RootLayout({
       <AuthProvider>
         <NotificationProvider>
           <body className={urbanist.className}>{children}</body>
+          <Toaster />
         </NotificationProvider>
       </AuthProvider>
     </html>

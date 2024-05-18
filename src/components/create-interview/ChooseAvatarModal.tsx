@@ -15,6 +15,8 @@ const ChooseAvatarModal = (props: Props) => {
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
   const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
 
+  console.log(data, "avatar data");
+
   const { state, dispatch } = useData();
 
   React.useEffect(() => {
