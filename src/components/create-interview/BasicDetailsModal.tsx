@@ -1,5 +1,5 @@
 "use client";
-import React, { ChangeEvent } from "react";
+import React, { ChangeEvent, useState } from "react";
 import Dropdown from "@/components/custom/dropdown";
 import { IconArrowLeft } from "@tabler/icons-react";
 import InputField from "@/components/custom/inputfield";
@@ -15,6 +15,10 @@ type Props = {};
 const BasicDetailsModal = (props: Props) => {
   const { state, dispatch } = useData();
   const [data, setData] = React.useState(state.basicDetails);
+  const [freeFormat, setFreeformat] = useState({
+    industry: "",
+    department: "",
+  });
 
   const router = useRouter();
   const handleBack = () => router.back();
@@ -25,10 +29,16 @@ const BasicDetailsModal = (props: Props) => {
   console.log(state);
 
   function handleIndustryChange(industry: string) {
+    if (industry == "other") {
+      setFreeformat({ ...freeFormat, industry: industry });
+    }
     setData({ ...data, industry: industry });
   }
 
   function handleDepartmentChange(department: string) {
+    if (department == "other") {
+      setFreeformat({ ...freeFormat, department: department });
+    }
     setData({ ...data, department });
   }
 
@@ -84,6 +94,7 @@ const BasicDetailsModal = (props: Props) => {
       label: "Media and Entertainment",
     },
     { value: "real_estate", label: "Real Estate" },
+    { value: "other", label: "Other" },
   ];
 
   const department_choice = [
@@ -106,11 +117,18 @@ const BasicDetailsModal = (props: Props) => {
       value: "supply_chain_management",
       label: "Supply Chain Management",
     },
+    { value: "other", label: "Other" },
   ];
 
   return (
     <>
-      <div className="w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto">
+      <div
+        className={`w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto ${
+          freeFormat.department !== "" || freeFormat.industry !== ""
+            ? "mb-11"
+            : ""
+        } `}
+      >
         <h2 className="flex">Create a Job Interview</h2>
         <span className="center text-lg text-red-600">
           &#42; Mandatory fields
@@ -126,6 +144,20 @@ const BasicDetailsModal = (props: Props) => {
             required
           />
 
+          {freeFormat.industry === "other" && (
+            <InputField
+              label="Other Industry"
+              id="other_industry"
+              type="text"
+              required
+              value={data.industry}
+              onChange={(event) =>
+                setData({ ...data, industry: event.target.value })
+              }
+              placeholder="Please enter the other Industry"
+            />
+          )}
+
           <Dropdown
             options={department_choice}
             defaultValue={department_choice[0].value}
@@ -133,6 +165,20 @@ const BasicDetailsModal = (props: Props) => {
             label="Department"
             required
           />
+
+          {freeFormat.department === "other" && (
+            <InputField
+              label="Other Department"
+              id="other Department"
+              type="text"
+              required
+              value={data.department}
+              onChange={(event) =>
+                setData({ ...data, department: event.target.value })
+              }
+              placeholder="Please enter the other department"
+            />
+          )}
 
           <InputField
             label="Job Role"
