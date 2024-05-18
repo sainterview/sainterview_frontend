@@ -1,5 +1,5 @@
 "use client";
-import React, { ChangeEvent } from "react";
+import React, { ChangeEvent, useState } from "react";
 import Dropdown from "@/components/custom/dropdown";
 import { IconArrowLeft } from "@tabler/icons-react";
 import InputField from "@/components/custom/inputfield";
@@ -8,7 +8,6 @@ import { useData } from "@/context/CreateInterviewContext";
 import { CreateInterviewType } from "@/types/interview-modal";
 import Switch from "@/components/custom/switch";
 import RadioButton from "@/components/custom/radioButton";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 type Props = {};
@@ -16,6 +15,10 @@ type Props = {};
 const BasicDetailsModal = (props: Props) => {
   const { state, dispatch } = useData();
   const [data, setData] = React.useState(state.basicDetails);
+  const [freeFormat, setFreeformat] = useState({
+    industry: "",
+    department: "",
+  });
 
   const router = useRouter();
   const handleBack = () => router.back();
@@ -26,10 +29,16 @@ const BasicDetailsModal = (props: Props) => {
   console.log(state);
 
   function handleIndustryChange(industry: string) {
+    if (industry == "other") {
+      setFreeformat({ ...freeFormat, industry: industry });
+    }
     setData({ ...data, industry: industry });
   }
 
   function handleDepartmentChange(department: string) {
+    if (department == "other") {
+      setFreeformat({ ...freeFormat, department: department });
+    }
     setData({ ...data, department });
   }
 
@@ -71,68 +80,111 @@ const BasicDetailsModal = (props: Props) => {
     "Adaptability",
   ];
 
+  const industry_choice = [
+    { value: "technology", label: "Technology" },
+    { value: "healthcare", label: "Healthcare" },
+    { value: "finance", label: "Finance" },
+    { value: "education", label: "Education" },
+    { value: "manufacturing", label: "Manufacturing" },
+    { value: "retail", label: "Retail" },
+    { value: "hospitality", label: "Hospitality" },
+    { value: "automotive", label: "Automotive" },
+    {
+      value: "media_and_entertainment",
+      label: "Media and Entertainment",
+    },
+    { value: "real_estate", label: "Real Estate" },
+    { value: "other", label: "Other" },
+  ];
+
+  const department_choice = [
+    { value: "sales", label: "Sales" },
+    { value: "marketing", label: "Marketing" },
+    { value: "human_resources", label: "Human Resources" },
+    { value: "finance", label: "Finance" },
+    {
+      value: "information_technology",
+      label: "Information Technology",
+    },
+    { value: "customer_service", label: "Customer Service" },
+    { value: "operations", label: "Operations" },
+    {
+      value: "research_and_development",
+      label: "Research and Development",
+    },
+    { value: "legal", label: "Legal" },
+    {
+      value: "supply_chain_management",
+      label: "Supply Chain Management",
+    },
+    { value: "other", label: "Other" },
+  ];
+
   return (
     <>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black max-w-screen-xl mx-auto">
-        <h2 className="flex">
-          <IconArrowLeft className="ml-2 h-10 w-10 " aria-hidden="true" />{" "}
-          Create a Job Interview
-        </h2>
+      <div
+        className={`w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto ${
+          freeFormat.department !== "" || freeFormat.industry !== ""
+            ? "mb-11"
+            : ""
+        } `}
+      >
+        <h2 className="flex">Create a Job Interview</h2>
+        <span className="center text-lg text-red-600">
+          &#42; Mandatory fields
+        </span>
       </div>
-      <div className="grid md:grid-cols-2 grid-cols-1 gap-10 max-w-screen-xl mx-auto">
+      <div className="grid md:grid-cols-2 grid-cols-1 gap-10 mb-32 md:mb-48 xl:mb-0 h-fit lg:h-full max-w-screen-xl mx-auto">
         <div className="">
           <Dropdown
-            options={[
-              { value: "technology", label: "Technology" },
-              { value: "healthcare", label: "Healthcare" },
-              { value: "finance", label: "Finance" },
-              { value: "education", label: "Education" },
-              { value: "manufacturing", label: "Manufacturing" },
-              { value: "retail", label: "Retail" },
-              { value: "hospitality", label: "Hospitality" },
-              { value: "automotive", label: "Automotive" },
-              {
-                value: "media_and_entertainment",
-                label: "Media and Entertainment",
-              },
-              { value: "real_estate", label: "Real Estate" },
-            ]}
-            defaultValue={data.industry}
+            options={industry_choice}
+            defaultValue={industry_choice[0].value}
             onStateChange={handleIndustryChange}
             label="Industry"
+            required
           />
 
+          {freeFormat.industry === "other" && (
+            <InputField
+              label="Other Industry"
+              id="other_industry"
+              type="text"
+              required
+              value={data.industry}
+              onChange={(event) =>
+                setData({ ...data, industry: event.target.value })
+              }
+              placeholder="Please enter the other Industry"
+            />
+          )}
+
           <Dropdown
-            options={[
-              { value: "sales", label: "Sales" },
-              { value: "marketing", label: "Marketing" },
-              { value: "human_resources", label: "Human Resources" },
-              { value: "finance", label: "Finance" },
-              {
-                value: "information_technology",
-                label: "Information Technology",
-              },
-              { value: "customer_service", label: "Customer Service" },
-              { value: "operations", label: "Operations" },
-              {
-                value: "research_and_development",
-                label: "Research and Development",
-              },
-              { value: "legal", label: "Legal" },
-              {
-                value: "supply_chain_management",
-                label: "Supply Chain Management",
-              },
-            ]}
-            defaultValue={data.department}
+            options={department_choice}
+            defaultValue={department_choice[0].value}
             onStateChange={handleDepartmentChange}
             label="Department"
+            required
           />
+
+          {freeFormat.department === "other" && (
+            <InputField
+              label="Other Department"
+              id="other Department"
+              type="text"
+              required
+              value={data.department}
+              onChange={(event) =>
+                setData({ ...data, department: event.target.value })
+              }
+              placeholder="Please enter the other department"
+            />
+          )}
 
           <InputField
             label="Job Role"
             id="designation"
             type="text"
+            required
             value={data.jobRole}
             onChange={(event) =>
               setData({ ...data, jobRole: event.target.value })
@@ -143,6 +195,7 @@ const BasicDetailsModal = (props: Props) => {
             label="Designation"
             id="designation"
             type="text"
+            required
             value={data.designation}
             onChange={(event) =>
               setData({ ...data, designation: event.target.value })
@@ -229,6 +282,7 @@ const BasicDetailsModal = (props: Props) => {
               { value: "director", label: "Director" },
               { value: "executive", label: "Executive" },
             ]}
+            required
             defaultValue={data.jobLevel}
             onStateChange={handlejobLevelChange}
             label="Job Level"
@@ -249,6 +303,7 @@ const BasicDetailsModal = (props: Props) => {
             <h3 className="my-3 text-gray-700 text-xl font-medium">
               Selected Parameters{" "}
               <span className="text-base text-gray-600">( max upto 5)</span>
+              <span className="text-red-500 text-2xl">&#42;</span>
             </h3>
             <div className="flex flex-wrap gap-2">
               {dummyParameters.map((parameter) => (

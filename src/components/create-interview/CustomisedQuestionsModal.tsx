@@ -36,7 +36,7 @@ const CustomisedQuestionsModal: React.FC = () => {
 
   const addQuestion = () => {
     // Check for empty fields before adding the question
-    if (!queAns.question.trim()) {
+    if (!queAns.answer || !queAns.question) {
       alert("Please fill out both question and answer fields before adding.");
       return;
     }
@@ -84,6 +84,19 @@ const CustomisedQuestionsModal: React.FC = () => {
     }
   };
 
+  const handleGenratedQuestinCount = (value: string) => {
+    setGeneratedQuestionsCount(value);
+    const updatedQuestions = [
+      { question: queAns.question, answer: queAns.answer },
+    ];
+    dispatch({
+      type: "UPDATE_CUSTOM_QUESTIONS",
+      payload: {
+        questions: updatedQuestions,
+        generated_questions_count: generated_questions_count,
+      },
+    });
+  };
   const handleNextQuestion = () => {
     if (currentQuestionIndex === questions.length - 1 && !isNewQuestionAdded) {
       // Add a new question to the questions array
@@ -116,10 +129,13 @@ const CustomisedQuestionsModal: React.FC = () => {
 
   return (
     <div>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-2">
+      <div className="w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto">
         <h2 className="flex">Create a Job Interview</h2>
+        <span className="center text-lg text-red-600">
+          &#42; Mandatory fields
+        </span>
       </div>
-      <div className="col-span-2 my-2 shadow-custom-md mx-4 rounded-2xl p-4">
+      <div className="col-span-2 shadow-custom-md mx-4 rounded-2xl p-4 mb-32">
         {/* <div className="flex space-x-3 px-8 flex-wrap items-center justify-center md:justify-start">
           <div>
             <p className="text-gray-600 font-semibold text-xl">
@@ -142,20 +158,19 @@ const CustomisedQuestionsModal: React.FC = () => {
             />
           </div>
         </div> */}
-
         <div className="col-span-2 text-start mt-5">
           <h3 className="my-1 text-gray-700 text-xl font-medium">
             Ai Generated Questions
           </h3>
         </div>
-
         <InputField
-          label="Question"
+          label="Question Count"
           id="question"
-          type="text"
+          type="number"
+          required
           value={generated_questions_count}
-          onChange={(e) => setGeneratedQuestionsCount(e.target.value)}
-          placeholder="Type Your Question Here"
+          onChange={(e) => handleGenratedQuestinCount(e.target.value)}
+          placeholder="Enter the Count here"
         />
 
         <div className="col-span-2 text-start mt-5">
@@ -173,7 +188,7 @@ const CustomisedQuestionsModal: React.FC = () => {
           placeholder="Type Your Question Here"
         />
 
-        {/* <div>
+        <div>
           <label className="my-2 text-gray-700 text-xl font-medium">
             Answer
           </label>
@@ -183,7 +198,7 @@ const CustomisedQuestionsModal: React.FC = () => {
             value={queAns.answer}
             onChange={(e) => setQueAns({ ...queAns, answer: e.target.value })}
           />
-        </div> */}
+        </div>
 
         <div className="w-full flex justify-between items-center px-6 my-3  md:flex-row flex-col-reverse space-y-6 md:space-y-0">
           <div>

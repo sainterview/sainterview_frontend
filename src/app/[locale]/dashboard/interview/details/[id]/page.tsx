@@ -1,26 +1,62 @@
+"use client";
 import Header from "@/components/custom/header/Header";
 import StatsCard from "@/components/custom/statsCard";
 import React from "react";
 import { CustomTab } from "./_components/CustomTab";
+import { API_BASE_URL } from "@/utils/config";
+import axios from "axios";
+import useSWR from "swr";
+import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 
 type Props = {
   params: { id: string };
 };
 
 const Page = ({ params }: { params: { id: string } }) => {
-  console.log(params.id + "Pradnsjdhjkh");
+  const fetcher = async (url: string) => {
+    const token = localStorage.getItem("jwtToken");
+    const headers = token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {
+          Authorization: `Bearer `,
+        };
+
+    const res = await axios.get(url, { headers });
+    return res.data;
+  };
+  const { data, error, isLoading } = useSWR(
+    `${API_BASE_URL}/score/${params.id}`,
+    fetcher,
+  );
+  if (isLoading) {
+    return <FullScreenLoader />;
+  }
+
+  if (error) {
+    return <>Error Fetcing adata</>;
+  }
   return (
     <div className="flex flex-col h-full">
       <Header title="Interview Details" />
-      <div className="flex justify-between mt-5">
+      <div className="flex justify-between mt-5 px-10">
         <div>
           <h2 className="text-2xl font-bold "></h2>
           <span className="text-gray-400 text-lg"></span>
         </div>
-        <StatsCard title="Job Interview" value={0} label="attendees" />
+        <div className="mr-10">
+          <StatsCard
+            title="Job Interview"
+            value={data.data.length ? data.data.length : "0"}
+            label="attendees"
+          />
+        </div>
       </div>
       <div className="mt-3"></div>
-      <CustomTab interviewID={params.id} />
+      <div>
+        <CustomTab interviewID={params.id} />
+      </div>
     </div>
   );
 };

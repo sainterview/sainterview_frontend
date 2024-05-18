@@ -4,187 +4,205 @@ import StatsCard from "@/components/custom/statsCard";
 import { useNotification } from "@/context/NotificationContext";
 import { IconCalendarMonth, IconPlus } from "@tabler/icons-react";
 import React, { useEffect } from "react";
-import { getRandomFloatBetween } from "../interview/details/[id]/_components/CompleteListCard";
+import axios from "axios";
+import useSWR from "swr";
+import { API_BASE_URL } from "@/utils/config";
+import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 
 type Props = {};
 
-const interviewStats = [
-  {
-    value: 0,
-    label: "Interviews",
-    title: "Interview Created",
-  },
-  {
-    value: 0,
-    label: "Reports",
-    title: "Reports Genarated",
-  },
-];
+// const dummyInterviewData = [
+//   {
+//     id: 4,
+//     title: "Senior Smart Contract Developer",
+//   },
+//   {
+//     id: 2,
+//     title: "Senior Smart Contract Developer",
+//   },
+//   {
+//     id: 3,
+//     title: "Senior Smart Contract Developer",
+//   },
+//   {
+//     id: 1,
+//     title: "Frontend Developer",
+//   },
+//   {
+//     id: 5,
+//     title: "Frontend Developer",
+//   },
+//   {
+//     id: 6,
+//     title: "Frontend Developer",
+//   },
+// ];
 
-const dummyInterviewData = [
-  {
-    id: 4,
-    title: "Senior Smart Contract Developer",
-  },
-  {
-    id: 2,
-    title: "Senior Smart Contract Developer",
-  },
-  {
-    id: 3,
-    title: "Senior Smart Contract Developer",
-  },
-  {
-    id: 1,
-    title: "Frontend Developer",
-  },
-  {
-    id: 5,
-    title: "Frontend Developer",
-  },
-  {
-    id: 6,
-    title: "Frontend Developer",
-  },
-];
-
-const dummyInterviewData2 = [
-  {
-    id: 1,
-    reports: [
-      {
-        id: 1,
-        title: "OverAll Analysis",
-        persons: [
-          {
-            id: 2,
-            name: "M Akil P Raj",
-            email: "praj2k2@gmail.com",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 3,
-            name: "Sai Prasad",
-            email: "sai.prasad@levantate.io",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 4,
-            name: "ALfrin Paulose",
-            email: "alfrinpaulose@gmail.com",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 5,
-            name: "Ananya Siraj",
-            email: "ananya.siraj@levante.io",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-        ],
-      },
-      {
-        id: 2,
-        title: "Parameter Analysis",
-        color: "#1BBA02",
-        persons: [
-          {
-            id: 2,
-            name: "M Akil P Raj",
-            email: "praj2k2@gmail.com",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 3,
-            name: "Sai Prasad",
-            email: "sai.prasad@levantate.io",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 4,
-            name: "ALfrin Paulose",
-            email: "alfrinpaulose@gmail.com",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 5,
-            name: "Ananya Siraj",
-            email: "ananya.siraj@levante.io",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-        ],
-      },
-      {
-        id: 3,
-        title: "JD/CV Match",
-        persons: [
-          {
-            id: 2,
-            name: "M Akil P Raj",
-            email: "praj2k2@gmail.com",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 3,
-            name: "Sai Prasad",
-            email: "sai.prasad@levantate.io",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 4,
-            name: "ALfrin Paulose",
-            email: "alfrinpaulose@gmail.com",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 5,
-            name: "Ananya Siraj",
-            email: "ananya.siraj@levante.io",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-        ],
-      },
-      {
-        id: 4,
-        title: "Report 3",
-        persons: [
-          {
-            id: 2,
-            name: "M Akil P Raj",
-            email: "praj2k2@gmail.com",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 3,
-            name: "Sai Prasad",
-            email: "sai.prasad@levantate.io",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 4,
-            name: "ALfrin Paulose",
-            email: "alfrinpaulose@gmail.com",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-          {
-            id: 5,
-            name: "Ananya Siraj",
-            email: "ananya.siraj@levante.io",
-            score: getRandomFloatBetween().toFixed(2),
-          },
-        ],
-      },
-    ],
-  },
-];
+// const dummyInterviewData2 = [
+//   {
+//     id: 1,
+//     reports: [
+//       {
+//         id: 1,
+//         title: "OverAll Analysis",
+//         persons: [
+//           {
+//             id: 2,
+//             name: "M Akil P Raj",
+//             email: "praj2k2@gmail.com",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 3,
+//             name: "Sai Prasad",
+//             email: "sai.prasad@levantate.io",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 4,
+//             name: "ALfrin Paulose",
+//             email: "alfrinpaulose@gmail.com",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 5,
+//             name: "Ananya Siraj",
+//             email: "ananya.siraj@levante.io",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//         ],
+//       },
+//       {
+//         id: 2,
+//         title: "Parameter Analysis",
+//         color: "#1BBA02",
+//         persons: [
+//           {
+//             id: 2,
+//             name: "M Akil P Raj",
+//             email: "praj2k2@gmail.com",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 3,
+//             name: "Sai Prasad",
+//             email: "sai.prasad@levantate.io",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 4,
+//             name: "ALfrin Paulose",
+//             email: "alfrinpaulose@gmail.com",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 5,
+//             name: "Ananya Siraj",
+//             email: "ananya.siraj@levante.io",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//         ],
+//       },
+//       {
+//         id: 3,
+//         title: "JD/CV Match",
+//         persons: [
+//           {
+//             id: 2,
+//             name: "M Akil P Raj",
+//             email: "praj2k2@gmail.com",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 3,
+//             name: "Sai Prasad",
+//             email: "sai.prasad@levantate.io",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 4,
+//             name: "ALfrin Paulose",
+//             email: "alfrinpaulose@gmail.com",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 5,
+//             name: "Ananya Siraj",
+//             email: "ananya.siraj@levante.io",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//         ],
+//       },
+//       {
+//         id: 4,
+//         title: "Report 3",
+//         persons: [
+//           {
+//             id: 2,
+//             name: "M Akil P Raj",
+//             email: "praj2k2@gmail.com",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 3,
+//             name: "Sai Prasad",
+//             email: "sai.prasad@levantate.io",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 4,
+//             name: "ALfrin Paulose",
+//             email: "alfrinpaulose@gmail.com",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//           {
+//             id: 5,
+//             name: "Ananya Siraj",
+//             email: "ananya.siraj@levante.io",
+//             score: getRandomFloatBetween().toFixed(2),
+//           },
+//         ],
+//       },
+//     ],
+//   },
+// ];
 
 const Page = (props: Props) => {
   const [selected, setSelected] = React.useState(1);
   const { notify } = useNotification();
 
-  useEffect(() => {
-    // Example of using notify to display a notification
-    notify("success", "This is a success message!");
-  }, []);
+  const fetcher = async (url: string) => {
+    const token = localStorage.getItem("jwtToken");
+    const headers = token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {
+          Authorization: `Bearer `,
+        };
+
+    const res = await axios.get(url, { headers });
+    return res.data;
+  };
+  const { data, error, isLoading } = useSWR(
+    `${API_BASE_URL}/organization`,
+    fetcher,
+  );
+  if (isLoading) {
+    return <FullScreenLoader />;
+  }
+  const interviewStats = [
+    {
+      value: data.data ? data.data.interviews.length : 0,
+      label: "Interviews",
+      title: "Interview Created",
+    },
+    {
+      value: 0,
+      label: "Reports",
+      title: "Reports Genarated",
+    },
+  ];
 
   return (
     <>

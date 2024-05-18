@@ -1,10 +1,14 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { IconHandFinger, IconAlertTriangle } from "@tabler/icons-react";
+import {
+  IconHandFinger,
+  IconAlertTriangle,
+  IconClockExclamation,
+} from "@tabler/icons-react";
 import logo from "@/assets/logos/logo-black.png";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
@@ -15,7 +19,10 @@ type Props = {};
 const Page = (props: Props) => {
   const pathname = usePathname();
   const segments = pathname.split("/");
+  const router = useRouter();
   const id = segments.length >= 3 ? segments[3] : null;
+  const [mediaAccessError, setMediaAccessError] = useState(false);
+  const [countDown, setCountDown] = useState(false);
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
     const headers = token
@@ -26,37 +33,64 @@ const Page = (props: Props) => {
 
     return axios.get(url, { headers }).then((res) => res.data);
   };
-
   const {
     data: interviewData,
     error: interviewError,
     isLoading: interviewIsLoading,
   } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
 
-  const {
-    data: avatarData,
-    error: avatarError,
-    isLoading: avatarIsLoading,
-  } = useSWR(
-    interviewData?.data?.avatar_id
-      ? `${API_BASE_URL}/avatar/${interviewData.data.avatar_id}`
-      : null,
-    fetcher,
-  );
+  useEffect(() => {
+    if (!localStorage.getItem("attendeeToken")) {
+      router.push(`/take-interview/${id}/verify`);
+    }
+  }, []);
 
-  console.log(avatarData);
+  const getMediaPermissions = () => {
+    console.log("Getting media permissions");
+    navigator.mediaDevices
+      .getUserMedia({ audio: true, video: true })
+      .then(() => {
+        console.log("Media access granted");
+        setMediaAccessError(false);
+      })
+      .catch(() => {
+        console.log("Media access denied");
+        setMediaAccessError(true);
+      });
+  };
+
+  useEffect(() => {
+    getMediaPermissions();
+  }, []);
+
+  const startCountdown = () => {
+    setCountDown(true); // Set state to show the countdown modal
+  };
+
   // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching interview data</div>;
 
-  if (avatarIsLoading) return <FullScreenLoader />;
-  if (avatarError) return <div>Error fetching avatar data</div>;
-
   return (
-    <div className="bg-[#F2F4F8] h-screen p-11">
+    <div className="bg-[#F2F4F8] 3xl:h-screen h-full p-11">
+      {countDown && (
+        <CountDownModal start={10} id={id} setCountDown={setCountDown} />
+      )}
+      {mediaAccessError ? (
+        <MediaPermissionsModal
+          message="Please enable camera and microphone access to proceed with the interview."
+          onTryAgain={getMediaPermissions}
+        />
+      ) : (
+        ""
+      )}
+
       <div className="flex justify-center items-center">
         <Image
-          src="https://assets.aboutamazon.com/88/05/0feec6ff47bab443d2c82944bb09/amazon-logo.png"
+          src={
+            interviewData.data.organization.profile_pic ||
+            "https://assets.aboutamazon.com/88/05/0feec6ff47bab443d2c82944bb09/amazon-logo.png"
+          }
           width={200}
           height={200}
           alt=""
@@ -95,7 +129,7 @@ const Page = (props: Props) => {
         </div>
         <div className="relative h-[350px] overflow-clip">
           <Image
-            src={avatarData.data ? avatarData.data.thumbnail_path : ""}
+            src={interviewData.data?.avatar?.thumbnail_path || ""}
             layout="fill"
             alt=""
             className="rounded-2xl object-cover object-center bg-gray-700"
@@ -112,12 +146,15 @@ const Page = (props: Props) => {
           </p>
         </div>
 
-        <Link
-          href={`/take-interview/${id}`}
-          className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
-        >
-          Start Interview
-        </Link>
+        {!mediaAccessError && (
+          <button
+            // href={`/take-interview/${id}`}
+            onClick={startCountdown}
+            className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
+          >
+            Start Interview
+          </button>
+        )}
       </div>
       <div className=" flex justify-center items-center space-y-4 flex-col">
         <div>
@@ -132,3 +169,74 @@ const Page = (props: Props) => {
 };
 
 export default Page;
+
+const MediaPermissionsModal = ({
+  message,
+  onTryAgain,
+}: {
+  message: string;
+  onTryAgain: () => void;
+}) => {
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
+      <div className="bg-white p-6 rounded">
+        <p>{message}</p>
+        <button
+          onClick={onTryAgain}
+          className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600"
+        >
+          Try Again
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const CountDownModal = ({
+  start,
+  id,
+  setCountDown,
+}: {
+  start: number;
+  id: string | null;
+  setCountDown: (value: boolean) => void;
+}) => {
+  const [counter, setCounter] = useState(start);
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCounter((prev) => {
+        if (prev > 0) {
+          return prev - 1;
+        } else {
+          clearInterval(timer);
+          return prev;
+        }
+      });
+    }, 1000);
+
+    if (counter === 0) {
+      router.push(`/take-interview/${id}`);
+    }
+    return () => clearInterval(timer);
+  }, [start, id, counter, router]);
+
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
+      <div className="bg-white p-6 rounded-lg h-1/3 w-1/3 flex items-center justify-evenly flex-col text-2xl gap-5">
+        <IconClockExclamation size={70} stroke={1.5} color="currentColor" />
+        <p>
+          Your interview will start in{" "}
+          <span className="text-red-600 font-bold text-3xl">{counter}</span>
+        </p>
+        <button
+          className="w-1/3 text-center py-2 rounded-xl text-white bg-black text-2xl"
+          onClick={() => setCountDown(false)}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+};

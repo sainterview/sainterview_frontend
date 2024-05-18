@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Modal from "@/components/custom/modal";
 import {
   ChooseTypeModal,
@@ -9,7 +9,6 @@ import {
   ChooseAvatarModal,
   InviteModal,
 } from "@/components/create-interview/";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BottomBar from "@/components/create-interview/BottomBar";
 import { useData } from "@/context/CreateInterviewContext";
@@ -36,6 +35,9 @@ export default function PhotoModal({
 }) {
   const Component = componentsMap[slug] || (() => <Modal>fd</Modal>);
 
+  const [loader, setLoader] = useState(false);
+  const [error, setError] = useState(false);
+
   const router = useRouter();
   const { state, dispatch } = useData();
 
@@ -46,13 +48,51 @@ export default function PhotoModal({
       case "choose-interview-type":
         return "/dashboard/popups/basic-interview-details";
       case "basic-interview-details":
-        return "/dashboard/popups/add-custom-questions";
+        if (
+          (state.basicDetails.industry === "" &&
+            state.basicDetails.department === "" &&
+            state.basicDetails.jobLevel === "" &&
+            state.basicDetails.jobRole === "" &&
+            state.basicDetails.designation === "" &&
+            state.basicDetails.parameters === null) ||
+          state.basicDetails.parameters.length == 0
+        ) {
+          setError(true);
+          notify("error", "Required Fields not found");
+          return "/dashboard/popups/basic-interview-details";
+        } else {
+          setError(false);
+          return "/dashboard/popups/add-custom-questions";
+        }
       case "add-custom-questions":
-        return "/dashboard/popups/add-custom-interview-remarks";
+        if (
+          state.customQuestions.generated_questions_count == null ||
+          state.customQuestions.generated_questions_count == ""
+        ) {
+          setError(true);
+          notify("error", "Enter Question Count");
+          return "/dashboard/popups/add-custom-questions";
+        } else {
+          setError(false);
+          return "/dashboard/popups/add-custom-interview-remarks";
+        }
       case "add-custom-interview-remarks":
-        return "/dashboard/popups/choose-interview-avatar";
+        if (state.customRemarks.jobdescription == "") {
+          setError(true);
+          notify("error", "Enter Job Description");
+          return "/dashboard/popups/add-custom-interview-remarks";
+        } else {
+          setError(false);
+          return "/dashboard/popups/choose-interview-avatar";
+        }
       case "choose-interview-avatar":
-        return "/dashboard/popups/add-participants";
+        if (state.avatar == 0) {
+          setError(true);
+          notify("error", "Select Avatar");
+          return "/dashboard/popups/choose-interview-avatar";
+        } else {
+          return "/dashboard/popups/add-participants";
+        }
       default:
         return "/dashboard/popups/basic-interview-details";
     }
@@ -62,18 +102,31 @@ export default function PhotoModal({
       const nextRoute = getNextRoute(slug);
       router.push(nextRoute);
     } else {
-      console.log("Add Participants");
-      createInterview();
+      if (state.invitationDetails.participants.length == 0) {
+        alert("Please add atleast one participant");
+        notify("error", "Please add atleast one participant");
+        return;
+      } else if (
+        state.invitationDetails.startDate > state.invitationDetails.endDate
+      ) {
+        alert("Check the Dates !");
+        notify("error", "Check the Dates !");
+        return;
+      } else {
+        console.log("Add Participants");
+        createInterview();
+      }
     }
   };
 
   const onBack = () => {
     router.back();
   };
+
   const createInterview = async () => {
     try {
+      setLoader(true);
       const token = localStorage.getItem("jwtToken");
-
       const response = await axios.post(
         `${API_BASE_URL}/interview`,
         {
@@ -88,28 +141,35 @@ export default function PhotoModal({
           ),
           participants: state.invitationDetails.participants,
           parameters: state.basicDetails.parameters,
-          extra_questions: state.customQuestions.customQuestionsList.map(
-            (q) => q.question,
-          ),
+          extra_questions: state.customQuestions.customQuestionsList,
           start_time: state.invitationDetails.startDate,
           end_time: state.invitationDetails.endDate,
-          // intervıwer_name: state.customRemarks.nameOnScreen,
+          interviwer_name: state.customRemarks.nameOnScreen,
+          opening_remarks: state.customRemarks.openingRemarks,
+          closing_remarks: state.customRemarks.closingRemarks,
           // company_logo: state.customRemarks.CompanyLogo,
         },
         {
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json", // Adjust content type if needed
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
           },
         },
       );
+
       if (response.status === 200) {
+        setLoader(false);
         router.push("/dashboard/interview");
       } else {
+        setLoader(false);
+        console.log(response);
         notify("error", "Error creating interview");
       }
     } catch (error) {
       // Handle errors
+      setLoader(false);
+      notify("error", "Error creating interview");
       console.error("Error creating interview:", error);
     }
   };
@@ -117,7 +177,14 @@ export default function PhotoModal({
   return (
     <Modal
       type="interview"
-      bottomBar={<BottomBar onNext={onNext} onBack={onBack} />}
+      bottomBar={
+        <BottomBar
+          onNext={onNext}
+          onBack={onBack}
+          loading={loader}
+          error={error && "Required fields not found !!"}
+        />
+      }
     >
       <Component />
     </Modal>

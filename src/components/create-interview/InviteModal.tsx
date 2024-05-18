@@ -11,10 +11,10 @@ const InviteModal = (props: Props) => {
   const { state, dispatch } = useData();
 
   // States for start and end dates
-  const [startDate, setStartDate] = useState<Date>(
-    state.invitationDetails.startDate,
-  );
-  const [endDate, setEndDate] = useState<Date>(state.invitationDetails.endDate);
+  const [startDate, setStartDate] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [endTime, setEndTime] = useState("");
 
   // State for the list of participants
   const [participantEmail, setParticipantEmail] = useState<string>("");
@@ -23,15 +23,18 @@ const InviteModal = (props: Props) => {
   );
 
   React.useEffect(() => {
+    const startDateTime = new Date(startDate + "T" + startTime);
+    const endDateTime = new Date(endDate + "T" + endTime);
+
     dispatch({
       type: "UPDATE_PARTICIPANTS",
       payload: {
         participants: participantEmails,
-        startDate: startDate,
-        endDate: endDate,
+        startDate: startDateTime,
+        endDate: endDateTime,
       },
     });
-  }, [participantEmails, startDate, endDate]);
+  }, [participantEmails, startDate, endDate, startTime, endTime]);
 
   // Function to handle adding participants from the textarea
   const handleAddParticipants = (
@@ -55,8 +58,11 @@ const InviteModal = (props: Props) => {
 
   return (
     <div>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black mt-5">
-        <h2 className="">Create a Job Interview</h2>
+      <div className="w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto">
+        <h2 className="flex">Create a Job Interview</h2>
+        <span className="center text-lg text-red-600">
+          &#42; Mandatory fields
+        </span>
       </div>
 
       <div className="grid-cols-2 grid max-w-screen-xl mx-auto my-6 gap-4">
@@ -64,50 +70,101 @@ const InviteModal = (props: Props) => {
           <h3 className="text-2xl text-gray-800 font-bold">Schedule</h3>
 
           <div className="ml-3 space-y-9">
-            <div>
-              <label
-                className="text-xl text-gray-500 font-bold"
-                htmlFor="startDate"
-              >
-                Start Date
-              </label>
-              <input
-                type="date"
-                id="startDate"
-                value={startDate.toISOString().slice(0, 10)}
-                onChange={(e) => setStartDate(new Date(e.target.value))}
-                className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-                placeholder={"placeholder"}
-              />
-            </div>
+            <div className="center gap-2">
+              <div className="flex-grow">
+                <div className="w-full flex items-center justify-start gap-2">
+                  <label
+                    className="text-xl text-gray-500 font-bold"
+                    htmlFor="startDate"
+                  >
+                    Start Date
+                  </label>
+                  <span className="center text-lg text-red-600">&#42;</span>
+                </div>
 
-            <div>
-              <label
-                className="text-xl text-gray-500 font-bold"
-                htmlFor="endDate"
-              >
-                End Date
-              </label>
-              <input
-                type="date"
-                id="endDate"
-                value={endDate.toISOString().slice(0, 10)}
-                onChange={(e) => setEndDate(new Date(e.target.value))}
-                className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-                placeholder={"placeholder"}
-              />
+                <input
+                  type="date"
+                  id="startDate"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                  placeholder={"placeholder"}
+                />
+              </div>
+              <div className="flex-grow">
+                <div className="w-full flex items-center justify-start gap-2">
+                  <label
+                    className="text-xl text-gray-500 font-bold"
+                    htmlFor="startTime"
+                  >
+                    Start Time
+                  </label>
+                  <span className="center text-lg text-red-600">&#42;</span>
+                </div>
+                <input
+                  type="time"
+                  id="startTime"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                  placeholder={"placeholder"}
+                />
+              </div>
+            </div>
+            <div className="center gap-2">
+              <div className="flex-grow">
+                <div className="w-full flex items-center justify-start gap-2">
+                  <label
+                    className="text-xl text-gray-500 font-bold"
+                    htmlFor="endDate"
+                  >
+                    End Date
+                  </label>
+                  <span className="center text-lg text-red-600">&#42;</span>
+                </div>
+                <input
+                  type="date"
+                  id="endDate"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                  placeholder={"placeholder"}
+                />
+              </div>
+              <div className="flex-grow">
+                <div className="w-full flex items-center justify-start gap-2">
+                  <label
+                    className="text-xl text-gray-500 font-bold"
+                    htmlFor="endTime"
+                  >
+                    End Time
+                  </label>
+                  <span className="center text-lg text-red-600">&#42;</span>
+                </div>
+                <input
+                  type="time"
+                  id="endTime"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+                  placeholder={"placeholder"}
+                />
+              </div>
             </div>
           </div>
         </div>
         <div className="p-4 border-black/20 border rounded-lg space-y-5">
           <h3 className="text-2xl text-gray-800 font-bold">Participants</h3>
           <div className="">
-            <label
-              className="text-xl text-gray-500 font-bold"
-              htmlFor="participantEmails"
-            >
-              Add Participants (comma-separated emails)
-            </label>
+            <div className="w-full flex items-center justify-start gap-2">
+              <label
+                className="text-xl text-gray-500 font-bold"
+                htmlFor="participantEmails"
+              >
+                Add Participants (comma-separated emails)
+              </label>
+              <span className="center text-lg text-red-600">&#42;</span>
+            </div>
             <textarea
               id="participantEmails"
               value={participantEmail}

@@ -24,7 +24,7 @@ type Action =
     }
   | {
       type: "UPDATE_AVATAR";
-      payload: string;
+      payload: number;
     }
   | {
       type: "UPDATE_PARTICIPANTS";
@@ -56,6 +56,8 @@ const initialInterviewState: CreateInterviewType = {
     nameOnScreen: "",
     CompanyLogo: null,
     culturalFit: "",
+    openingRemarks: "",
+    closingRemarks: "",
   },
   avatar: 0,
   invitationDetails: {

@@ -33,6 +33,11 @@ const nextConfig = {
         hostname: "cdn.pixabay.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "sainterviewbucket.s3.ap-south-1.amazonaws.com",
+        pathname: "**",
+      },
     ],
   },
 };

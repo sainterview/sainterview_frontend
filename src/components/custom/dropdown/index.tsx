@@ -17,6 +17,8 @@ interface CustomSelectProps {
   defaultValue?: string;
 
   onStateChange: (selectedValue: string) => void;
+
+  required?: boolean;
 }
 
 /**
@@ -29,12 +31,16 @@ const Dropdown: React.FC<CustomSelectProps> = ({
   type = "outlined",
   options,
   defaultValue,
+  required,
   onStateChange,
 }) => {
   return (
     <div className="w-full flex flex-col">
       {/* Label for the select input */}
-      <p className="my-1 text-gray-700 text-xl font-medium">{label}</p>
+      <p className="my-1 text-gray-700 text-xl font-medium">
+        {label}{" "}
+        {required && <span className="text-red-500 text-2xl">&#42;</span>}
+      </p>
 
       {/* Headless UI Menu component */}
       <Menu as="div" className="relative inline-block text-left">

@@ -16,7 +16,7 @@ const SigninForm = (props: Props) => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState({ email: "", password: "", general: "" });
   const router = useRouter();
-
+  const [loading, setLoading] = useState(false);
   const pathname = usePathname();
   const segments = pathname.split("/");
   const id = segments.length >= 3 ? segments[3] : null;
@@ -24,6 +24,7 @@ const SigninForm = (props: Props) => {
   console.log("Current ID:", id);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    setLoading(true);
     e.preventDefault();
     setError({ email: "", password: "", general: "" });
 
@@ -34,6 +35,7 @@ const SigninForm = (props: Props) => {
         general: "",
       });
       return;
+      setLoading(false);
     }
 
     try {
@@ -54,7 +56,8 @@ const SigninForm = (props: Props) => {
         localStorage.setItem("attendeeToken", token);
         console.log(response.data);
         // Redirect to the desired route
-        router.push(`/take-interview/${id}/welcome`);
+        // router.push(`/take-interview/${id}/welcome`);
+        router.push(`/take-interview/${id}/cv`);
       } else {
         // Handle other status codes if needed
         setError({
@@ -63,6 +66,7 @@ const SigninForm = (props: Props) => {
           general: "Invalid credentials. Please try again.",
         });
       }
+      setLoading(false);
     } catch (error) {
       // Handle any network or other errors
       console.error("Error:", error);
@@ -70,8 +74,9 @@ const SigninForm = (props: Props) => {
         email: "",
         password: "",
         general:
-          "You Don't Have access to this Interview, PLease Contact your Manager.",
+          "You don't have access to this interview, Please contact your manager.",
       });
+      setLoading(false);
     }
   };
 
@@ -100,7 +105,10 @@ const SigninForm = (props: Props) => {
         <div>
           <button
             type="submit"
-            className="block text-center bg-black text-white font-semibold rounded-md w-full py-3 mt-6"
+            disabled={loading}
+            className={`block text-center font-semibold rounded-md w-full py-3 mt-6 ${
+              loading ? "bg-warmGray-800 text-gray-100" : "bg-black text-white"
+            }`}
           >
             Login
           </button>

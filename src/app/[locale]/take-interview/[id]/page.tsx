@@ -3,7 +3,6 @@ import React, { useRef, useState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import logo from "@/assets/logos/logo.png";
-
 import {
   IconMicrophone,
   IconMicrophoneOff,
@@ -19,6 +18,7 @@ import CountdownTimer from "@/components/interviewe/CountDownTimer";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import axios from "axios";
+import Link from "next/link";
 
 type Props = {
   id: string;
@@ -34,7 +34,7 @@ const Page = (props: any) => {
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
     const headers = token
-      ? { Authorization: `Bearer ${token}` }
+      ? { Authorization: `Bearer ${token}`, "Access-Control-Allow-Origin": "*" }
       : {
           Authorization: `Bearer `,
         };
@@ -47,7 +47,7 @@ const Page = (props: any) => {
     fetcher,
   );
 
-  const [recognition, setRecognition] = React.useState<SpeechRecognition>();
+  const [recognition, setRecognition] = React.useState<any>();
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
   const [isVideoEnabled, setIsVideoEnabled] = React.useState(true);
@@ -91,7 +91,8 @@ const Page = (props: any) => {
   function startSpeechRecognition() {
     // Check for browser support
     const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       console.log("Sorry, your browser does not support Speech Recognition.");
       return;
@@ -131,14 +132,18 @@ const Page = (props: any) => {
   }
 
   const startRecording = (): any => {
-    // startSpeechRecognition();
     const constraints = { audio: true };
     navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
       mediaRecorder.current = new MediaRecorder(stream, {
         mimeType: "audio/webm",
       });
+      let chunks: Blob[] = [];
       mediaRecorder.current.ondataavailable = (e) => {
-        setAudioBlob(e.data);
+        chunks.push(e.data);
+      };
+      mediaRecorder.current.onstop = () => {
+        const audioBlob = new Blob(chunks, { type: "audio/webm" });
+        setAudioBlob(audioBlob);
       };
       mediaRecorder.current.start();
     });
@@ -188,17 +193,21 @@ const Page = (props: any) => {
   const handlenextquestion = async () => {
     if (currentQueIndex + 1 <= questionlinks.length) {
       stopRecording();
-
       setModalData({ type: "NEXT_QUESTION", isOpen: true });
       const formData = new FormData();
-      formData.append(
-        "audio",
-        audioBlob ? audioBlob : new Blob(),
-        "recording.webm",
-      );
+      if (!audioBlob) {
+        // setModalData({ type: "NO_AUDIO", isOpen: true });
+        setTimeout(() => {
+          setModalData({ type: "NO_AUDIO", isOpen: false });
+        }, 3000);
+      }
+      formData.append("audio", audioBlob!);
       formData.append("interview_id", `${interview_id}`);
       formData.append("recognized_text", `${recognizedSpeech}`);
       formData.append("question_id", questionlinks[currentQueIndex].id);
+
+      console.log(formData);
+      console.log(audioBlob);
 
       try {
         const token = localStorage.getItem("attendeeToken");
@@ -216,8 +225,21 @@ const Page = (props: any) => {
               setRecognizedSpeech("");
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              console.log(currentQueIndex + 1);
-              setCurrentQueIndex((prevIndex) => prevIndex + 1);
+              if (currentQueIndex + 1 == questionlinks.length) {
+                setModalData({ type: "INTERVIEW_EXIT", isOpen: true });
+                // if (
+                //   confirm(
+                //     "No more questions. Would you like to proceed to the results page?"
+                //   )
+                // ) {
+                //   router.push(`/take-interview/${interview_id}/verify`);
+                // }
+              } else {
+                setCurrentQueIndex((prevIndex) => {
+                  const newIndex = prevIndex + 1;
+                  return newIndex;
+                });
+              }
               setTimeRemaining(900);
               setAudioBlob(null);
               startRecording();
@@ -233,13 +255,14 @@ const Page = (props: any) => {
         console.error("Error uploading audio:", error);
       }
     } else {
-      if (
-        confirm(
-          "No more questions. Would you like to proceed to the results page?",
-        )
-      ) {
-        router.push(`/take-interview/${interview_id}/verify`);
-      }
+      setModalData({ type: "INTERVIEW_EXIT", isOpen: true });
+      // if (
+      //   confirm(
+      //     "No more questions. Would you like to proceed to the results page?"
+      //   )
+      // ) {
+      //   router.push(`/take-interview/${interview_id}/verify`);
+      // }
     }
   };
 
@@ -271,7 +294,6 @@ const Page = (props: any) => {
     if (clientVdoRef.current) {
       clientVdoRef.current.srcObject = mediaStream;
     }
-    console.log("mediaStream", mediaStream);
     return () => {
       if (
         mediaRecorder.current &&
@@ -310,23 +332,28 @@ const Page = (props: any) => {
     }
   }, [currentQueIndex]);
 
-  React.useEffect(() => {
-    if (!isMuted) {
-      startSpeechRecognition();
-    } else {
-      stopSpeechRecognition();
-    }
-  }, [isMuted, currentQueIndex]);
+  // React.useEffect(() => {
+  //   if (!isMuted) {
+  //     startSpeechRecognition();
+  //   } else {
+  //     stopSpeechRecognition();
+  //   }
+  // }, [isMuted, currentQueIndex]);
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
-      {ModalData.isOpen && <MediaPermissionsModal type={ModalData.type} />}
+      {ModalData.isOpen && (
+        <MediaPermissionsModal
+          type={ModalData.type}
+          indterviewiD={interview_id}
+        />
+      )}
       <div className="w-full px-6 relative transition-all duration-200 flex ">
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
             <div className="w-[200px] relative overflow-">
-              {companyLogo ? (
-                <img src={companyLogo} alt="company logo" />
+              {data?.data.profile_pic ? (
+                <img src={data.data.profile_pic} alt="company logo" />
               ) : (
                 <div className="text-white">No Logo</div>
               )}
@@ -499,17 +526,55 @@ const Page = (props: any) => {
 
 export default Page;
 
-const MediaPermissionsModal = ({ type }: { type: string }) => {
+const MediaPermissionsModal = ({
+  type,
+  indterviewiD,
+}: {
+  type: string;
+  indterviewiD: string | null;
+}) => {
+  let message = "";
+  let buttonText = null;
+  let buttonLink = null;
+
+  switch (type) {
+    case "MEDIA_NOT_ENABLED":
+      message =
+        "Please enable microphone and camera access to proceed with the interview.";
+      buttonText = null;
+      buttonLink = null;
+      break;
+    case "SAVING_ANSWER":
+      message = "Please wait while we save your answer.";
+      buttonText = null;
+      buttonLink = null;
+      break;
+    case "NO_AUDIO":
+      message = "Please Answer Once Again. No audio  Was Recorded";
+      buttonText = null;
+      buttonLink = null;
+      break;
+    case "INTERVIEW_EXIT":
+      message =
+        "No more questions. Would you like to proceed to the results page?";
+      buttonText = "Yes";
+      buttonLink = `/take-interview/${indterviewiD}/verify`;
+      break;
+    default:
+      message = "Saving Your Answer";
+  }
+
   return (
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
       <div className="bg-white p-6 rounded">
-        {type === "MEDIA_NOT_ENABLED" ? (
-          <p>
-            Please enable microphone and camera access to proceed with the
-            interview.
-          </p>
-        ) : (
-          <p>Please wait While we save your answer.</p>
+        <p>{message}</p>
+        {buttonText && buttonLink && (
+          <Link
+            href={buttonLink}
+            className="p-2 rounded-md bg-blue-500 text-white mt-5"
+          >
+            {buttonText}
+          </Link>
         )}
       </div>
     </div>

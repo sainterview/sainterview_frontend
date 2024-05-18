@@ -7,6 +7,7 @@ import { API_BASE_URL } from "@/utils/config";
 import Image from "next/image";
 import { IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
+import NavbarLoader from "../custom/loaders/NavbarLoader";
 
 type Props = {};
 
@@ -30,7 +31,7 @@ const InnerTopBar = (props: Props) => {
   );
   console.log(data);
   if (isLoading) {
-    return <div>Loading....</div>;
+    return <NavbarLoader />;
   }
 
   // if (error) {
@@ -64,6 +65,19 @@ const InnerTopBar = (props: Props) => {
         href={"/dashboard/settings"}
         className="bg-[#E7E7E7] rounded-full p-4 py-2 flex items-center justify-center space-x-2"
       >
+        <div className="w-12 h-12 overflow-hidden flex items-center rounded-full relative">
+          <Image
+            src={
+              data?.data?.profile_pic ??
+              "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_640.png"
+            }
+            alt="profile Pic"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover"
+          />
+        </div>
         <div>
           <p className="text-gray-800 text-sm font-semibold">
             {data?.data?.name ?? "username"}
@@ -72,17 +86,7 @@ const InnerTopBar = (props: Props) => {
             {data?.data?.email ?? "email"}
           </p>
         </div>
-        <div className="w-12 h-12 overflow-hidden flex items-center rounded-full relative">
-          <Image
-            src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-            layout="fill"
-            alt="profile Pic"
-          />
-        </div>
       </Link>
-      {/* ) : (
-        ""
-      )} */}
     </div>
   );
 };

@@ -11,11 +11,12 @@ import { useData } from "@/context/CreateInterviewContext";
 type Props = {};
 
 const ChooseAvatarModal = (props: Props) => {
-  const [selectedAvatar, setSelectedAvatar] = React.useState<string>("0");
+  const { state, dispatch } = useData();
+  const [selectedAvatar, setSelectedAvatar] = React.useState<number>(
+    state.avatar,
+  );
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
   const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
-
-  const { state, dispatch } = useData();
 
   React.useEffect(() => {
     dispatch({ type: "UPDATE_AVATAR", payload: selectedAvatar });
@@ -94,15 +95,13 @@ const ChooseAvatarModal = (props: Props) => {
 
   return (
     <div className="mb-24">
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black -mt-11">
-        <h2 className="">Create a Job Interview</h2>
+      <div className="w-full text-start mb-3 text-3xl font-bold text-black max-w-screen-xl mx-auto">
+        <h2>Create a Job Interview</h2>
       </div>
-
-      <h2 className="my-3 px-11  text-2xl font-bold text-black/50 max-w-screen-xl mx-auto">
+      <h2 className="my-3 px-11 pl-0 text-2xl font-bold text-black/50 max-w-screen-xl mx-auto">
         Choose your avatar
       </h2>
-
-      <div className="flex items-center justify-center flex-wrap gap-6 overflow-y-scroll px-11 max-w-screen-xl mx-auto">
+      <div className="center flex-wrap gap-6 overflow-y-auto no-scrollbar px-11 max-w-screen-xl mx-auto">
         {data.data.map((item: AvatarInfo) => (
           <button
             onClick={() => setSelectedAvatar(item.id)}

@@ -16,7 +16,7 @@ const PersonalInformation = (props: Props) => {
   const handleSave = () => {
     // Perform validation if needed
     // Proceed with saving data or navigating to the next step
-    router.push("/dashboard");
+    router.push("/dashboard/interview");
   };
 
   return (
