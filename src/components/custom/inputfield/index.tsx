@@ -7,6 +7,7 @@ interface InputFieldProps {
   type?: string;
   placeholder?: string;
   value?: string;
+  required?: boolean;
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -16,12 +17,14 @@ const InputField: React.FC<InputFieldProps> = ({
   type = "text",
   placeholder,
   value,
+  required,
   onChange,
 }) => {
   return (
     <div className="text-black my-2">
       <label htmlFor={id} className="my-2 text-gray-700 text-xl font-medium'">
-        {label}
+        {label}{" "}
+        {required && <span className="text-red-500 text-2xl">&#42;</span>}
       </label>
       {type === "tel" ? (
         <input

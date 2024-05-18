@@ -556,9 +556,9 @@ const MediaPermissionsModal = ({
       break;
     case "INTERVIEW_EXIT":
       message =
-        "Please enable microphone and camera access to proceed with the interview.";
-      buttonText = "Completer Interview"; // Optional button text
-      buttonLink = `/take-interview/${indterviewiD}/verify`; // Optional button link
+        "No more questions. Would you like to proceed to the results page?";
+      buttonText = "Yes";
+      buttonLink = `/take-interview/${indterviewiD}/verify`;
       break;
     default:
       message = "Saving Your Answer";

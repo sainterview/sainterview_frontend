@@ -6,11 +6,20 @@ interface BottomBarProps {
   onNext: () => void;
   onBack: () => void;
   loading: boolean;
+  error?: any;
 }
 
-const BottomBar: React.FC<BottomBarProps> = ({ onNext, onBack, loading }) => {
+const BottomBar: React.FC<BottomBarProps> = ({
+  onNext,
+  onBack,
+  loading,
+  error,
+}) => {
   return (
     <div className="flex justify-end items-center space-x-5 ">
+      <div className="w-full text-left text-red-500 font-medium text-2xl pl-5">
+        {error}
+      </div>
       <button
         onClick={() => onBack()}
         disabled={loading}

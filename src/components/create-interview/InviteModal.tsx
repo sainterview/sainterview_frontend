@@ -58,8 +58,11 @@ const InviteModal = (props: Props) => {
 
   return (
     <div>
-      <div className="w-full text-start mb-3 text-3xl font-bold text-black mt-5">
-        <h2 className="">Create a Job Interview</h2>
+      <div className="w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto">
+        <h2 className="flex">Create a Job Interview</h2>
+        <span className="center text-lg text-red-600">
+          &#42; Mandatory fields
+        </span>
       </div>
 
       <div className="grid-cols-2 grid max-w-screen-xl mx-auto my-6 gap-4">
@@ -68,13 +71,17 @@ const InviteModal = (props: Props) => {
 
           <div className="ml-3 space-y-9">
             <div className="center gap-2">
-              <div>
-                <label
-                  className="text-xl text-gray-500 font-bold"
-                  htmlFor="startDate"
-                >
-                  Start Date
-                </label>
+              <div className="flex-grow">
+                <div className="w-full flex items-center justify-start gap-2">
+                  <label
+                    className="text-xl text-gray-500 font-bold"
+                    htmlFor="startDate"
+                  >
+                    Start Date
+                  </label>
+                  <span className="center text-lg text-red-600">&#42;</span>
+                </div>
+
                 <input
                   type="date"
                   id="startDate"
@@ -84,13 +91,16 @@ const InviteModal = (props: Props) => {
                   placeholder={"placeholder"}
                 />
               </div>
-              <div>
-                <label
-                  className="text-xl text-gray-500 font-bold"
-                  htmlFor="startTime"
-                >
-                  Start Time
-                </label>
+              <div className="flex-grow">
+                <div className="w-full flex items-center justify-start gap-2">
+                  <label
+                    className="text-xl text-gray-500 font-bold"
+                    htmlFor="startTime"
+                  >
+                    Start Time
+                  </label>
+                  <span className="center text-lg text-red-600">&#42;</span>
+                </div>
                 <input
                   type="time"
                   id="startTime"
@@ -102,13 +112,16 @@ const InviteModal = (props: Props) => {
               </div>
             </div>
             <div className="center gap-2">
-              <div>
-                <label
-                  className="text-xl text-gray-500 font-bold"
-                  htmlFor="endDate"
-                >
-                  End Date
-                </label>
+              <div className="flex-grow">
+                <div className="w-full flex items-center justify-start gap-2">
+                  <label
+                    className="text-xl text-gray-500 font-bold"
+                    htmlFor="endDate"
+                  >
+                    End Date
+                  </label>
+                  <span className="center text-lg text-red-600">&#42;</span>
+                </div>
                 <input
                   type="date"
                   id="endDate"
@@ -118,13 +131,16 @@ const InviteModal = (props: Props) => {
                   placeholder={"placeholder"}
                 />
               </div>
-              <div>
-                <label
-                  className="text-xl text-gray-500 font-bold"
-                  htmlFor="endTime"
-                >
-                  End Time
-                </label>
+              <div className="flex-grow">
+                <div className="w-full flex items-center justify-start gap-2">
+                  <label
+                    className="text-xl text-gray-500 font-bold"
+                    htmlFor="endTime"
+                  >
+                    End Time
+                  </label>
+                  <span className="center text-lg text-red-600">&#42;</span>
+                </div>
                 <input
                   type="time"
                   id="endTime"
@@ -140,12 +156,15 @@ const InviteModal = (props: Props) => {
         <div className="p-4 border-black/20 border rounded-lg space-y-5">
           <h3 className="text-2xl text-gray-800 font-bold">Participants</h3>
           <div className="">
-            <label
-              className="text-xl text-gray-500 font-bold"
-              htmlFor="participantEmails"
-            >
-              Add Participants (comma-separated emails)
-            </label>
+            <div className="w-full flex items-center justify-start gap-2">
+              <label
+                className="text-xl text-gray-500 font-bold"
+                htmlFor="participantEmails"
+              >
+                Add Participants (comma-separated emails)
+              </label>
+              <span className="center text-lg text-red-600">&#42;</span>
+            </div>
             <textarea
               id="participantEmails"
               value={participantEmail}
