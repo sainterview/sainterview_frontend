@@ -14,7 +14,6 @@ import BottomBar from "@/components/create-interview/BottomBar";
 import { useData } from "@/context/CreateInterviewContext";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
-import { useNotification } from "@/context/NotificationContext";
 import toast from "react-hot-toast";
 interface ComponentsMap {
   [key: string]: React.ComponentType<any>;
@@ -41,8 +40,6 @@ export default function PhotoModal({
   const router = useRouter();
   const { state, dispatch } = useData();
 
-  const { notify } = useNotification();
-
   const getNextRoute = (currentRoute: string) => {
     switch (currentRoute) {
       case "choose-interview-type":
@@ -58,7 +55,6 @@ export default function PhotoModal({
           state.basicDetails.parameters.length == 0
         ) {
           toast.error("Required Fields not found", { position: "top-right" });
-          notify("error", "Required Fields not found");
           return "/dashboard/popups/basic-interview-details";
         } else {
           return "/dashboard/popups/add-custom-questions";
@@ -69,7 +65,6 @@ export default function PhotoModal({
           state.customQuestions.generated_questions_count == ""
         ) {
           toast.error("Enter Question Count", { position: "top-right" });
-          notify("error", "Enter Question Count");
           return "/dashboard/popups/add-custom-questions";
         } else {
           return "/dashboard/popups/add-custom-interview-remarks";
@@ -77,53 +72,40 @@ export default function PhotoModal({
       case "add-custom-interview-remarks":
         if (state.customRemarks.jobdescription == "") {
           toast.error("Enter Job Description", { position: "top-right" });
-          notify("error", "Enter Job Description");
           return "/dashboard/popups/add-custom-interview-remarks";
         } else {
           return "/dashboard/popups/choose-interview-avatar";
         }
       case "choose-interview-avatar":
-        // if (false) {
-        //   toast.error("Avatar not selected", { position: "top-right" });
-        //   notify("error", "Select Avatar");
-        //   return "/dashboard/popups/choose-interview-avatar";
-        // } else {
         return "/dashboard/popups/add-participants";
-      // }
+      case "add-participants":
+        if (state.invitationDetails.participants.length == 0) {
+          toast.error("Please add atleast one participant", {
+            position: "top-right",
+          });
+          return "/dashboard/popups/add-participants";
+        } else if (
+          state.invitationDetails.startDate > state.invitationDetails.endDate
+        ) {
+          toast.error("Check the Dates !", { position: "top-right" });
+          return "/dashboard/popups/add-participants";
+        } else if (
+          isNaN(Date.parse(state.invitationDetails.startDate.toString())) ||
+          isNaN(Date.parse(state.invitationDetails.endDate.toString()))
+        ) {
+          toast.error("Dates not found !", { position: "top-right" });
+          return "/dashboard/popups/add-participants";
+        } else {
+          return "/dashboard/interview/edit-interview/10";
+        }
       default:
         return "/dashboard/popups/basic-interview-details";
     }
   };
+
   const onNext = () => {
-    if (slug != "add-participants") {
-      const nextRoute = getNextRoute(slug);
-      router.push(nextRoute);
-    } else {
-      if (state.invitationDetails.participants.length == 0) {
-        toast.error("Please add atleast one participant", {
-          position: "top-right",
-        });
-        notify("error", "Please add atleast one participant");
-        return;
-      } else if (
-        state.invitationDetails.startDate > state.invitationDetails.endDate
-      ) {
-        toast.error("Check the Dates !", { position: "top-right" });
-        notify("error", "Check the Dates !");
-        return;
-      } else if (
-        isNaN(Date.parse(state.invitationDetails.startDate.toString())) ||
-        isNaN(Date.parse(state.invitationDetails.endDate.toString()))
-      ) {
-        toast.error("Dates not found !", { position: "top-right" });
-        notify("error", "Check the Dates !");
-        return;
-      } else {
-        console.log(state.invitationDetails.startDate);
-        console.log("Add Participants");
-        createInterview();
-      }
-    }
+    const nextRoute = getNextRoute(slug);
+    router.push(nextRoute);
   };
 
   const onBack = () => {
@@ -171,12 +153,11 @@ export default function PhotoModal({
       } else {
         setLoader(false);
         console.log(response);
-        notify("error", "Error creating interview");
+        toast.error("Error creating interview", { position: "top-right" });
       }
     } catch (error) {
-      // Handle errors
       setLoader(false);
-      notify("error", "Error creating interview");
+      toast.error("Error creating interview", { position: "top-right" });
       console.error("Error creating interview:", error);
     }
   };
