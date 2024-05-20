@@ -60,10 +60,7 @@ export default function PhotoModal({
           return "/dashboard/popups/add-custom-questions";
         }
       case "add-custom-questions":
-        if (
-          state.customQuestions.generated_questions_count == null ||
-          state.customQuestions.generated_questions_count == ""
-        ) {
+        if (state.customQuestions.generated_questions_count == 0) {
           toast.error("Enter Question Count");
           return "/dashboard/popups/add-custom-questions";
         } else {
@@ -122,9 +119,8 @@ export default function PhotoModal({
           designation: state.basicDetails.designation,
           job_level: state.basicDetails.jobLevel,
           avatar_id: state.avatar,
-          generated_questions_count: parseInt(
+          generated_questions_count:
             state.customQuestions.generated_questions_count,
-          ),
           participants: state.invitationDetails.participants,
           parameters: state.basicDetails.parameters,
           extra_questions: state.customQuestions.customQuestionsList,

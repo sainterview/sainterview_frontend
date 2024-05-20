@@ -6,7 +6,7 @@ interface InputFieldProps {
   id: string;
   type?: string;
   placeholder?: string;
-  value?: string;
+  value?: string | number;
   required?: boolean;
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }

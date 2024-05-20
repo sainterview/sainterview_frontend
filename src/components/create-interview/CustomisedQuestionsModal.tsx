@@ -22,7 +22,7 @@ const CustomisedQuestionsModal: React.FC = () => {
     state.customQuestions.customQuestionsList,
   );
   const [generated_questions_count, setGeneratedQuestionsCount] =
-    useState<string>("");
+    useState<number>(0);
   const [isNewQuestionAdded, setIsNewQuestionAdded] = useState(false);
   const [queAns, setQueAns] = useState<Question>({
     question: "",
@@ -84,7 +84,7 @@ const CustomisedQuestionsModal: React.FC = () => {
     }
   };
 
-  const handleGenratedQuestinCount = (value: string) => {
+  const handleGenratedQuestinCount = (value: number) => {
     setGeneratedQuestionsCount(value);
     const updatedQuestions = [
       { question: queAns.question, answer: queAns.answer },
@@ -169,7 +169,7 @@ const CustomisedQuestionsModal: React.FC = () => {
           type="number"
           required
           value={generated_questions_count}
-          onChange={(e) => handleGenratedQuestinCount(e.target.value)}
+          onChange={(e) => handleGenratedQuestinCount(parseInt(e.target.value))}
           placeholder="Enter the Count here"
         />
 
