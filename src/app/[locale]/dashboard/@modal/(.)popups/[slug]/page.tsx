@@ -54,7 +54,7 @@ export default function PhotoModal({
             state.basicDetails.parameters === null) ||
           state.basicDetails.parameters.length == 0
         ) {
-          toast.error("Required Fields not found", { position: "top-right" });
+          toast.error("Required Fields not found");
           return "/dashboard/popups/basic-interview-details";
         } else {
           return "/dashboard/popups/add-custom-questions";
@@ -64,48 +64,45 @@ export default function PhotoModal({
           state.customQuestions.generated_questions_count == null ||
           state.customQuestions.generated_questions_count == ""
         ) {
-          toast.error("Enter Question Count", { position: "top-right" });
+          toast.error("Enter Question Count");
           return "/dashboard/popups/add-custom-questions";
         } else {
           return "/dashboard/popups/add-custom-interview-remarks";
         }
       case "add-custom-interview-remarks":
         if (state.customRemarks.jobdescription == "") {
-          toast.error("Enter Job Description", { position: "top-right" });
+          toast.error("Enter Job Description");
           return "/dashboard/popups/add-custom-interview-remarks";
         } else {
           return "/dashboard/popups/choose-interview-avatar";
         }
       case "choose-interview-avatar":
         return "/dashboard/popups/add-participants";
-      case "add-participants":
-        if (state.invitationDetails.participants.length == 0) {
-          toast.error("Please add atleast one participant", {
-            position: "top-right",
-          });
-          return "/dashboard/popups/add-participants";
-        } else if (
-          state.invitationDetails.startDate > state.invitationDetails.endDate
-        ) {
-          toast.error("Check the Dates !", { position: "top-right" });
-          return "/dashboard/popups/add-participants";
-        } else if (
-          isNaN(Date.parse(state.invitationDetails.startDate.toString())) ||
-          isNaN(Date.parse(state.invitationDetails.endDate.toString()))
-        ) {
-          toast.error("Dates not found !", { position: "top-right" });
-          return "/dashboard/popups/add-participants";
-        } else {
-          return "/dashboard/interview/edit-interview/10";
-        }
       default:
         return "/dashboard/popups/basic-interview-details";
     }
   };
 
   const onNext = () => {
-    const nextRoute = getNextRoute(slug);
-    router.push(nextRoute);
+    if (slug != "add-participants") {
+      const nextRoute = getNextRoute(slug);
+      router.push(nextRoute);
+    } else {
+      if (state.invitationDetails.participants.length == 0) {
+        toast.error("Please add atleast one participant");
+      } else if (
+        state.invitationDetails.startDate > state.invitationDetails.endDate
+      ) {
+        toast.error("Check the Dates !");
+      } else if (
+        isNaN(Date.parse(state.invitationDetails.startDate.toString())) ||
+        isNaN(Date.parse(state.invitationDetails.endDate.toString()))
+      ) {
+        toast.error("Dates not found !");
+      } else {
+        router.replace("/dashboard/interview/edit-interview/10");
+      }
+    }
   };
 
   const onBack = () => {
