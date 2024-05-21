@@ -43,7 +43,7 @@ export default function RootLayout({
       <AuthProvider>
         <NotificationProvider>
           <body className={urbanist.className}>{children}</body>
-          <Toaster />
+          <Toaster position="top-right" reverseOrder={false} />
         </NotificationProvider>
       </AuthProvider>
     </html>

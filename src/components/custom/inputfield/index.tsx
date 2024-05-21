@@ -6,7 +6,7 @@ interface InputFieldProps {
   id: string;
   type?: string;
   placeholder?: string;
-  value?: string;
+  value?: string | number;
   required?: boolean;
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }
@@ -22,7 +22,7 @@ const InputField: React.FC<InputFieldProps> = ({
 }) => {
   return (
     <div className="text-black my-2">
-      <label htmlFor={id} className="my-2 text-gray-700 text-xl font-medium'">
+      <label htmlFor={id} className="my-2 text-gray-700 text-xl font-medium">
         {label}{" "}
         {required && <span className="text-red-500 text-2xl">&#42;</span>}
       </label>

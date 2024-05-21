@@ -228,6 +228,16 @@ const BasicDetailsModal = (props: Props) => {
                 }
                 labelPosition="left"
               />
+
+              {/* <ToggleButton
+                label="Both"
+                value="case-study"
+                checked={data.mode === "case-study"}
+                onChange={(value, checked) =>
+                  handleInterviewModeChange("case-study")
+                }
+                labelPosition="left"
+              /> */}
             </div>
 
             <div className="flex items-center space-x-4">

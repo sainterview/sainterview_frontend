@@ -14,7 +14,6 @@ import BottomBar from "@/components/create-interview/BottomBar";
 import { useData } from "@/context/CreateInterviewContext";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
-import { useNotification } from "@/context/NotificationContext";
 import toast from "react-hot-toast";
 interface ComponentsMap {
   [key: string]: React.ComponentType<any>;
@@ -41,8 +40,6 @@ export default function PhotoModal({
   const router = useRouter();
   const { state, dispatch } = useData();
 
-  const { notify } = useNotification();
-
   const getNextRoute = (currentRoute: string) => {
     switch (currentRoute) {
       case "choose-interview-type":
@@ -57,71 +54,50 @@ export default function PhotoModal({
             state.basicDetails.parameters === null) ||
           state.basicDetails.parameters.length == 0
         ) {
-          toast.error("Required Fields not found", { position: "top-right" });
-          notify("error", "Required Fields not found");
+          toast.error("Required Fields not found");
           return "/dashboard/popups/basic-interview-details";
         } else {
           return "/dashboard/popups/add-custom-questions";
         }
       case "add-custom-questions":
-        if (
-          state.customQuestions.generated_questions_count == null ||
-          state.customQuestions.generated_questions_count == ""
-        ) {
-          toast.error("Enter Question Count", { position: "top-right" });
-          notify("error", "Enter Question Count");
+        if (state.customQuestions.generated_questions_count == 0) {
+          toast.error("Enter Question Count");
           return "/dashboard/popups/add-custom-questions";
         } else {
           return "/dashboard/popups/add-custom-interview-remarks";
         }
       case "add-custom-interview-remarks":
         if (state.customRemarks.jobdescription == "") {
-          toast.error("Enter Job Description", { position: "top-right" });
-          notify("error", "Enter Job Description");
+          toast.error("Enter Job Description");
           return "/dashboard/popups/add-custom-interview-remarks";
         } else {
           return "/dashboard/popups/choose-interview-avatar";
         }
       case "choose-interview-avatar":
-        // if (false) {
-        //   toast.error("Avatar not selected", { position: "top-right" });
-        //   notify("error", "Select Avatar");
-        //   return "/dashboard/popups/choose-interview-avatar";
-        // } else {
         return "/dashboard/popups/add-participants";
-      // }
       default:
         return "/dashboard/popups/basic-interview-details";
     }
   };
+
   const onNext = () => {
     if (slug != "add-participants") {
       const nextRoute = getNextRoute(slug);
       router.push(nextRoute);
     } else {
       if (state.invitationDetails.participants.length == 0) {
-        toast.error("Please add atleast one participant", {
-          position: "top-right",
-        });
-        notify("error", "Please add atleast one participant");
-        return;
+        toast.error("Please add atleast one participant");
       } else if (
         state.invitationDetails.startDate > state.invitationDetails.endDate
       ) {
-        toast.error("Check the Dates !", { position: "top-right" });
-        notify("error", "Check the Dates !");
-        return;
+        toast.error("Check the Dates !");
       } else if (
         isNaN(Date.parse(state.invitationDetails.startDate.toString())) ||
         isNaN(Date.parse(state.invitationDetails.endDate.toString()))
       ) {
-        toast.error("Dates not found !", { position: "top-right" });
-        notify("error", "Check the Dates !");
-        return;
+        toast.error("Dates not found !");
       } else {
-        console.log(state.invitationDetails.startDate);
-        console.log("Add Participants");
-        createInterview();
+        router.replace("/dashboard/interview/edit-interview/10");
       }
     }
   };
@@ -143,9 +119,8 @@ export default function PhotoModal({
           designation: state.basicDetails.designation,
           job_level: state.basicDetails.jobLevel,
           avatar_id: state.avatar,
-          generated_questions_count: parseInt(
+          generated_questions_count:
             state.customQuestions.generated_questions_count,
-          ),
           participants: state.invitationDetails.participants,
           parameters: state.basicDetails.parameters,
           extra_questions: state.customQuestions.customQuestionsList,
@@ -171,12 +146,11 @@ export default function PhotoModal({
       } else {
         setLoader(false);
         console.log(response);
-        notify("error", "Error creating interview");
+        toast.error("Error creating interview", { position: "top-right" });
       }
     } catch (error) {
-      // Handle errors
       setLoader(false);
-      notify("error", "Error creating interview");
+      toast.error("Error creating interview", { position: "top-right" });
       console.error("Error creating interview:", error);
     }
   };

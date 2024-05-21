@@ -11,7 +11,7 @@ type Action =
       type: "UPDATE_CUSTOM_QUESTIONS";
       payload: {
         questions: { question: string; answer: string }[];
-        generated_questions_count: string;
+        generated_questions_count: number;
       };
     }
   | {
@@ -48,7 +48,7 @@ const initialInterviewState: CreateInterviewType = {
     parameters: [],
   },
   customQuestions: {
-    generated_questions_count: "",
+    generated_questions_count: 0,
     customQuestionsList: [],
   },
   customRemarks: {
