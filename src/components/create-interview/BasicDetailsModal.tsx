@@ -231,10 +231,8 @@ const BasicDetailsModal = (props: Props) => {
               <ToggleButton
                 label="Both"
                 value="case-study"
-                checked={data.mode === "case-study"}
-                onChange={(value, checked) =>
-                  handleInterviewModeChange("case-study")
-                }
+                checked={false}
+                onChange={(value, checked) => null}
                 labelPosition="left"
               />
             </div>
