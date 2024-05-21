@@ -20,7 +20,7 @@ import toast from "react-hot-toast";
 
 type Props = {};
 
-const page = (props: Props) => {
+const Page = (props: Props) => {
   const [loader, setLoader] = useState(false);
   const router = useRouter();
   const { state, dispatch } = useData();
@@ -387,4 +387,4 @@ const page = (props: Props) => {
   );
 };
 
-export default page;
+export default Page;

@@ -621,8 +621,7 @@ const MediaPermissionsModal = ({
       buttonLink = `/take-interview/${indterviewiD}/verify`;
       break;
     case "INTERVIEW_FINISH":
-      message =
-        "No more questions. Would you like to proceed to the results page?";
+      message = "No more questions. Would you like to end the interview?";
       buttonText = "Yes";
       buttonLink = `/take-interview/${indterviewiD}/verify`;
       break;
