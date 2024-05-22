@@ -242,18 +242,14 @@ const BasicDetailsModal = (props: Props) => {
                 }
                 labelPosition="left"
               />
-
-              {/* <ToggleButton
+              <ToggleButton
                 label="Both"
                 value="case-study"
-                checked={data.mode === "case-study"}
-                onChange={(value, checked) =>
-                  handleInterviewModeChange("case-study")
-                }
+                checked={false}
+                onChange={(value, checked) => null}
                 labelPosition="left"
-              /> */}
+              />
             </div>
-
             <div className="flex items-center space-x-4">
               <h3 className="my-1 text-gray-700 text-xl font-medium">
                 Rating Scale

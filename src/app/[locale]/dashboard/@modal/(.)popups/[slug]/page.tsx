@@ -97,7 +97,9 @@ export default function PhotoModal({
       ) {
         toast.error("Dates not found !");
       } else {
-        router.replace("/dashboard/interview/edit-interview/10");
+        // router.replace("/dashboard/interview/edit-interview/10");
+        console.log("Add Participants");
+        createInterview();
       }
     }
   };

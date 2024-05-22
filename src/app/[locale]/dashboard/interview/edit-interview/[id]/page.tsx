@@ -20,7 +20,7 @@ import toast from "react-hot-toast";
 
 type Props = {};
 
-const page = (props: Props) => {
+const Page = (props: Props) => {
   const [loader, setLoader] = useState(false);
   const router = useRouter();
   const { state, dispatch } = useData();
@@ -335,15 +335,18 @@ const page = (props: Props) => {
               </h3>
             </div>
 
-            {state.customQuestions.customQuestionsList.map((question) => (
-              <InputField
-                label="Question"
-                id="question"
-                type="text"
-                value={question.question}
-                placeholder="Type Your Question Here"
-              />
-            ))}
+            {state.customQuestions.customQuestionsList.map(
+              (question, index) => (
+                <InputField
+                  label="Question"
+                  id="question"
+                  type="text"
+                  value={question.question}
+                  placeholder="Type Your Question Here"
+                  key={index}
+                />
+              ),
+            )}
             <div className="w-full flex justify-end items-center px-6 my-3  md:flex-row flex-col-reverse space-y-6 md:space-y-0">
               <div className="flex items-center space-x-6">
                 <button className="p-1 border border-black rounded-full">
@@ -387,4 +390,4 @@ const page = (props: Props) => {
   );
 };
 
-export default page;
+export default Page;

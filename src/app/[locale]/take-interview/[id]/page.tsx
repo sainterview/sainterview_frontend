@@ -67,6 +67,7 @@ const Page = (props: any) => {
     isOpen: false,
     type: "MEDIA_NOT_ENABLED",
   });
+  const [exitModal, setInterviewExitModal] = React.useState(false);
   const router = useRouter();
 
   const questionlinks =
@@ -224,7 +225,7 @@ const Page = (props: any) => {
               setRecognizedSpeech("");
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              if (currentQueIndex == questionlinks.length - 1) {
+              if (currentQueIndex === questionlinks.length - 2) {
                 setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
               } else {
                 setCurrentQueIndex((prevIndex) => {
@@ -279,15 +280,7 @@ const Page = (props: any) => {
   };
 
   const handleExit = () => {
-    setModalData({ type: "INTERVIEW_EXIT", isOpen: true });
-    navigator.mediaDevices
-      .getUserMedia({ video: false, audio: false })
-      .then((stream) => {
-        console.log("Media turned off");
-      })
-      .catch((error) => {
-        console.error("Error turning off media permissions:", error);
-      });
+    setInterviewExitModal(true);
   };
 
   React.useEffect(() => {
@@ -376,12 +369,37 @@ const Page = (props: any) => {
     }
   }, [isMuted, currentQueIndex]);
 
+  const handleInterviewCancel = () => {
+    setInterviewExitModal(false);
+  };
+  const handleInterviewExit = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: true,
+      });
+      console.log("Media permissions turned off");
+      stream.getTracks().forEach((track) => track.stop());
+      router.push(`/take-interview/${interview_id}/verify`);
+      setInterviewExitModal(false);
+    } catch (error) {
+      console.error("Error turning off media permissions:", error);
+    }
+  };
+
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
       {ModalData.isOpen && (
         <MediaPermissionsModal
           type={ModalData.type}
           indterviewiD={interview_id}
+        />
+      )}
+      {exitModal && (
+        <InterviewExitModal
+          indterviewiD={interview_id}
+          handleCancel={handleInterviewCancel}
+          handleExit={handleInterviewExit}
         />
       )}
       <div className="w-full px-6 relative transition-all duration-200 flex ">
@@ -586,6 +604,40 @@ const Page = (props: any) => {
 
 export default Page;
 
+const InterviewExitModal = ({
+  indterviewiD,
+  handleCancel,
+  handleExit,
+}: {
+  indterviewiD: string | null;
+  handleCancel: () => void;
+  handleExit: () => void;
+}) => {
+  const router = useRouter();
+
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
+      <div className="bg-white p-6 py-10 rounded-lg w-1/4 flex items-center justify-evenly flex-col text-2xl gap-10">
+        <p className="text-xl font-medium text-center">Exit the interview ?</p>
+        <div className="w-full center gap-5">
+          <button
+            onClick={handleExit}
+            className="w-1/3 text-center py-2 rounded-xl text-white bg-blue-500 text-2xl"
+          >
+            Yes
+          </button>
+          <button
+            onClick={handleCancel}
+            className="w-1/3 text-center py-2 rounded-xl text-white bg-red-500 text-2xl"
+          >
+            No
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const MediaPermissionsModal = ({
   type,
   indterviewiD,
@@ -614,14 +666,8 @@ const MediaPermissionsModal = ({
       buttonText = null;
       buttonLink = null;
       break;
-    case "INTERVIEW_EXIT":
-      message = "Exit the interview ?";
-      buttonText = "Yes";
-      buttonLink = `/take-interview/${indterviewiD}/verify`;
-      break;
     case "INTERVIEW_FINISH":
-      message =
-        "No more questions. Would you like to proceed to the results page?";
+      message = "No more questions. Would you like to end the interview?";
       buttonText = "Yes";
       buttonLink = `/take-interview/${indterviewiD}/verify`;
       break;
@@ -632,7 +678,7 @@ const MediaPermissionsModal = ({
   return (
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
       <div className="bg-white p-6 py-10 rounded-lg w-1/4 flex items-center justify-evenly flex-col text-2xl gap-10">
-        <p className="text-xl font-medium">{message}</p>
+        <p className="text-xl font-medium text-center">{message}</p>
         {buttonText && buttonLink && (
           <Link
             href={buttonLink}
