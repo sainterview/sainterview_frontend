@@ -368,17 +368,13 @@ const Page = (props: any) => {
     // console.log(questionlinks)
   }, [isLoading]);
 
-  // React.useEffect(() => {
-  //   if (!isMuted) {
-  //     startSpeechRecognition();
-  //   } else {
-  //     stopSpeechRecognition();
-  //   }
-  // }, [isMuted, currentQueIndex]);
-
-  // console.log(questionlinks[currentQueIndex]?.audio)
-
-  // let audio = new Audio(questionlinks[currentQueIndex]?.audio);
+  React.useEffect(() => {
+    if (!isMuted) {
+      startSpeechRecognition();
+    } else {
+      stopSpeechRecognition();
+    }
+  }, [isMuted, currentQueIndex]);
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
@@ -491,11 +487,14 @@ const Page = (props: any) => {
                 }}
               >
                 <p className="text-gray-100 flex font-semibold text-xl items-center ">
-                  {" "}
                   <p className="mr-2">
                     <IconClock />
-                  </p>{" "}
-                  Time Remaining: <CountdownTimer initialDuration={300} />
+                  </p>
+                  Time Remaining:{" "}
+                  <CountdownTimer
+                    initialDuration={50}
+                    indterview_id={interview_id}
+                  />
                 </p>
               </button>
               <div></div>
