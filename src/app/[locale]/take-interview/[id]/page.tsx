@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import logo from "@/assets/logos/logo.png";
@@ -18,7 +18,8 @@ import CountdownTimer from "@/components/interviewe/CountDownTimer";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import axios from "axios";
-import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import toast from "react-hot-toast";
 
 type Props = {
   id: string;
@@ -29,6 +30,7 @@ const Page = (props: any) => {
   const companyLogo = params.get("company_logo");
   const pathname = usePathname();
   const segments = pathname.split("/");
+  const { logout } = useAuth();
   const interview_id = segments.length >= 3 ? segments[3] : null;
 
   const fetcher = (url: string) => {
@@ -225,7 +227,7 @@ const Page = (props: any) => {
               setRecognizedSpeech("");
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              if (currentQueIndex === questionlinks.length - 2) {
+              if (currentQueIndex === questionlinks.length - 1) {
                 setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
               } else {
                 setCurrentQueIndex((prevIndex) => {
@@ -242,17 +244,21 @@ const Page = (props: any) => {
               setAudioBlob(null);
               startRecording();
             } else {
-              localStorage.removeItem("attendeeToken");
-              alert(
+              toast.error(
                 "You have encountered an error. Please contact the administrator",
               );
-              router.replace(`/take-interview/${interview_id}/verify`);
+              setTimeout(() => {
+                logout();
+              }, 3000);
             }
           });
       } catch (error) {
         console.error("Error uploading audio:", error);
 
         // TODO: Remove
+        if (currentQueIndex === questionlinks.length - 1) {
+          setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
+        }
         setCurrentQueIndex((prevIndex) => {
           const newIndex = prevIndex + 1;
           return newIndex;
@@ -302,7 +308,6 @@ const Page = (props: any) => {
     return () => clearInterval(intervalId);
   }, [currentQueIndex, handlenextquestion, ModalData]);
 
-  // Set the srcObject of the video element when the media stream is available
   React.useEffect(() => {
     if (clientVdoRef.current) {
       clientVdoRef.current.srcObject = mediaStream;
@@ -380,7 +385,7 @@ const Page = (props: any) => {
       });
       console.log("Media permissions turned off");
       stream.getTracks().forEach((track) => track.stop());
-      router.push(`/take-interview/${interview_id}/verify`);
+      logout();
       setInterviewExitModal(false);
     } catch (error) {
       console.error("Error turning off media permissions:", error);
@@ -389,12 +394,7 @@ const Page = (props: any) => {
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
-      {ModalData.isOpen && (
-        <MediaPermissionsModal
-          type={ModalData.type}
-          indterviewiD={interview_id}
-        />
-      )}
+      {ModalData.isOpen && <MediaPermissionsModal type={ModalData.type} />}
       {exitModal && (
         <InterviewExitModal
           indterviewiD={interview_id}
@@ -433,7 +433,7 @@ const Page = (props: any) => {
             {questionlinks[currentQueIndex]?.video ? (
               <video
                 key={questionlinks[currentQueIndex]?.video}
-                className="h-[70%] w-auto object-cover object-center rounded-xl "
+                className="h-[70%] w-auto object-cover object-center rounded-xl  "
                 ref={videoRef}
                 autoPlay
                 poster={data?.data.avatar?.thumbnail_path}
@@ -475,7 +475,7 @@ const Page = (props: any) => {
             {isVideoEnabled ? (
               <div className=" w-full object-cover object-center rounded-xl  bg-[#121619] h-[70%] ">
                 <video
-                  className="h-full w-[80%] object-cover object-center rounded-xl mb-2"
+                  className="h-full w-auto object-cover object-center rounded-xl mb-2"
                   ref={clientVdoRef}
                   autoPlay
                   playsInline
@@ -510,7 +510,7 @@ const Page = (props: any) => {
                   </p>
                   Time Remaining:{" "}
                   <CountdownTimer
-                    initialDuration={50}
+                    initialDuration={1800}
                     indterview_id={interview_id}
                   />
                 </p>
@@ -613,8 +613,6 @@ const InterviewExitModal = ({
   handleCancel: () => void;
   handleExit: () => void;
 }) => {
-  const router = useRouter();
-
   return (
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
       <div className="bg-white p-6 py-10 rounded-lg w-1/4 flex items-center justify-evenly flex-col text-2xl gap-10">
@@ -638,54 +636,45 @@ const InterviewExitModal = ({
   );
 };
 
-const MediaPermissionsModal = ({
-  type,
-  indterviewiD,
-}: {
-  type: string;
-  indterviewiD: string | null;
-}) => {
+const MediaPermissionsModal = ({ type }: { type: string }) => {
   let message = "";
-  let buttonText = null;
-  let buttonLink = null;
+  let buttonText: string | null = null;
+  const { logout } = useAuth();
 
   switch (type) {
     case "MEDIA_NOT_ENABLED":
       message =
         "Please enable microphone and camera access to proceed with the interview.";
-      buttonText = null;
-      buttonLink = null;
       break;
     case "SAVING_ANSWER":
       message = "Please wait while we save your answer.";
-      buttonText = null;
-      buttonLink = null;
       break;
     case "NO_AUDIO":
-      message = "Please Answer Once Again. No audio  Was Recorded";
-      buttonText = null;
-      buttonLink = null;
+      message = "Please answer once again. No audio was recorded.";
       break;
     case "INTERVIEW_FINISH":
       message = "No more questions. Would you like to end the interview?";
       buttonText = "Yes";
-      buttonLink = `/take-interview/${indterviewiD}/verify`;
       break;
     default:
       message = "Saving Your Answer";
   }
 
+  const handleButtonClick = () => {
+    logout();
+  };
+
   return (
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
       <div className="bg-white p-6 py-10 rounded-lg w-1/4 flex items-center justify-evenly flex-col text-2xl gap-10">
         <p className="text-xl font-medium text-center">{message}</p>
-        {buttonText && buttonLink && (
-          <Link
-            href={buttonLink}
+        {buttonText && (
+          <button
+            onClick={handleButtonClick}
             className="w-1/3 text-center py-2 rounded-xl text-white bg-blue-500 text-2xl"
           >
             {buttonText}
-          </Link>
+          </button>
         )}
       </div>
     </div>
