@@ -120,6 +120,16 @@ const BasicDetailsModal = (props: Props) => {
     { value: "other", label: "Other" },
   ];
 
+  const job_level = [
+    { value: "entry_level", label: "Entry Level" },
+    { value: "junior", label: "Junior" },
+    { value: "mid_level", label: "Mid Level" },
+    { value: "senior", label: "Senior" },
+    { value: "manager", label: "Manager" },
+    { value: "director", label: "Director" },
+    { value: "executive", label: "Executive" },
+  ];
+
   return (
     <>
       <div
@@ -138,7 +148,9 @@ const BasicDetailsModal = (props: Props) => {
         <div className="">
           <Dropdown
             options={industry_choice}
-            defaultValue={industry_choice[0].value}
+            defaultValue={
+              data.industry ? data.industry : industry_choice[0].value
+            }
             onStateChange={handleIndustryChange}
             label="Industry"
             required
@@ -160,7 +172,9 @@ const BasicDetailsModal = (props: Props) => {
 
           <Dropdown
             options={department_choice}
-            defaultValue={department_choice[0].value}
+            defaultValue={
+              data.department ? data.department : department_choice[0].value
+            }
             onStateChange={handleDepartmentChange}
             label="Department"
             required
@@ -279,17 +293,9 @@ const BasicDetailsModal = (props: Props) => {
 
         <div>
           <Dropdown
-            options={[
-              { value: "entry_level", label: "Entry Level" },
-              { value: "junior", label: "Junior" },
-              { value: "mid_level", label: "Mid Level" },
-              { value: "senior", label: "Senior" },
-              { value: "manager", label: "Manager" },
-              { value: "director", label: "Director" },
-              { value: "executive", label: "Executive" },
-            ]}
+            options={job_level}
             required
-            defaultValue={data.jobLevel}
+            defaultValue={data.jobLevel ? data.jobLevel : job_level[0].value}
             onStateChange={handlejobLevelChange}
             label="Job Level"
           />
