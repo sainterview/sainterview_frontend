@@ -23,23 +23,25 @@ const BasicDetailsModal = (props: Props) => {
   const router = useRouter();
   const handleBack = () => router.back();
 
+  const [dummy, setDummy] = useState(false);
+
   React.useEffect(() => {
     dispatch({ type: "UPDATE_BASIC_DETAILS", payload: data });
   }, [data]);
   console.log(state);
 
   function handleIndustryChange(industry: string) {
-    if (industry == "other") {
+    if (industry === "other") {
       setFreeformat({ ...freeFormat, industry: industry });
     }
     setData({ ...data, industry: industry });
   }
 
   function handleDepartmentChange(department: string) {
-    if (department == "other") {
+    if (department === "other") {
       setFreeformat({ ...freeFormat, department: department });
     }
-    setData({ ...data, department });
+    setData({ ...data, department: department });
   }
 
   function handleInterviewModeChange(
@@ -245,8 +247,8 @@ const BasicDetailsModal = (props: Props) => {
               <ToggleButton
                 label="Both"
                 value="case-study"
-                checked={false}
-                onChange={(value, checked) => null}
+                checked={dummy}
+                onChange={(value, checked) => setDummy(!dummy)}
                 labelPosition="left"
               />
             </div>

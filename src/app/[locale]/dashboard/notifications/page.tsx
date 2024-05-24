@@ -8,6 +8,16 @@ import Spinner from "@/components/custom/spinner";
 import { IconBellRinging } from "@tabler/icons-react";
 
 export default function Notifications() {
+  const dummyData = [
+    {
+      name: "M Akil P Raj",
+      time: "10:30 AM",
+    },
+    {
+      name: "Ananya Siraj",
+      time: "11:00 AM",
+    },
+  ];
   const fetcher = async (url: string) => {
     const token = localStorage.getItem("jwtToken");
     const headers = token
@@ -25,7 +35,7 @@ export default function Notifications() {
     `${API_BASE_URL}/organization`,
     fetcher,
   );
-  console.log(data);
+  console.log("notification", data);
   if (isLoading) {
     return <Spinner h="full" w="full" />;
   }
@@ -36,13 +46,11 @@ export default function Notifications() {
 
   return (
     <>
-      {data.data.notifications.length > 0 ? (
+      {dummyData.length > 0 ? (
         <div className="flex flex-col gap-5 p-5">
-          {data.data.notifications.map(
-            (items: any, index: Key | null | undefined) => (
-              <NotificationCard {...items} key={index} />
-            ),
-          )}
+          {dummyData?.map((items: any, index: Key | null | undefined) => (
+            <NotificationCard {...items} key={index} />
+          ))}
         </div>
       ) : (
         <div className="w-full h-full center">
