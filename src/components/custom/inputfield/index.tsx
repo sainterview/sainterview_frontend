@@ -1,10 +1,22 @@
-"use client";
 import React, { ChangeEvent } from "react";
 
 interface InputFieldProps {
   label: string;
   id: string;
-  type?: string;
+  type?:
+    | "text"
+    | "password"
+    | "email"
+    | "number"
+    | "tel"
+    | "url"
+    | "date"
+    | "time"
+    | "datetime-local"
+    | "month"
+    | "week"
+    | "search"
+    | "color";
   placeholder?: string;
   value?: string | number;
   required?: boolean;
@@ -14,7 +26,7 @@ interface InputFieldProps {
 const InputField: React.FC<InputFieldProps> = ({
   label,
   id,
-  type = "text",
+  type,
   placeholder,
   value,
   required,
@@ -23,7 +35,7 @@ const InputField: React.FC<InputFieldProps> = ({
   return (
     <div className="text-black my-2">
       <label htmlFor={id} className="my-2 text-gray-700 text-xl font-medium">
-        {label}{" "}
+        {label}
         {required && <span className="text-red-500 text-2xl">&#42;</span>}
       </label>
       {type === "tel" ? (

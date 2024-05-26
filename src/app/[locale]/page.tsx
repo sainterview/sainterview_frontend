@@ -8,7 +8,7 @@ import Title from "@/components/landingPage/title";
 
 export default function Home() {
   return (
-    <main className="p-0 m-0">
+    <main className="p-0 m-0 bg-white">
       <div className="bg-hero bg-cover bg-no-repeat">
         {/* Navbar Section */}
         <Navbar />
@@ -32,10 +32,10 @@ export default function Home() {
                 <span className="font-semibold">
                   Revolutionizing Interviews with
                 </span>
-                <p className="normal-case font-light xl:text-5xl">
+                <span className="normal-case font-light xl:text-5xl">
                   A seamless fusion of Precision, Efficiency and Future-Ready
                   Innovation
-                </p>
+                </span>
               </p>
               <div className="flex tiems-center justify-center gap-8 font-medium">
                 <Link

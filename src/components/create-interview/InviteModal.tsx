@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import InputField from "../custom/inputfield";
 import { useData } from "@/context/CreateInterviewContext";
 
@@ -22,10 +22,9 @@ const InviteModal = (props: Props) => {
     state.invitationDetails.participants,
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     const startDateTime = new Date(startDate + "T" + startTime);
     const endDateTime = new Date(endDate + "T" + endTime);
-
     dispatch({
       type: "UPDATE_PARTICIPANTS",
       payload: {
