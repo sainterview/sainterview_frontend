@@ -11,9 +11,8 @@ import { useEffect } from "react";
 
 export default function RootLayout(props: any) {
   const pathname = usePathname();
-  // const shouldShowModal = pathname.includes("/popups/");
+  const shouldShowModal = pathname.includes("/popups/");
   const { verifyToken } = useAuth();
-
   useEffect(() => {
     verifyToken();
   }, [pathname]);
@@ -29,7 +28,7 @@ export default function RootLayout(props: any) {
         <DataProvider>
           <div className="overflow-y-auto h-full">
             {props.children}
-            {props.modal}
+            {shouldShowModal && props.modal}
           </div>
         </DataProvider>
       </div>
