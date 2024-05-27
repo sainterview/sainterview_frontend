@@ -101,7 +101,6 @@ const OrganisationInformation = (props: Props) => {
           />
           <Dropdown
             options={organizationTypes}
-            defaultValue={organizationType}
             onStateChange={(value) => setOrganizationType(value)}
             label="Organisation Type"
           />
@@ -128,7 +127,6 @@ const OrganisationInformation = (props: Props) => {
           />
           <Dropdown
             options={employeeOptions}
-            defaultValue={employeeCount}
             onStateChange={(value) => setEmployeeCount(value)}
             label="No Of Employees"
           />

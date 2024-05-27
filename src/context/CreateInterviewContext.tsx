@@ -36,8 +36,8 @@ type Dispatch = (action: Action) => void;
 const initialInterviewState: CreateInterviewType = {
   insterviewType: "job-interview",
   basicDetails: {
-    industry: "",
-    department: "",
+    industry: "technology",
+    department: "sales",
     jobRole: "",
     designation: "",
     mode: "case-study",

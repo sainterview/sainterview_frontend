@@ -8,8 +8,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={urbanist.className}>{children}</body>
-    </html>
+    <main>
+      <div className={urbanist.className}>{children}</div>
+    </main>
   );
 }
