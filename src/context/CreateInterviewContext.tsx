@@ -15,6 +15,10 @@ type Action =
       };
     }
   | {
+      type: "UPDATE_AI_QUESTIONS";
+      payload: CreateInterviewType["aiQuestions"];
+    }
+  | {
       type: "UPDATE_INTERVIEW_TYPE";
       payload: CreateInterviewType["insterviewType"];
     }
@@ -94,6 +98,8 @@ const dataReducer = (
       return { ...state, avatar: action.payload };
     case "UPDATE_PARTICIPANTS":
       return { ...state, invitationDetails: action.payload };
+    case "UPDATE_AI_QUESTIONS":
+      return { ...state, aiQuestions: action.payload };
     default:
       return state;
   }

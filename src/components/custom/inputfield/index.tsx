@@ -20,6 +20,7 @@ interface InputFieldProps {
   placeholder?: string;
   value?: string | number;
   required?: boolean;
+  disabled?: boolean;
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -30,6 +31,7 @@ const InputField: React.FC<InputFieldProps> = ({
   placeholder,
   value,
   required,
+  disabled = false,
   onChange,
 }) => {
   return (
@@ -42,21 +44,25 @@ const InputField: React.FC<InputFieldProps> = ({
         <input
           type="tel"
           id={id}
+          name={id}
           value={value}
           onChange={onChange}
           className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
           placeholder={placeholder}
-          required
+          required={required}
+          disabled={disabled}
         />
       ) : (
         <input
           type={type}
           id={id}
+          name={id}
           value={value}
           onChange={onChange}
           className="border border-black/10 rounded-md px-2 py-3   text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
           placeholder={placeholder}
-          required
+          required={required}
+          disabled={disabled}
         />
       )}
     </div>

@@ -113,7 +113,7 @@ export default function PhotoModal({
       setLoader(true);
       const token = localStorage.getItem("jwtToken");
       const response = await axios.post(
-        `${API_BASE_URL}/interview`,
+        `${API_BASE_URL}/interview/preview`,
         {
           industry: state.basicDetails.industry,
           job_role: state.basicDetails.jobRole,
@@ -144,7 +144,8 @@ export default function PhotoModal({
 
       if (response.status === 200) {
         setLoader(false);
-        router.push("/dashboard/interview");
+        const interview_id = response.data.data.id;
+        router.push(`/dashboard/interview/edit-interview/${interview_id}`);
       } else {
         setLoader(false);
         console.log(response);
