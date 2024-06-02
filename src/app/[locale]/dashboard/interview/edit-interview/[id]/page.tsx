@@ -34,7 +34,9 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
   const [participantEmails, setParticipantEmails] = useState<string[]>(
     state.invitationDetails.participants,
   );
-  const [newaiQuestions, setaiQuestions] = useState<string[]>();
+  const [newaiQuestions, setaiQuestions] = useState<string[]>(
+    state.aiQuestions,
+  );
   const [date, setDate] = useState<{ startDate: string; endDate: string }>({
     startDate: "",
     endDate: "",
@@ -151,12 +153,13 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
 
   const removeAiQuestion = (question: string) => {
     if (state.aiQuestions) {
-      const index = state.aiQuestions.QuestionsList.indexOf(question);
+      const index = state.aiQuestions.indexOf(question);
       if (index > -1) {
-        state.aiQuestions.QuestionsList.splice(index, 1);
+        state.aiQuestions.splice(index, 1);
       }
     } else {
       console.log("No questions present");
+      toast.error("No questions present");
     }
   };
 
@@ -502,16 +505,16 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
             </div>
 
             {(!interview.opening_remarks || !interview.closing_remarks) &&
-              interview.questions?.map(
-                (question, index: { question: string; index: number }) => (
+              interview.questions.question.map(
+                (question: string, index: number) => (
                   <>
                     <InputField
                       label="Question"
                       id="question"
                       type="text"
-                      value={question.question}
+                      value={question}
                       placeholder="Type Your Question Here"
-                      key={question.index}
+                      key={index}
                       onChange={(e) => handleAiQuestions(e)}
                     />
                     <button onClick={() => removeAiQuestion(question)}>

@@ -21,9 +21,7 @@ export type CreateInterviewType = {
     generated_questions_count: number;
     customQuestionsList: { question: string; answer: string }[];
   };
-  aiQuestions?: {
-    QuestionsList: string[];
-  };
+  aiQuestions: string[];
   customRemarks: {
     jobdescription: string;
     culturalFit: string;

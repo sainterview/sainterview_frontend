@@ -69,6 +69,7 @@ const initialInterviewState: CreateInterviewType = {
     endDate: new Date(),
     participants: [],
   },
+  aiQuestions: [],
 };
 
 const dataReducer = (
