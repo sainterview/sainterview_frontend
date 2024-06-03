@@ -21,6 +21,7 @@ import toast from "react-hot-toast";
 import useSWR from "swr";
 import Image from "next/image";
 import { BsQuestion } from "react-icons/bs";
+import { create } from "domain";
 
 const Page = ({ params: { id } }: { params: { id: string } }) => {
   const [loader, setLoader] = useState(false);
@@ -31,7 +32,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     state.customQuestions,
   );
   const [newcustomRemarks, setcustomRemarks] = useState(state.customRemarks);
-  const [participantEmails, setParticipantEmails] = useState<string[]>(
+  const [participantEmails, setParticipantEmails] = useState(
     state.invitationDetails.participants,
   );
   const [newaiQuestions, setaiQuestions] = useState<string[]>(
@@ -45,39 +46,6 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     startTime: "",
     endTime: "",
   });
-
-  const fetcher = (url: string) => {
-    const token = localStorage.getItem("jwtToken");
-    const headers = token
-      ? {
-          Authorization: `Bearer ${token}`,
-          "Access-Control-Allow-Origin": "*",
-        }
-      : {
-          Authorization: `Bearer `,
-        };
-
-    return axios.get(url, { headers }).then((res) => res.data);
-  };
-
-  const { data, error, isLoading } = useSWR(
-    `${API_BASE_URL}/interview/${id}`,
-    fetcher,
-  );
-
-  const interview = data?.data ? data.data : null;
-
-  if (isLoading) {
-    return <Spinner h="full" w="full" />;
-  }
-
-  if (error) {
-    return <div>error Fetching Data</div>;
-  }
-
-  useEffect(() => {
-    setaiQuestions(interview.questions.question);
-  }, []);
 
   useEffect(() => {
     const startDateTime = new Date(date.startDate + "T" + time.startTime);
@@ -98,17 +66,54 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     time.endTime,
   ]);
 
-  const formattedStartDate = `${new Date(interview.start_time).getFullYear()}-${
-    new Date(interview.start_time).getMonth() + 1 < 10 ? "0" : ""
-  }${new Date(interview.start_time).getMonth() + 1}-${
-    new Date(interview.start_time).getDate() < 10 ? "0" : ""
-  }${new Date(interview.start_time).getDate()}`;
+  useEffect(() => {
+    dispatch({
+      type: "UPDATE_BASIC_DETAILS",
+      payload: newbasicDetails,
+    });
+  }, [newbasicDetails]);
 
-  const formattedEndDate = `${new Date(interview.end_time).getFullYear()}-${
-    new Date(interview.end_time).getMonth() + 1 < 10 ? "0" : ""
-  }${new Date(interview.end_time).getMonth() + 1}-${
-    new Date(interview.end_time).getDate() < 10 ? "0" : ""
-  }${new Date(interview.end_time).getDate()}`;
+  useEffect(() => {
+    dispatch({
+      type: "UPDATE_CUSTOM_QUESTIONS",
+      payload: {
+        questions: newcustomQuestions.customQuestionsList,
+        generated_questions_count: newcustomQuestions.generated_questions_count,
+      },
+    });
+  }, [newcustomQuestions]);
+
+  useEffect(() => {
+    dispatch({
+      type: "UPDATE_CUSTOM_REMARKS",
+      payload: newcustomRemarks,
+    });
+  }, [newcustomRemarks]);
+
+  useEffect(() => {
+    dispatch({
+      type: "UPDATE_AI_QUESTIONS",
+      payload: newaiQuestions,
+    });
+  }, [newaiQuestions]);
+
+  console.log(newaiQuestions);
+
+  const formattedStartDate = `${new Date(
+    state.invitationDetails.startDate,
+  ).getFullYear()}-${
+    new Date(state.invitationDetails.startDate).getMonth() + 1 < 10 ? "0" : ""
+  }${new Date(state.invitationDetails.startDate).getMonth() + 1}-${
+    new Date(state.invitationDetails.startDate).getDate() < 10 ? "0" : ""
+  }${new Date(state.invitationDetails.startDate).getDate()}`;
+
+  const formattedEndDate = `${new Date(
+    state.invitationDetails.endDate,
+  ).getFullYear()}-${
+    new Date(state.invitationDetails.endDate).getMonth() + 1 < 10 ? "0" : ""
+  }${new Date(state.invitationDetails.endDate).getMonth() + 1}-${
+    new Date(state.invitationDetails.endDate).getDate() < 10 ? "0" : ""
+  }${new Date(state.invitationDetails.endDate).getDate()}`;
 
   const handlebasicDetails = (e: React.ChangeEvent<HTMLInputElement>) => {
     setbasicDetails({
@@ -137,8 +142,13 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     setParticipantEmails((prevEmails) => [...prevEmails, email]);
   };
 
-  const handleAiQuestions = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setaiQuestions((prevQuestions) => [...prevQuestions, e.target.value]);
+  const handleAiQuestions = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    index: number,
+  ) => {
+    const updatedQuestions = [...newaiQuestions];
+    updatedQuestions[index] = e.target.value;
+    setaiQuestions(updatedQuestions);
   };
 
   const handleInterviewCreate = () => {
@@ -152,14 +162,78 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
   };
 
   const removeAiQuestion = (question: string) => {
-    if (state.aiQuestions) {
-      const index = state.aiQuestions.indexOf(question);
-      if (index > -1) {
-        state.aiQuestions.splice(index, 1);
-      }
+    const updatedQuestions = newaiQuestions.filter((q) => q !== question);
+    setaiQuestions(updatedQuestions);
+  };
+
+  const removeCustomQuestion = (question: string) => {
+    const updatedQuestions = newcustomQuestions.customQuestionsList.filter(
+      (q) => q.question !== question,
+    );
+    setcustomQuestions((prevState) => ({
+      ...prevState,
+      customQuestionsList: updatedQuestions,
+    }));
+  };
+
+  const createInterview = async () => {
+    if (
+      state.basicDetails.industry === "" ||
+      state.basicDetails.department === "" ||
+      state.basicDetails.jobLevel === "" ||
+      state.basicDetails.jobRole === "" ||
+      state.basicDetails.designation === "" ||
+      !state.basicDetails.parameters ||
+      state.basicDetails.parameters.length === 0 ||
+      state.customQuestions.generated_questions_count === 0 ||
+      state.customRemarks.jobdescription === ""
+    ) {
+      toast.error("Required Fileds not found");
     } else {
-      console.log("No questions present");
-      toast.error("No questions present");
+      try {
+        setLoader(true);
+        const token = localStorage.getItem("jwtToken");
+        const response = await axios.post(
+          `${API_BASE_URL}/interview/preview`,
+          {
+            industry: state.basicDetails.industry,
+            job_role: state.basicDetails.jobRole,
+            job_description: state.customRemarks.jobdescription,
+            designation: state.basicDetails.designation,
+            job_level: state.basicDetails.jobLevel,
+            avatar_id: state.avatar,
+            generated_questions_count:
+              state.customQuestions.generated_questions_count,
+            participants: state.invitationDetails.participants,
+            parameters: state.basicDetails.parameters,
+            extra_questions: state.customQuestions.customQuestionsList,
+            start_time: state.invitationDetails.startDate,
+            end_time: state.invitationDetails.endDate,
+            interviewer_name: state.customRemarks.nameOnScreen,
+            opening_remarks: state.customRemarks.openingRemarks,
+            closing_remarks: state.customRemarks.closingRemarks,
+            generatedQuestions: newaiQuestions,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*",
+            },
+          },
+        );
+        if (response.status === 200) {
+          setLoader(false);
+          router.push("/dashboard/interview");
+        } else {
+          setLoader(false);
+          toast.error("Error creating interview", { position: "top-right" });
+        }
+      } catch (error) {
+        setLoader(false);
+        toast.error("Error creating interview", { position: "top-right" });
+        console.error("Error creating interview:", error);
+      }
     }
   };
 
@@ -167,7 +241,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     <div className="w-full">
       <div className="w-full py-5 flex justify-between items-center pr-5">
         <h1 className="text-3xl font-bold capitalize">
-          {interview.department} new project
+          {newbasicDetails.department} new project
         </h1>
         <div className="center gap-5">
           <button className="flex gap-2 min-w-fit border-[1px] border-black py-2 px-4 rounded-lg font-semibold">
@@ -175,10 +249,19 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
             Delete
           </button>
           <button
-            className="flex gap-2 min-w-fit border-[1px] border-black text-white bg-black py-2 px-4 rounded-lg font-semibold"
-            onClick={handleInterviewCreate}
+            onClick={createInterview}
+            className={`px-4 py-2 rounded-lg text-white text-xl font-semibold ${
+              loader ? "bg-gray-800" : "bg-black"
+            }`}
+            disabled={loader}
           >
-            Create Interview
+            {loader ? (
+              <div className="mx-3">
+                <Spinner h="8" w="8" />
+              </div>
+            ) : (
+              "Create Interview"
+            )}
           </button>
         </div>
       </div>
@@ -190,7 +273,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 label="Industry"
                 id="industry"
                 type="text"
-                value={interview.industry}
+                value={newbasicDetails.industry}
                 onChange={(e) => handlebasicDetails(e)}
                 disabled
               />
@@ -200,7 +283,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 label="Department"
                 id="department"
                 type="text"
-                value={interview.designation}
+                value={newbasicDetails.designation}
                 onChange={(e) => handlebasicDetails(e)}
                 disabled
               />
@@ -212,7 +295,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 label="Designation"
                 id="designation"
                 type="text"
-                value={interview.designation}
+                value={newbasicDetails.designation}
                 onChange={(e) => handlebasicDetails(e)}
                 disabled
               />
@@ -220,29 +303,29 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
             <div className="flex-1">
               <InputField
                 label="Job Role"
-                id="job_role"
+                id="jobRole"
                 type="text"
-                value={interview.job_role}
+                value={newbasicDetails.jobRole}
                 onChange={(e) => handlebasicDetails(e)}
                 disabled
               />
             </div>
           </div>
           <div className="flex gap-5">
-            <div className="flex-1">
+            {/* <div className="flex-1">
               <div>
                 <h3 className="my-1 text-gray-700 text-xl font-medium">
                   Interview Mode
                 </h3>
-                {/* <div className="text-xl">{interview.mode}</div> */}
+                <div className="text-xl">{interview.mode}</div>
               </div>
-            </div>
+            </div> */}
             <div className="flex-1">
               <div className="flex items-start space-x-4 flex-col justify-center">
                 <h3 className="my-1 text-gray-700 text-xl font-medium">
                   Rating Scale
                 </h3>
-                <span className="text-xl">{interview.rating_scale}</span>
+                <span className="text-xl">{newbasicDetails.ratingScale}</span>
               </div>
             </div>
           </div>
@@ -251,7 +334,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Selected Parameters
             </h3>
             <div className="flex flex-wrap gap-2">
-              {interview.parameters.map((parameter: string) => (
+              {newbasicDetails.parameters.map((parameter: string) => (
                 <button
                   key={parameter}
                   className="py-2 px-3 text-center border border-gray-500 rounded-full text-white bg-[#4E5359]"
@@ -261,7 +344,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               ))}
             </div>
           </div>
-          <div className="mt-5">
+          {/* <div className="mt-5">
             <h3 className="my-1 text-gray-700 text-xl font-medium">
               Selected Avatar
             </h3>
@@ -275,7 +358,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 height={200}
               />
             </div>
-          </div>
+          </div> */}
           <div className="mt-5">
             <h3 className="my-1 text-gray-700 text-xl font-medium">
               Interview Date & Time
@@ -301,7 +384,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                     label="Start Time"
                     id="start_time"
                     type="time"
-                    value={new Date(interview.start_time)
+                    value={new Date(state.invitationDetails.startDate)
                       .toLocaleTimeString()
                       .replace(
                         /^\d+:(\d+):\d+\s(\w+)$/,
@@ -339,7 +422,9 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                     label="End Time"
                     id="end_time"
                     type="time"
-                    value={new Date(interview.end_time).toLocaleTimeString()}
+                    value={new Date(
+                      state.invitationDetails.endDate,
+                    ).toLocaleTimeString()}
                     onChange={(e) =>
                       setTime((prevTime) => ({
                         ...prevTime,
@@ -355,7 +440,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
             <div>
               <InputField
                 label="Interviewer Name"
-                id="interviewer_name"
+                id="nameOnScreen"
                 type="text"
                 value={state.customRemarks.nameOnScreen}
                 onChange={(e) => handlecustomRemarks(e)}
@@ -369,8 +454,8 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Job Description
             </label>
             <textarea
-              id="description"
-              value={interview.job_description}
+              id="jobdescription"
+              value={newcustomRemarks.jobdescription}
               onChange={(e) => handlecustomRemarks(e)}
               className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
@@ -380,8 +465,8 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Cultural Fit
             </label>
             <textarea
-              id="cultural_fit"
-              value={interview.cultural_fit}
+              id="culturalFit"
+              value={newcustomRemarks.culturalFit}
               onChange={(e) => handlecustomRemarks(e)}
               className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
@@ -391,8 +476,8 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Custom Opening remarks
             </label>
             <textarea
-              id="opening_remarks"
-              value={interview.opening_remarks}
+              id="openingRemarks"
+              value={newcustomRemarks.openingRemarks}
               onChange={(e) => handlecustomRemarks(e)}
               className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
@@ -402,8 +487,8 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Custom Closing Remarks
             </label>
             <textarea
-              id="closing_remarks"
-              value={interview.closing_remarks}
+              id="closingRemarks"
+              value={newcustomRemarks.closingRemarks}
               onChange={(e) => handlecustomRemarks(e)}
               className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
@@ -415,9 +500,6 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               <h3 className="my-1 text-gray-700 text-xl font-medium">
                 Participants Details
               </h3>
-              <button className="px-3 py-2 font-medium text-white rounded-full bg-black w-full md:w-auto">
-                Add Participant
-              </button>
             </div>
             <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
               <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
@@ -449,7 +531,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                         {participantEmails?.map((participant, index) => (
                           <>
                             <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap">
-                              {index}
+                              {index + 1}
                             </td>
                             <td className="px-4 py-4 text-xl text-gray-500 tex whitespace-nowrap">
                               {participant}
@@ -482,17 +564,27 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               </h3>
             </div>
 
-            {state.customQuestions.customQuestionsList.map(
-              (question: { question: string }, index) => (
-                <InputField
-                  label="Question"
-                  id="question"
-                  type="text"
-                  value={question.question}
-                  placeholder="Type Your Question Here"
-                  key={index}
-                />
-              ),
+            {newcustomQuestions.customQuestionsList.map(
+              (question: { question: string }, index) =>
+                (question.question !== null || "") && (
+                  <div key={index} className="flex gap-5 w-full">
+                    <div className="w-full">
+                      <InputField
+                        label=""
+                        id={`question-${index}`}
+                        type="text"
+                        value={question.question}
+                        placeholder="Type Your Question Here"
+                      />
+                    </div>
+                    <button
+                      className="text-gray-500 transition-colors duration-200 dark:hover:text-red-500 hover:text-red-500 focus:outline-none"
+                      onClick={() => removeCustomQuestion(question.question)}
+                    >
+                      <IconTrash />
+                    </button>
+                  </div>
+                ),
             )}
           </div>
 
@@ -504,25 +596,28 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               </h3>
             </div>
 
-            {(!interview.opening_remarks || !interview.closing_remarks) &&
-              interview.questions.question.map(
-                (question: string, index: number) => (
-                  <>
-                    <InputField
-                      label="Question"
-                      id="question"
-                      type="text"
-                      value={question}
-                      placeholder="Type Your Question Here"
-                      key={index}
-                      onChange={(e) => handleAiQuestions(e)}
-                    />
-                    <button onClick={() => removeAiQuestion(question)}>
-                      delete
+            {newaiQuestions.map(
+              (question, index) =>
+                (question.question !== null || "") && (
+                  <div key={index} className="flex gap-5 w-full">
+                    <div className="w-full">
+                      <InputField
+                        label=""
+                        id={`question-${index}`}
+                        type="text"
+                        value={question.question}
+                        placeholder="Type Your Question Here"
+                      />
+                    </div>
+                    <button
+                      className="text-gray-500 transition-colors duration-200 dark:hover:text-red-500 hover:text-red-500 focus:outline-none"
+                      onClick={() => removeAiQuestion(question)}
+                    >
+                      <IconTrash />
                     </button>
-                  </>
+                  </div>
                 ),
-              )}
+            )}
           </div>
         </div>
       </div>

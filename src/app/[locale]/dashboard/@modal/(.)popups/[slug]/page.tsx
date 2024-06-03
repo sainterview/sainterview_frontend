@@ -15,6 +15,7 @@ import { useData } from "@/context/CreateInterviewContext";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import toast from "react-hot-toast";
+
 interface ComponentsMap {
   [key: string]: React.ComponentType<any>;
 }
@@ -33,7 +34,7 @@ export default function PhotoModal({
 }: {
   params: { slug: string };
 }) {
-  const Component = componentsMap[slug] || (() => <Modal>fd</Modal>);
+  const Component = componentsMap[slug] || (() => <Modal>Invalid step</Modal>);
 
   const [loader, setLoader] = useState(false);
 
@@ -46,13 +47,13 @@ export default function PhotoModal({
         return "/dashboard/popups/basic-interview-details";
       case "basic-interview-details":
         if (
-          (state.basicDetails.industry === "" &&
-            state.basicDetails.department === "" &&
-            state.basicDetails.jobLevel === "" &&
-            state.basicDetails.jobRole === "" &&
-            state.basicDetails.designation === "" &&
-            state.basicDetails.parameters === null) ||
-          state.basicDetails.parameters.length == 0
+          state.basicDetails.industry === "" ||
+          state.basicDetails.department === "" ||
+          state.basicDetails.jobLevel === "" ||
+          state.basicDetails.jobRole === "" ||
+          state.basicDetails.designation === "" ||
+          !state.basicDetails.parameters ||
+          state.basicDetails.parameters.length === 0
         ) {
           toast.error("Required Fields not found");
           return "/dashboard/popups/basic-interview-details";
@@ -60,14 +61,14 @@ export default function PhotoModal({
           return "/dashboard/popups/add-custom-questions";
         }
       case "add-custom-questions":
-        if (state.customQuestions.generated_questions_count == 0) {
+        if (state.customQuestions.generated_questions_count === 0) {
           toast.error("Enter Question Count");
           return "/dashboard/popups/add-custom-questions";
         } else {
           return "/dashboard/popups/add-custom-interview-remarks";
         }
       case "add-custom-interview-remarks":
-        if (state.customRemarks.jobdescription == "") {
+        if (state.customRemarks.jobdescription === "") {
           toast.error("Enter Job Description");
           return "/dashboard/popups/add-custom-interview-remarks";
         } else {
@@ -81,25 +82,23 @@ export default function PhotoModal({
   };
 
   const onNext = () => {
-    if (slug != "add-participants") {
+    if (slug !== "add-participants") {
       const nextRoute = getNextRoute(slug);
       router.push(nextRoute);
     } else {
-      if (state.invitationDetails.participants.length == 0) {
-        toast.error("Please add atleast one participant");
+      if (state.invitationDetails.participants.length === 0) {
+        toast.error("Please add at least one participant");
       } else if (
         state.invitationDetails.startDate > state.invitationDetails.endDate
       ) {
-        toast.error("Check the Dates !");
+        toast.error("Check the Dates!");
       } else if (
         isNaN(Date.parse(state.invitationDetails.startDate.toString())) ||
         isNaN(Date.parse(state.invitationDetails.endDate.toString()))
       ) {
-        toast.error("Dates not found !");
+        toast.error("Invalid Dates!");
       } else {
-        // router.replace("/dashboard/interview/edit-interview/10");
-        console.log("Add Participants");
-        createInterview();
+        createInterviewPreview();
       }
     }
   };
@@ -108,7 +107,7 @@ export default function PhotoModal({
     router.back();
   };
 
-  const createInterview = async () => {
+  const createInterviewPreview = async () => {
     try {
       setLoader(true);
       const token = localStorage.getItem("jwtToken");
@@ -128,10 +127,9 @@ export default function PhotoModal({
           extra_questions: state.customQuestions.customQuestionsList,
           start_time: state.invitationDetails.startDate,
           end_time: state.invitationDetails.endDate,
-          interviwer_name: state.customRemarks.nameOnScreen,
+          interviewer_name: state.customRemarks.nameOnScreen,
           opening_remarks: state.customRemarks.openingRemarks,
           closing_remarks: state.customRemarks.closingRemarks,
-          // company_logo: state.customRemarks.CompanyLogo,
         },
         {
           headers: {
@@ -144,11 +142,54 @@ export default function PhotoModal({
 
       if (response.status === 200) {
         setLoader(false);
+        dispatch({
+          type: "UPDATE_BASIC_DETAILS",
+          payload: {
+            industry: response.data.data.industry,
+            jobRole: response.data.data.job_role,
+            designation: response.data.data.designation,
+            jobLevel: response.data.data.job_level,
+            parameters: response.data.data.parameters,
+            department: state.basicDetails.department,
+            mode: state.basicDetails.mode,
+            ratingScale: state.basicDetails.ratingScale,
+            jobType: state.basicDetails.jobType,
+          },
+        });
+        dispatch({
+          type: "UPDATE_CUSTOM_QUESTIONS",
+          payload: {
+            questions: response.data.data.extra_questions,
+            generated_questions_count:
+              response.data.data.generated_questions_count,
+          },
+        });
+        dispatch({
+          type: "UPDATE_CUSTOM_REMARKS",
+          payload: {
+            jobdescription: response.data.data.job_description,
+            culturalFit: response.data.data.culture_fit,
+            nameOnScreen: state.customRemarks.nameOnScreen,
+            openingRemarks: response.data.data.opening_remarks,
+            closingRemarks: response.data.data.closing_remarks,
+          },
+        });
+        dispatch({
+          type: "UPDATE_PARTICIPANTS",
+          payload: {
+            startDate: response.data.data.start_time,
+            endDate: response.data.data.end_time,
+            participants: response.data.data.participants,
+          },
+        });
+        dispatch({
+          type: "UPDATE_AI_QUESTIONS",
+          payload: response.data.data.generated_question,
+        });
         const interview_id = response.data.data.id;
         router.push(`/dashboard/interview/edit-interview/${interview_id}`);
       } else {
         setLoader(false);
-        console.log(response);
         toast.error("Error creating interview", { position: "top-right" });
       }
     } catch (error) {
