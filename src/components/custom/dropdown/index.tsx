@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import { Menu, Transition } from "@headlessui/react";
 import { IconArrowBadgeUpFilled } from "@tabler/icons-react";
 
@@ -10,30 +10,35 @@ interface Option {
 interface CustomSelectProps {
   label: string;
 
-  type?: "outlined" | "filled";
+  variant?: "outlined" | "filled";
+
+  type?: string;
+
+  placeholder?: string;
 
   options: Option[];
-
-  defaultValue?: string;
 
   onStateChange: (selectedValue: string) => void;
 
   required?: boolean;
 }
 
-/**
- * Reusable Select component using the Headless UI Menu component.
- * @param props - The component props.
- * @returns JSX element representing the Select component.
- */
 const Dropdown: React.FC<CustomSelectProps> = ({
   label,
-  type = "outlined",
+  variant = "outlined",
+  type = "text",
+  placeholder,
   options,
-  defaultValue,
   required,
   onStateChange,
 }) => {
+  useEffect(() => {
+    if (options) {
+      onStateChange(options[0].value);
+    }
+  }, []);
+  const [other, setOther] = useState(false);
+  const [displayLabel, setdisplayLabel] = useState(options[0].value);
   return (
     <div className="w-full flex flex-col">
       {/* Label for the select input */}
@@ -48,14 +53,17 @@ const Dropdown: React.FC<CustomSelectProps> = ({
           {/* Button to trigger the menu */}
           <Menu.Button
             className={`inline-flex w-full justify-between rounded-md px-4 py-3 text-sm font-medium hover:bg-black/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/75 ${
-              type === "filled"
+              variant === "filled"
                 ? "bg-black/20 text-white"
                 : "text-black bg-transparent border border-black/10"
             }`}
           >
-            {defaultValue
-              ? defaultValue.charAt(0).toUpperCase() + defaultValue.slice(1)
-              : ""}
+            <span className="capitalize">
+              {displayLabel
+                ? displayLabel.charAt(0).toUpperCase() +
+                  displayLabel.slice(1).replaceAll("_", " ")
+                : ""}
+            </span>
 
             <IconArrowBadgeUpFilled
               className="-mr-1 ml-2 h-5 w-5 text-gray-400 rotate-180"
@@ -83,7 +91,16 @@ const Dropdown: React.FC<CustomSelectProps> = ({
                     className={`${
                       active ? "bg-gray-500 text-white" : "text-gray-900"
                     } group flex w-full items-center rounded-md px-2 py-2 text-sm`}
-                    onClick={() => onStateChange && onStateChange(option.value)}
+                    onClick={() => {
+                      if (option.value === "other") {
+                        setOther(true);
+                        setdisplayLabel("other");
+                      } else {
+                        setdisplayLabel(option.value);
+                        onStateChange && onStateChange(option.value);
+                        setOther(false);
+                      }
+                    }}
                   >
                     {option.label}
                   </button>
@@ -93,6 +110,18 @@ const Dropdown: React.FC<CustomSelectProps> = ({
           </Menu.Items>
         </Transition>
       </Menu>
+      <div className="mt-3">
+        {other && (
+          <input
+            type={type}
+            onChange={(e) => {
+              onStateChange && onStateChange(e.target.value);
+            }}
+            placeholder={placeholder}
+            className="border border-black/10 rounded-md px-2 py-3   text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+          />
+        )}
+      </div>
     </div>
   );
 };

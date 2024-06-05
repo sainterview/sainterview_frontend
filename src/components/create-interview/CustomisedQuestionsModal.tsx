@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import CustomFileUpload from "../custom/fileUpload";
 import InputField from "../custom/inputfield";
 import {
@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useData } from "@/context/CreateInterviewContext";
+import toast from "react-hot-toast";
 
 type Question = {
   question: string;
@@ -22,7 +23,7 @@ const CustomisedQuestionsModal: React.FC = () => {
     state.customQuestions.customQuestionsList,
   );
   const [generated_questions_count, setGeneratedQuestionsCount] =
-    useState<string>("");
+    useState<number>(0);
   const [isNewQuestionAdded, setIsNewQuestionAdded] = useState(false);
   const [queAns, setQueAns] = useState<Question>({
     question: "",
@@ -34,10 +35,22 @@ const CustomisedQuestionsModal: React.FC = () => {
     setFileBlob(URL.createObjectURL(file));
   };
 
+  useEffect(() => {
+    dispatch({
+      type: "UPDATE_CUSTOM_QUESTIONS",
+      payload: {
+        questions: questions,
+        generated_questions_count: generated_questions_count,
+      },
+    });
+  }, [questions, generated_questions_count]);
+
   const addQuestion = () => {
     // Check for empty fields before adding the question
     if (!queAns.answer || !queAns.question) {
-      alert("Please fill out both question and answer fields before adding.");
+      toast.error(
+        "Please fill out both question and answer fields before adding.",
+      );
       return;
     }
     // Check if the question is already in the list
@@ -45,28 +58,15 @@ const CustomisedQuestionsModal: React.FC = () => {
       (q) => q.question.toLowerCase() === queAns.question.toLowerCase(),
     );
     if (isQuestionDuplicate) {
-      alert(
+      toast.error(
         "This question already exists in the list. Please enter a different question.",
       );
       return;
     }
-
-    // Add the question to the list
     setQuestions([
       ...questions,
       { question: queAns.question, answer: queAns.answer },
     ]);
-    const updatedQuestions = [
-      { question: queAns.question, answer: queAns.answer },
-    ];
-
-    dispatch({
-      type: "UPDATE_CUSTOM_QUESTIONS",
-      payload: {
-        questions: updatedQuestions,
-        generated_questions_count: generated_questions_count,
-      },
-    });
 
     setQueAns({
       answer: "",
@@ -84,19 +84,14 @@ const CustomisedQuestionsModal: React.FC = () => {
     }
   };
 
-  const handleGenratedQuestinCount = (value: string) => {
+  const handleGenratedQuestinCount = (value: number) => {
     setGeneratedQuestionsCount(value);
-    const updatedQuestions = [
+    setQuestions([
+      ...questions,
       { question: queAns.question, answer: queAns.answer },
-    ];
-    dispatch({
-      type: "UPDATE_CUSTOM_QUESTIONS",
-      payload: {
-        questions: updatedQuestions,
-        generated_questions_count: generated_questions_count,
-      },
-    });
+    ]);
   };
+
   const handleNextQuestion = () => {
     if (currentQuestionIndex === questions.length - 1 && !isNewQuestionAdded) {
       // Add a new question to the questions array
@@ -117,15 +112,17 @@ const CustomisedQuestionsModal: React.FC = () => {
     }
   };
 
-  const handleDeleteQuestion = () => {
-    const updatedQuestions = [...questions];
-    updatedQuestions.splice(currentQuestionIndex, 1);
-    setQuestions(updatedQuestions);
-
-    setCurrentQuestionIndex((prevIndex) =>
-      Math.min(updatedQuestions.length - 1, prevIndex),
-    );
-  };
+  // const handleDeleteQuestion = () => {
+  //   const updatedQuestions = [...questions];
+  //   updatedQuestions.splice(currentQuestionIndex, 1);
+  //   setQuestions(updatedQuestions);
+  //   {
+  //     currentQuestionIndex !< 0 &&
+  //       setCurrentQuestionIndex((prevIndex) =>
+  //         Math.min(updatedQuestions.length - 1, prevIndex)
+  //       );
+  //   }
+  // };
 
   return (
     <div>
@@ -169,7 +166,9 @@ const CustomisedQuestionsModal: React.FC = () => {
           type="number"
           required
           value={generated_questions_count}
-          onChange={(e) => handleGenratedQuestinCount(e.target.value)}
+          onChange={(e) =>
+            handleGenratedQuestinCount(parseInt(e.currentTarget.value, 10))
+          }
           placeholder="Enter the Count here"
         />
 
@@ -226,14 +225,14 @@ const CustomisedQuestionsModal: React.FC = () => {
               <IconArrowNarrowRight size={28} />
             </button>
           </div>
-          {/* <div> */}
-          {/* <button
+          {/* <div>
+            <button
               className="text-red-500 flex items-center"
               onClick={handleDeleteQuestion}
             >
               <IconTrash size={28} className="text-red-500 mr-2" /> Delete
-            </button> */}
-          {/* </div> */}
+            </button>
+          </div> */}
         </div>
       </div>
     </div>

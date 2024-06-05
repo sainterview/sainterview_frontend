@@ -13,7 +13,6 @@ export default function RootLayout(props: any) {
   const pathname = usePathname();
   const shouldShowModal = pathname.includes("/popups/");
   const { verifyToken } = useAuth();
-
   useEffect(() => {
     verifyToken();
   }, [pathname]);
@@ -26,10 +25,12 @@ export default function RootLayout(props: any) {
         {!pathname.includes("interview-details") && (
           <Header trackPathName title=" " />
         )}
-        <div className="overflow-y-auto h-full">
-          {props.children}
-          {shouldShowModal && <DataProvider>{props.modal}</DataProvider>}
-        </div>
+        <DataProvider>
+          <div className="overflow-y-auto h-full">
+            {props.children}
+            {shouldShowModal && props.modal}
+          </div>
+        </DataProvider>
       </div>
     </main>
   );

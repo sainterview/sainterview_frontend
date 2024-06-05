@@ -18,9 +18,10 @@ export type CreateInterviewType = {
     parameters: string[];
   };
   customQuestions: {
-    generated_questions_count: string;
+    generated_questions_count: number;
     customQuestionsList: { question: string; answer: string }[];
   };
+  aiQuestions: string[];
   customRemarks: {
     jobdescription: string;
     culturalFit: string;

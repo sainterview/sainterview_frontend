@@ -11,8 +11,12 @@ type Action =
       type: "UPDATE_CUSTOM_QUESTIONS";
       payload: {
         questions: { question: string; answer: string }[];
-        generated_questions_count: string;
+        generated_questions_count: number;
       };
+    }
+  | {
+      type: "UPDATE_AI_QUESTIONS";
+      payload: CreateInterviewType["aiQuestions"];
     }
   | {
       type: "UPDATE_INTERVIEW_TYPE";
@@ -36,8 +40,8 @@ type Dispatch = (action: Action) => void;
 const initialInterviewState: CreateInterviewType = {
   insterviewType: "job-interview",
   basicDetails: {
-    industry: "",
-    department: "",
+    industry: "technology",
+    department: "sales",
     jobRole: "",
     designation: "",
     mode: "case-study",
@@ -48,7 +52,7 @@ const initialInterviewState: CreateInterviewType = {
     parameters: [],
   },
   customQuestions: {
-    generated_questions_count: "",
+    generated_questions_count: 0,
     customQuestionsList: [],
   },
   customRemarks: {
@@ -65,6 +69,7 @@ const initialInterviewState: CreateInterviewType = {
     endDate: new Date(),
     participants: [],
   },
+  aiQuestions: [],
 };
 
 const dataReducer = (
@@ -94,6 +99,8 @@ const dataReducer = (
       return { ...state, avatar: action.payload };
     case "UPDATE_PARTICIPANTS":
       return { ...state, invitationDetails: action.payload };
+    case "UPDATE_AI_QUESTIONS":
+      return { ...state, aiQuestions: action.payload };
     default:
       return state;
   }

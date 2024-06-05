@@ -1,5 +1,5 @@
 "use client";
-import React, { ChangeEvent, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Dropdown from "@/components/custom/dropdown";
 import { IconArrowLeft } from "@tabler/icons-react";
 import InputField from "@/components/custom/inputfield";
@@ -15,30 +15,22 @@ type Props = {};
 const BasicDetailsModal = (props: Props) => {
   const { state, dispatch } = useData();
   const [data, setData] = React.useState(state.basicDetails);
-  const [freeFormat, setFreeformat] = useState({
-    industry: "",
-    department: "",
-  });
 
   const router = useRouter();
   const handleBack = () => router.back();
 
-  React.useEffect(() => {
+  const [dummy, setDummy] = useState(false);
+
+  useEffect(() => {
     dispatch({ type: "UPDATE_BASIC_DETAILS", payload: data });
   }, [data]);
   console.log(state);
 
   function handleIndustryChange(industry: string) {
-    if (industry == "other") {
-      setFreeformat({ ...freeFormat, industry: industry });
-    }
-    setData({ ...data, industry: industry });
+    setData({ ...data, industry });
   }
 
   function handleDepartmentChange(department: string) {
-    if (department == "other") {
-      setFreeformat({ ...freeFormat, department: department });
-    }
     setData({ ...data, department });
   }
 
@@ -120,15 +112,19 @@ const BasicDetailsModal = (props: Props) => {
     { value: "other", label: "Other" },
   ];
 
+  const job_level = [
+    { value: "entry_level", label: "Entry Level" },
+    { value: "junior", label: "Junior" },
+    { value: "mid_level", label: "Mid Level" },
+    { value: "senior", label: "Senior" },
+    { value: "manager", label: "Manager" },
+    { value: "director", label: "Director" },
+    { value: "executive", label: "Executive" },
+  ];
+
   return (
     <>
-      <div
-        className={`w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto ${
-          freeFormat.department !== "" || freeFormat.industry !== ""
-            ? "mb-11"
-            : ""
-        } `}
-      >
+      <div className="w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto">
         <h2 className="flex">Create a Job Interview</h2>
         <span className="center text-lg text-red-600">
           &#42; Mandatory fields
@@ -138,47 +134,19 @@ const BasicDetailsModal = (props: Props) => {
         <div className="">
           <Dropdown
             options={industry_choice}
-            defaultValue={industry_choice[0].value}
             onStateChange={handleIndustryChange}
             label="Industry"
+            placeholder="Please enter the other Industry"
             required
           />
-
-          {freeFormat.industry === "other" && (
-            <InputField
-              label="Other Industry"
-              id="other_industry"
-              type="text"
-              required
-              value={data.industry}
-              onChange={(event) =>
-                setData({ ...data, industry: event.target.value })
-              }
-              placeholder="Please enter the other Industry"
-            />
-          )}
 
           <Dropdown
             options={department_choice}
-            defaultValue={department_choice[0].value}
             onStateChange={handleDepartmentChange}
             label="Department"
+            placeholder="Please enter the other Department"
             required
           />
-
-          {freeFormat.department === "other" && (
-            <InputField
-              label="Other Department"
-              id="other Department"
-              type="text"
-              required
-              value={data.department}
-              onChange={(event) =>
-                setData({ ...data, department: event.target.value })
-              }
-              placeholder="Please enter the other department"
-            />
-          )}
 
           <InputField
             label="Job Role"
@@ -228,8 +196,14 @@ const BasicDetailsModal = (props: Props) => {
                 }
                 labelPosition="left"
               />
+              <ToggleButton
+                label="Both"
+                value="case-study"
+                checked={dummy}
+                onChange={(value, checked) => setDummy(!dummy)}
+                labelPosition="left"
+              />
             </div>
-
             <div className="flex items-center space-x-4">
               <h3 className="my-1 text-gray-700 text-xl font-medium">
                 Rating Scale
@@ -273,17 +247,8 @@ const BasicDetailsModal = (props: Props) => {
 
         <div>
           <Dropdown
-            options={[
-              { value: "entry_level", label: "Entry Level" },
-              { value: "junior", label: "Junior" },
-              { value: "mid_level", label: "Mid Level" },
-              { value: "senior", label: "Senior" },
-              { value: "manager", label: "Manager" },
-              { value: "director", label: "Director" },
-              { value: "executive", label: "Executive" },
-            ]}
+            options={job_level}
             required
-            defaultValue={data.jobLevel}
             onStateChange={handlejobLevelChange}
             label="Job Level"
           />

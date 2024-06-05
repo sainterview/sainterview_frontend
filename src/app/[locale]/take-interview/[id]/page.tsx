@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import logo from "@/assets/logos/logo.png";
@@ -18,7 +18,8 @@ import CountdownTimer from "@/components/interviewe/CountDownTimer";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import axios from "axios";
-import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import toast from "react-hot-toast";
 
 type Props = {
   id: string;
@@ -29,6 +30,7 @@ const Page = (props: any) => {
   const companyLogo = params.get("company_logo");
   const pathname = usePathname();
   const segments = pathname.split("/");
+  const { logout } = useAuth();
   const interview_id = segments.length >= 3 ? segments[3] : null;
 
   const fetcher = (url: string) => {
@@ -52,6 +54,7 @@ const Page = (props: any) => {
   const [isMuted, setIsMuted] = React.useState(true);
   const [isVideoEnabled, setIsVideoEnabled] = React.useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const clientVdoRef = useRef<HTMLVideoElement | null>(null);
   const [mediaStream, setMediaStream] = React.useState<MediaStream | null>(
     null,
@@ -66,6 +69,7 @@ const Page = (props: any) => {
     isOpen: false,
     type: "MEDIA_NOT_ENABLED",
   });
+  const [exitModal, setInterviewExitModal] = React.useState(false);
   const router = useRouter();
 
   const questionlinks =
@@ -87,7 +91,6 @@ const Page = (props: any) => {
       }
     }
   };
-
   function startSpeechRecognition() {
     // Check for browser support
     const SpeechRecognition =
@@ -196,7 +199,6 @@ const Page = (props: any) => {
       setModalData({ type: "NEXT_QUESTION", isOpen: true });
       const formData = new FormData();
       if (!audioBlob) {
-        // setModalData({ type: "NO_AUDIO", isOpen: true });
         setTimeout(() => {
           setModalData({ type: "NO_AUDIO", isOpen: false });
         }, 3000);
@@ -225,15 +227,8 @@ const Page = (props: any) => {
               setRecognizedSpeech("");
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              if (currentQueIndex + 1 == questionlinks.length) {
-                setModalData({ type: "INTERVIEW_EXIT", isOpen: true });
-                // if (
-                //   confirm(
-                //     "No more questions. Would you like to proceed to the results page?"
-                //   )
-                // ) {
-                //   router.push(`/take-interview/${interview_id}/verify`);
-                // }
+              if (currentQueIndex === questionlinks.length - 1) {
+                setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
               } else {
                 setCurrentQueIndex((prevIndex) => {
                   const newIndex = prevIndex + 1;
@@ -241,33 +236,57 @@ const Page = (props: any) => {
                 });
               }
               setTimeRemaining(900);
+              if (questionlinks[currentQueIndex].audio != "") {
+                console.log(questionlinks[currentQueIndex].audio);
+                let audio = new Audio(questionlinks[currentQueIndex].audio);
+                audio.play();
+              }
               setAudioBlob(null);
               startRecording();
             } else {
-              localStorage.removeItem("attendeeToken");
-              alert(
+              toast.error(
                 "You have encountered an error. Please contact the administrator",
               );
-              router.replace(`/take-interview/${interview_id}/verify`);
+              setTimeout(() => {
+                logout();
+              }, 3000);
             }
           });
       } catch (error) {
         console.error("Error uploading audio:", error);
+
+        // TODO: Remove
+        if (currentQueIndex === questionlinks.length - 1) {
+          setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
+        }
+        setCurrentQueIndex((prevIndex) => {
+          const newIndex = prevIndex + 1;
+          return newIndex;
+        });
+        setTimeRemaining(900);
+        if (questionlinks[currentQueIndex].audio != "") {
+          console.log(questionlinks[currentQueIndex].audio);
+          let audio = new Audio(questionlinks[currentQueIndex].audio);
+          audio.play();
+        }
+        setAudioBlob(null);
+        startRecording();
       }
     } else {
-      setModalData({ type: "INTERVIEW_EXIT", isOpen: true });
-      // if (
-      //   confirm(
-      //     "No more questions. Would you like to proceed to the results page?"
-      //   )
-      // ) {
-      //   router.push(`/take-interview/${interview_id}/verify`);
-      // }
+      setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
+      navigator.mediaDevices
+        .getUserMedia({ video: false, audio: false })
+        .then((stream) => {
+          console.log("Media turned off");
+        })
+        .catch((error) => {
+          console.error("Error turning off media permissions:", error);
+        });
     }
   };
 
   const handleExit = () => {
-    router.push(`/take-interview/${interview_id}/verify`);
+    setInterviewExitModal(true);
   };
 
   React.useEffect(() => {
@@ -289,7 +308,6 @@ const Page = (props: any) => {
     return () => clearInterval(intervalId);
   }, [currentQueIndex, handlenextquestion, ModalData]);
 
-  // Set the srcObject of the video element when the media stream is available
   React.useEffect(() => {
     if (clientVdoRef.current) {
       clientVdoRef.current.srcObject = mediaStream;
@@ -332,20 +350,56 @@ const Page = (props: any) => {
     }
   }, [currentQueIndex]);
 
-  // React.useEffect(() => {
-  //   if (!isMuted) {
-  //     startSpeechRecognition();
-  //   } else {
-  //     stopSpeechRecognition();
-  //   }
-  // }, [isMuted, currentQueIndex]);
+  React.useEffect(() => {
+    if (questionlinks[0]) {
+      if (questionlinks[0].audio != "") {
+        console.log(questionlinks[currentQueIndex].audio);
+        let audio = new Audio(questionlinks[0].audio);
+        audio.play();
+        console.log("audio block");
+        setCurrentQueIndex((prevIndex) => {
+          const newIndex = prevIndex + 1;
+          return newIndex;
+        });
+      }
+    }
+    // console.log(questionlinks)
+  }, [isLoading]);
+
+  React.useEffect(() => {
+    if (!isMuted) {
+      startSpeechRecognition();
+    } else {
+      stopSpeechRecognition();
+    }
+  }, [isMuted, currentQueIndex]);
+
+  const handleInterviewCancel = () => {
+    setInterviewExitModal(false);
+  };
+  const handleInterviewExit = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: true,
+      });
+      console.log("Media permissions turned off");
+      stream.getTracks().forEach((track) => track.stop());
+      logout();
+      setInterviewExitModal(false);
+    } catch (error) {
+      console.error("Error turning off media permissions:", error);
+    }
+  };
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
-      {ModalData.isOpen && (
-        <MediaPermissionsModal
-          type={ModalData.type}
+      {ModalData.isOpen && <MediaPermissionsModal type={ModalData.type} />}
+      {exitModal && (
+        <InterviewExitModal
           indterviewiD={interview_id}
+          handleCancel={handleInterviewCancel}
+          handleExit={handleInterviewExit}
         />
       )}
       <div className="w-full px-6 relative transition-all duration-200 flex ">
@@ -376,12 +430,13 @@ const Page = (props: any) => {
 
         <div className="relative px-10  w-full grid grid-cols-1  lg:grid-cols-2 transition-all duration-150 gap-6 ">
           <div className=" w-full h-full flex items-center justify-center">
-            {questionlinks[currentQueIndex] ? (
+            {questionlinks[currentQueIndex]?.video ? (
               <video
                 key={questionlinks[currentQueIndex]?.video}
-                className="h-[70%] w-auto object-cover object-center rounded-xl "
+                className="h-[70%] w-auto object-cover object-center rounded-xl  "
                 ref={videoRef}
                 autoPlay
+                poster={data?.data.avatar?.thumbnail_path}
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
               >
@@ -392,7 +447,27 @@ const Page = (props: any) => {
                 Your browser does not support the video tag.
               </video>
             ) : (
-              ""
+              <div className="h-[70%] w-auto object-cover object-center rounded-xl animate-pulse"></div>
+            )}
+
+            {questionlinks[currentQueIndex]?.audio != "" ? (
+              <div>
+                <audio
+                  autoPlay
+                  onPlay={(e) => {
+                    console.log(e + "audio data");
+                  }}
+                  ref={audioRef}
+                >
+                  <source
+                    src={questionlinks[currentQueIndex]?.audio}
+                    type="audio/mpeg"
+                  />
+                </audio>
+                {/* <iframe src={questionlinks[currentQueIndex]?.audio} allow="autoplay" ></iframe> */}
+              </div>
+            ) : (
+              <div></div>
             )}
           </div>
 
@@ -400,7 +475,7 @@ const Page = (props: any) => {
             {isVideoEnabled ? (
               <div className=" w-full object-cover object-center rounded-xl  bg-[#121619] h-[70%] ">
                 <video
-                  className="h-full w-[80%] object-cover object-center rounded-xl mb-2"
+                  className="h-full w-auto object-cover object-center rounded-xl mb-2"
                   ref={clientVdoRef}
                   autoPlay
                   playsInline
@@ -430,11 +505,14 @@ const Page = (props: any) => {
                 }}
               >
                 <p className="text-gray-100 flex font-semibold text-xl items-center ">
-                  {" "}
                   <p className="mr-2">
                     <IconClock />
-                  </p>{" "}
-                  Time Remaining: <CountdownTimer initialDuration={300} />
+                  </p>
+                  Time Remaining:{" "}
+                  <CountdownTimer
+                    initialDuration={1800}
+                    indterview_id={interview_id}
+                  />
                 </p>
               </button>
               <div></div>
@@ -526,55 +604,77 @@ const Page = (props: any) => {
 
 export default Page;
 
-const MediaPermissionsModal = ({
-  type,
+const InterviewExitModal = ({
   indterviewiD,
+  handleCancel,
+  handleExit,
 }: {
-  type: string;
   indterviewiD: string | null;
+  handleCancel: () => void;
+  handleExit: () => void;
 }) => {
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
+      <div className="bg-white p-6 py-10 rounded-lg w-1/4 flex items-center justify-evenly flex-col text-2xl gap-10">
+        <p className="text-xl font-medium text-center">Exit the interview ?</p>
+        <div className="w-full center gap-5">
+          <button
+            onClick={handleExit}
+            className="w-1/3 text-center py-2 rounded-xl text-white bg-blue-500 text-2xl"
+          >
+            Yes
+          </button>
+          <button
+            onClick={handleCancel}
+            className="w-1/3 text-center py-2 rounded-xl text-white bg-red-500 text-2xl"
+          >
+            No
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const MediaPermissionsModal = ({ type }: { type: string }) => {
   let message = "";
-  let buttonText = null;
-  let buttonLink = null;
+  let buttonText: string | null = null;
+  const { logout } = useAuth();
 
   switch (type) {
     case "MEDIA_NOT_ENABLED":
       message =
         "Please enable microphone and camera access to proceed with the interview.";
-      buttonText = null;
-      buttonLink = null;
       break;
     case "SAVING_ANSWER":
       message = "Please wait while we save your answer.";
-      buttonText = null;
-      buttonLink = null;
       break;
     case "NO_AUDIO":
-      message = "Please Answer Once Again. No audio  Was Recorded";
-      buttonText = null;
-      buttonLink = null;
+      message = "Please answer once again. No audio was recorded.";
       break;
-    case "INTERVIEW_EXIT":
-      message =
-        "No more questions. Would you like to proceed to the results page?";
+    case "INTERVIEW_FINISH":
+      message = "No more questions. Would you like to end the interview?";
       buttonText = "Yes";
-      buttonLink = `/take-interview/${indterviewiD}/verify`;
       break;
     default:
       message = "Saving Your Answer";
   }
 
+  const handleButtonClick = () => {
+    logout();
+  };
+
   return (
     <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[99999999]">
-      <div className="bg-white p-6 rounded">
-        <p>{message}</p>
-        {buttonText && buttonLink && (
-          <Link
-            href={buttonLink}
-            className="p-2 rounded-md bg-blue-500 text-white mt-5"
+      <div className="bg-white p-6 py-10 rounded-lg w-1/4 flex items-center justify-evenly flex-col text-2xl gap-10">
+        <p className="text-xl font-medium text-center">{message}</p>
+        {buttonText && (
+          <button
+            onClick={handleButtonClick}
+            className="w-1/3 text-center py-2 rounded-xl text-white bg-blue-500 text-2xl"
           >
             {buttonText}
-          </Link>
+          </button>
         )}
       </div>
     </div>

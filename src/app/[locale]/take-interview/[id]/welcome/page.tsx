@@ -74,7 +74,7 @@ const Page = (props: Props) => {
   return (
     <div className="bg-[#F2F4F8] 3xl:h-screen h-full p-11">
       {countDown && (
-        <CountDownModal start={10} id={id} setCountDown={setCountDown} />
+        <CountDownModal start={5} id={id} setCountDown={setCountDown} />
       )}
       {mediaAccessError ? (
         <MediaPermissionsModal

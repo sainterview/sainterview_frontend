@@ -207,6 +207,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = () => {
     localStorage.removeItem("jwtToken");
+    localStorage.removeItem("attendeeToken");
     setState({
       loggedIn: false,
       email: null,
@@ -222,7 +223,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       personalEmail: null,
       personalMobile: null,
     });
-    router.push("/auth/login"); // Redirect to login page after logout
+    router.push("/auth/login");
   };
 
   const forgotPassword = (email: string) => {
