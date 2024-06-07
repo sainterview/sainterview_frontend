@@ -598,14 +598,14 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
 
             {newaiQuestions.map(
               (question, index) =>
-                (question.question !== null || "") && (
+                (question !== null || "") && (
                   <div key={index} className="flex gap-5 w-full">
                     <div className="w-full">
                       <InputField
                         label=""
                         id={`question-${index}`}
                         type="text"
-                        value={question.question}
+                        value={question}
                         placeholder="Type Your Question Here"
                       />
                     </div>
