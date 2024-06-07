@@ -167,11 +167,12 @@ export default function PhotoModal({
         dispatch({
           type: "UPDATE_CUSTOM_REMARKS",
           payload: {
-            jobdescription: response.data.data.job_description,
-            culturalFit: response.data.data.culture_fit,
-            nameOnScreen: state.customRemarks.nameOnScreen,
-            openingRemarks: response.data.data.opening_remarks,
-            closingRemarks: response.data.data.closing_remarks,
+            jobdescription: response.data.data.job_description as string,
+            nameOnScreen: state.customRemarks.nameOnScreen as string,
+            culturalFit: response.data.data.culture_fit as string,
+            openingRemarks: response.data.data.opening_remarks as string,
+            closingRemarks: response.data.data.closing_remarks as string,
+            CompanyLogo: state.customRemarks.CompanyLogo as File | null,
           },
         });
         dispatch({
