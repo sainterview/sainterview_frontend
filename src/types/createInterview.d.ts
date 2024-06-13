@@ -1,4 +1,5 @@
 type AvatarInfo = {
+  url(id: number, url: any): void;
   id: number;
   avatar_id: string;
   render_avatar_id: string;

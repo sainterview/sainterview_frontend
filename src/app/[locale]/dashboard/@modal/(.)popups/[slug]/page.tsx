@@ -15,6 +15,7 @@ import { useData } from "@/context/CreateInterviewContext";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import toast from "react-hot-toast";
+import { PreviewDataType } from "@/types/interview";
 
 interface ComponentsMap {
   [key: string]: React.ComponentType<any>;
@@ -107,96 +108,108 @@ export default function PhotoModal({
     router.back();
   };
 
-  const createInterviewPreview = async () => {
-    try {
-      setLoader(true);
-      const token = localStorage.getItem("jwtToken");
-      const response = await axios.post(
-        `${API_BASE_URL}/interview/preview`,
-        {
-          industry: state.basicDetails.industry,
-          job_role: state.basicDetails.jobRole,
-          job_description: state.customRemarks.jobdescription,
-          designation: state.basicDetails.designation,
-          job_level: state.basicDetails.jobLevel,
-          avatar_id: state.avatar,
-          generated_questions_count:
-            state.customQuestions.generated_questions_count,
-          participants: state.invitationDetails.participants,
-          parameters: state.basicDetails.parameters,
-          extra_questions: state.customQuestions.customQuestionsList,
-          start_time: state.invitationDetails.startDate,
-          end_time: state.invitationDetails.endDate,
-          interviewer_name: state.customRemarks.nameOnScreen,
-          opening_remarks: state.customRemarks.openingRemarks,
-          closing_remarks: state.customRemarks.closingRemarks,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
-        },
-      );
+  type CustomQuestionType = {
+    question: string;
+    answer?: string;
+  };
 
-      if (response.status === 200) {
-        setLoader(false);
-        dispatch({
-          type: "UPDATE_BASIC_DETAILS",
-          payload: {
-            industry: response.data.data.industry,
-            jobRole: response.data.data.job_role,
-            designation: response.data.data.designation,
-            jobLevel: response.data.data.job_level,
-            parameters: response.data.data.parameters,
-            department: state.basicDetails.department,
-            mode: state.basicDetails.mode,
-            ratingScale: state.basicDetails.ratingScale,
-            jobType: state.basicDetails.jobType,
-          },
-        });
-        dispatch({
-          type: "UPDATE_CUSTOM_QUESTIONS",
-          payload: {
-            questions: response.data.data.extra_questions,
-            generated_questions_count:
-              response.data.data.generated_questions_count,
-          },
-        });
-        dispatch({
-          type: "UPDATE_CUSTOM_REMARKS",
-          payload: {
-            jobdescription: response.data.data.job_description,
-            culturalFit: response.data.data.culture_fit,
-            nameOnScreen: state.customRemarks.nameOnScreen,
-            openingRemarks: response.data.data.opening_remarks,
-            closingRemarks: response.data.data.closing_remarks,
-          },
-        });
-        dispatch({
-          type: "UPDATE_PARTICIPANTS",
-          payload: {
-            startDate: response.data.data.start_time,
-            endDate: response.data.data.end_time,
-            participants: response.data.data.participants,
-          },
-        });
-        dispatch({
-          type: "UPDATE_AI_QUESTIONS",
-          payload: response.data.data.generated_question,
-        });
-        const interview_id = response.data.data.id;
-        router.push(`/dashboard/interview/edit-interview/${interview_id}`);
-      } else {
-        setLoader(false);
-        toast.error("Error creating interview", { position: "top-right" });
-      }
-    } catch (error) {
-      setLoader(false);
-      toast.error("Error creating interview", { position: "top-right" });
-      console.error("Error creating interview:", error);
-    }
+  const createInterviewPreview = async () => {
+    const previewData: PreviewDataType = {
+      industry: state.basicDetails.industry,
+      department: state.basicDetails.department,
+      job_role: state.basicDetails.jobRole,
+      designation: state.basicDetails.designation,
+      mode: state.basicDetails.mode,
+      rating_scale: state.basicDetails.ratingScale,
+      job_level: state.basicDetails.jobLevel,
+      parameters: state.basicDetails.parameters,
+
+      job_description: state.customRemarks.jobdescription,
+      cultural_fit: state.customRemarks.culturalFit,
+      opening_remarks: state.customRemarks.openingRemarks,
+      closing_remarks: state.customRemarks.closingRemarks,
+      interviewer_name: state.customRemarks.nameOnScreen,
+
+      avatar_url: state.avatar.thumbnailUrl,
+      avatar_id: state.avatar.id,
+
+      generated_questions_count:
+        state.customQuestions.generated_questions_count,
+      extra_questions: state.customQuestions.customQuestionsList,
+
+      participants: state.invitationDetails.participants,
+      start_date: state.invitationDetails.startDate,
+      end_date: state.invitationDetails.endDate,
+    };
+    sessionStorage.setItem("previewData", JSON.stringify(previewData));
+    console.log(sessionStorage.getItem("previewData"));
+    router.push("/dashboard/interview/edit-interview/INTVD10");
+    // try {
+    //   setLoader(true);
+    //   const token = localStorage.getItem("jwtToken");
+    //   const response = await axios.post(
+    //     `${API_BASE_URL}/interview/preview`,
+    //     {
+    //       industry: state.basicDetails.industry,
+    //       job_role: state.basicDetails.jobRole,
+    //       job_description: state.customRemarks.jobdescription,
+    //       designation: state.basicDetails.designation,
+    //       job_level: state.basicDetails.jobLevel,
+    //       avatar_id: state.avatar,
+    //       generated_questions_count:
+    //         state.customQuestions.generated_questions_count,
+    //       participants: state.invitationDetails.participants,
+    //       parameters: state.basicDetails.parameters,
+    //       extra_questions: state.customQuestions.customQuestionsList,
+    //       start_time: state.invitationDetails.startDate,
+    //       end_time: state.invitationDetails.endDate,
+    //       interviewer_name: state.customRemarks.nameOnScreen,
+    //       opening_remarks: state.customRemarks.openingRemarks,
+    //       closing_remarks: state.customRemarks.closingRemarks,
+    //     },
+    //     {
+    //       headers: {
+    //         Authorization: `Bearer ${token}`,
+    //         "Content-Type": "application/json",
+    //         "Access-Control-Allow-Origin": "*",
+    //       },
+    //     }
+    //   );
+
+    //   if (response.status === 200) {
+    //     setLoader(false);
+    //     const previewData = {
+    //       industry: state.basicDetails.industry,
+    //       job_role: state.basicDetails.jobRole,
+    //       job_description: state.customRemarks.jobdescription,
+    //       designation: state.basicDetails.designation,
+    //       job_level: state.basicDetails.jobLevel,
+    //       avatar_id: state.avatar,
+    //       generated_questions_count:
+    //         state.customQuestions.generated_questions_count,
+    //       participants: state.invitationDetails.participants,
+    //       parameters: state.basicDetails.parameters,
+    //       extra_questions: state.customQuestions.customQuestionsList,
+    //       start_time: state.invitationDetails.startDate,
+    //       end_time: state.invitationDetails.endDate,
+    //       interviewer_name: state.customRemarks.nameOnScreen,
+    //       opening_remarks: state.customRemarks.openingRemarks,
+    //       closing_remarks: state.customRemarks.closingRemarks,
+    //       ai_questions: response.data.data.generated_question,
+    //     };
+    //     sessionStorage.setItem("previewData", JSON.stringify(previewData));
+    //     console.log(sessionStorage.getItem("previewData"));
+    //     // const interview_id = response.data.data.id;
+    //     // router.push(`/dashboard/interview/edit-interview/${interview_id}`);
+    //   } else {
+    //     setLoader(false);
+    //     toast.error("Error creating interview", { position: "top-right" });
+    //   }
+    // } catch (error) {
+    //   setLoader(false);
+    //   toast.error("Error creating interview", { position: "top-right" });
+    //   console.error("Error creating interview:", error);
+    // }
   };
 
   return (

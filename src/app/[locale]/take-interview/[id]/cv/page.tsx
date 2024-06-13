@@ -11,15 +11,24 @@ import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 import Modal from "@/components/custom/modal";
 import BottomBar from "@/components/create-interview/BottomBar";
-import router from "next/navigation";
+import InputField from "@/components/custom/inputfield";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 type Props = {};
 
+type Data = {
+  name: string;
+  cv: string;
+};
+
 const Page = (props: Props) => {
+  const [data, setData] = useState<Data>({ name: "", cv: "" });
   const pathname = usePathname();
-  // const [loader, setloader] = useState(false);
   const segments = pathname.split("/");
   const id = segments.length >= 3 ? segments[3] : null;
+
+  const router = useRouter();
 
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
@@ -49,13 +58,17 @@ const Page = (props: Props) => {
     fetcher,
   );
 
-  // const onSave = () => {
-  //   console.log("onSave");
-  //   router.push(`/take-interview/${id}/welcome`);
-  // };
+  const handleCvUpload = () => {
+    if (data.name == "") {
+      toast.error("Name not found");
+    } else if (data.cv == "") {
+      toast.error("CV not found");
+    } else {
+      router.push(`/take-interview/${id}/welcome`);
+    }
+  };
 
   console.log(avatarData);
-  // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching CV Details</div>;
 
@@ -69,23 +82,32 @@ const Page = (props: Props) => {
         bottomBar={
           <>
             <div className="flex justify-end items-center">
-              <Link
-                href={`/take-interview/${id}/welcome`}
+              <button
+                onClick={handleCvUpload}
                 className="px-4 py-2 rounded-full text-white text-xl font-semibold bg-black"
               >
                 Save & Continue
-              </Link>
+              </button>
             </div>
           </>
           // <BottomBar onNext={onNext} onBack={onBack} loading={loader} />
         }
       >
-        <div className="w-full h-full p-6">
-          <div className="text-3xl font-bold text-black mt-3">CV Details</div>
+        <div className="w-full h-full p-6 space-y-3">
+          <div className="text-3xl font-bold text-black mt-3">Enter Name</div>
+          <input
+            id="name"
+            type="text"
+            value={data.name}
+            onChange={(e) => setData({ ...data, name: e.target.value })}
+            className="border border-black/10 rounded-md px-2 py-3   text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+          />
+          <div className="text-3xl font-bold text-black mt-3">Enter CV</div>
           <textarea
             className="w-full rounded-lg border border-gray-300 p-2"
             cols={5}
             rows={7}
+            onChange={(e) => setData({ ...data, cv: e.target.value })}
           ></textarea>
         </div>
       </Modal>

@@ -12,14 +12,18 @@ type Props = {};
 
 const ChooseAvatarModal = (props: Props) => {
   const { state, dispatch } = useData();
-  const [selectedAvatar, setSelectedAvatar] = React.useState<number>(
-    state.avatar,
-  );
+  const [selectedAvatar, setSelectedAvatar] = React.useState({
+    id: state.avatar.id,
+    url: state.avatar.thumbnailUrl,
+  });
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
   const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
 
   React.useEffect(() => {
-    dispatch({ type: "UPDATE_AVATAR", payload: selectedAvatar });
+    dispatch({
+      type: "UPDATE_AVATAR",
+      payload: { id: selectedAvatar.id, thumbnailUrl: selectedAvatar.url },
+    });
   }, [selectedAvatar]);
 
   if (isLoading || !data) {
@@ -104,10 +108,12 @@ const ChooseAvatarModal = (props: Props) => {
       <div className="center flex-wrap gap-6 overflow-y-auto no-scrollbar px-11 max-w-screen-xl mx-auto">
         {data.data.map((item: AvatarInfo) => (
           <button
-            onClick={() => setSelectedAvatar(item.id)}
+            onClick={() =>
+              setSelectedAvatar({ id: item.id, url: item.thumbnail_path })
+            }
             key={item.id}
             className={`col-span-1 border-black/40  ${
-              selectedAvatar == item.id
+              selectedAvatar.id == item.id
                 ? "border-black bg-gray-400"
                 : "border-dashed bg-gray-50"
             } border-2 rounded-2xl  flex items-center md:w-[260px] 2xl:w-[270px] hover:bg-gray-400 flex-col`}

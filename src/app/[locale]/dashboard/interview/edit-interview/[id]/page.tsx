@@ -16,30 +16,63 @@ import {
 } from "@tabler/icons-react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import useSWR from "swr";
 import Image from "next/image";
 import { BsQuestion } from "react-icons/bs";
 import { create } from "domain";
+import { PreviewDataType } from "@/types/interview";
+import { formatDate, formatDateToHHMM } from "@/utils/dateTime";
 
 const Page = ({ params: { id } }: { params: { id: string } }) => {
+  const storedData = sessionStorage.getItem("previewData") as any;
+  const parsedData = JSON.parse(storedData);
+
+  const [interviewData, setInterviewData] = useState<PreviewDataType>({
+    industry: parsedData.industry,
+    department: parsedData.department,
+    job_role: parsedData.job_role,
+    designation: parsedData.designation,
+    mode: parsedData.mode,
+    rating_scale: parsedData.rating_scale,
+    job_level: parsedData.job_level,
+    parameters: parsedData.parameters,
+
+    job_description: parsedData.job_description,
+    cultural_fit: parsedData.cultural_fit,
+    opening_remarks: parsedData.opening_remarks,
+    closing_remarks: parsedData.closing_remarks,
+    interviewer_name: parsedData.interviewer_name,
+
+    avatar_url: parsedData.avatar_url,
+    avatar_id: parsedData.avatar_id,
+
+    generated_questions_count: parsedData.generated_questions_count,
+    extra_questions: parsedData.extra_questions,
+
+    participants: parsedData.participants,
+    start_date: parsedData.start_date,
+    end_date: parsedData.end_date,
+  });
+
+  // useEffect(() => {
+  //   console.log(interviewData);
+  // }, [interviewData]);
+
+  // const[aiQuestion,setaiOuestions,removeaiQuestion]=useSessionStorage<string[]>()
+  // // const[aiQuestion,setaiOuestions,removeaiQuestion]=useSessionStorage<string[]>()
+  // const [participant, setparticipant, removeparticipant] = useSessionStorage<string[]>(parsedData.participants);
+
   const [loader, setLoader] = useState(false);
   const router = useRouter();
-  const { state, dispatch } = useData();
-  const [newbasicDetails, setbasicDetails] = useState(state.basicDetails);
-  const [newcustomQuestions, setcustomQuestions] = useState(
-    state.customQuestions,
-  );
-  const [newcustomRemarks, setcustomRemarks] = useState(state.customRemarks);
-  const [participantEmails, setParticipantEmails] = useState(
-    state.invitationDetails.participants,
-  );
-  const [newaiQuestions, setaiQuestions] = useState<string[]>(
-    state.aiQuestions,
-  );
+  // const { state, dispatch } = useData();
+
+  // const [newaiQuestions, setaiQuestions] = useState<string[]>(
+  //   state.aiQuestions ? state.aiQuestions : []
+  // );
   const [date, setDate] = useState<{ startDate: string; endDate: string }>({
-    startDate: "",
+    startDate: interviewData.start_date.toString(),
     endDate: "",
   });
   const [time, setTime] = useState<{ startTime: string; endTime: string }>({
@@ -47,146 +80,84 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     endTime: "",
   });
 
-  useEffect(() => {
-    const startDateTime = new Date(date.startDate + "T" + time.startTime);
-    const endDateTime = new Date(date.endDate + "T" + time.endTime);
-    dispatch({
-      type: "UPDATE_PARTICIPANTS",
-      payload: {
-        participants: participantEmails,
-        startDate: startDateTime,
-        endDate: endDateTime,
-      },
-    });
-  }, [
-    participantEmails,
-    date.startDate,
-    date.endDate,
-    time.startTime,
-    time.endTime,
-  ]);
+  // useEffect(() => {
+  //   const startDateTime = new Date(date.startDate + "T" + time.startTime);
+  //   const endDateTime = new Date(date.endDate + "T" + time.endTime);
+  //   console.log(startDateTime, endDateTime);
+  //   setInterviewData((prevData) => ({
+  //     ...prevData,
+  //     start_date: startDateTime,
+  //     end_date: endDateTime,
+  //   }));
+  // }, [date, time]);
 
-  useEffect(() => {
-    dispatch({
-      type: "UPDATE_BASIC_DETAILS",
-      payload: newbasicDetails,
-    });
-  }, [newbasicDetails]);
+  // const handleInputChange = (
+  //   e:
+  //     | React.ChangeEvent<HTMLInputElement>
+  //     | React.ChangeEvent<HTMLTextAreaElement>
+  // ) => {
+  //   setInterviewData((prevData) => ({
+  //     ...prevData,
+  //     [e.target.name]: e.target.value,
+  //   }));
+  // };
 
-  useEffect(() => {
-    dispatch({
-      type: "UPDATE_CUSTOM_QUESTIONS",
-      payload: {
-        questions: newcustomQuestions.customQuestionsList,
-        generated_questions_count: newcustomQuestions.generated_questions_count,
-      },
-    });
-  }, [newcustomQuestions]);
-
-  useEffect(() => {
-    dispatch({
-      type: "UPDATE_CUSTOM_REMARKS",
-      payload: newcustomRemarks,
-    });
-  }, [newcustomRemarks]);
-
-  useEffect(() => {
-    dispatch({
-      type: "UPDATE_AI_QUESTIONS",
-      payload: newaiQuestions,
-    });
-  }, [newaiQuestions]);
-
-  console.log(newaiQuestions);
-
-  const formattedStartDate = `${new Date(
-    state.invitationDetails.startDate,
-  ).getFullYear()}-${
-    new Date(state.invitationDetails.startDate).getMonth() + 1 < 10 ? "0" : ""
-  }${new Date(state.invitationDetails.startDate).getMonth() + 1}-${
-    new Date(state.invitationDetails.startDate).getDate() < 10 ? "0" : ""
-  }${new Date(state.invitationDetails.startDate).getDate()}`;
-
-  const formattedEndDate = `${new Date(
-    state.invitationDetails.endDate,
-  ).getFullYear()}-${
-    new Date(state.invitationDetails.endDate).getMonth() + 1 < 10 ? "0" : ""
-  }${new Date(state.invitationDetails.endDate).getMonth() + 1}-${
-    new Date(state.invitationDetails.endDate).getDate() < 10 ? "0" : ""
-  }${new Date(state.invitationDetails.endDate).getDate()}`;
-
-  const handlebasicDetails = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setbasicDetails({
-      ...newbasicDetails,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handlecustomQuestions = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setcustomQuestions({
-      ...newcustomQuestions,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handlecustomRemarks = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  const handleInputChange = (
+    e:
+      | React.ChangeEvent<HTMLInputElement>
+      | React.ChangeEvent<HTMLTextAreaElement>,
   ) => {
-    setcustomRemarks({
-      ...newcustomRemarks,
+    setInterviewData((prevData) => ({
+      ...prevData,
       [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleChangeParticipant = (index: number, newName: string) => {
+    setInterviewData((prevData) => {
+      const updatedParticipants = [...prevData.participants];
+      updatedParticipants[index] = newName;
+      return {
+        ...prevData,
+        participants: updatedParticipants,
+      };
     });
-  };
-
-  const handleAddParticipants = (email: string) => {
-    setParticipantEmails((prevEmails) => [...prevEmails, email]);
-  };
-
-  const handleAiQuestions = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    index: number,
-  ) => {
-    const updatedQuestions = [...newaiQuestions];
-    updatedQuestions[index] = e.target.value;
-    setaiQuestions(updatedQuestions);
-  };
-
-  const handleInterviewCreate = () => {
-    console.log("create interview");
   };
 
   const removeParticipant = (participant: string) => {
-    setParticipantEmails((prevEmails) =>
-      prevEmails.filter((email) => email !== participant),
-    );
+    setInterviewData((prevInterviewData) => ({
+      ...prevInterviewData,
+      participants: prevInterviewData.participants.filter(
+        (email) => email !== participant,
+      ),
+    }));
   };
 
-  const removeAiQuestion = (question: string) => {
-    const updatedQuestions = newaiQuestions.filter((q) => q !== question);
-    setaiQuestions(updatedQuestions);
-  };
+  // const removeAiQuestion = (question: string) => {
+  //   const updatedQuestions = newaiQuestions.filter((q) => q !== question);
+  //   setaiQuestions(updatedQuestions);
+  // };
 
-  const removeCustomQuestion = (question: string) => {
-    const updatedQuestions = newcustomQuestions.customQuestionsList.filter(
-      (q) => q.question !== question,
-    );
-    setcustomQuestions((prevState) => ({
-      ...prevState,
-      customQuestionsList: updatedQuestions,
+  const removeCustomQuestion = (questionToRemove: string) => {
+    setInterviewData((prevInterviewData) => ({
+      ...prevInterviewData,
+      extra_questions: prevInterviewData.extra_questions.filter(
+        (question) => question.question !== questionToRemove,
+      ),
     }));
   };
 
   const createInterview = async () => {
     if (
-      state.basicDetails.industry === "" ||
-      state.basicDetails.department === "" ||
-      state.basicDetails.jobLevel === "" ||
-      state.basicDetails.jobRole === "" ||
-      state.basicDetails.designation === "" ||
-      !state.basicDetails.parameters ||
-      state.basicDetails.parameters.length === 0 ||
-      state.customQuestions.generated_questions_count === 0 ||
-      state.customRemarks.jobdescription === ""
+      interviewData.industry === "" ||
+      interviewData.department === "" ||
+      interviewData.job_level === "" ||
+      interviewData.job_role === "" ||
+      interviewData.designation === "" ||
+      !interviewData.parameters ||
+      interviewData.parameters.length === 0 ||
+      interviewData.generated_questions_count === 0 ||
+      interviewData.job_description === ""
     ) {
       toast.error("Required Fileds not found");
     } else {
@@ -196,23 +167,21 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
         const response = await axios.post(
           `${API_BASE_URL}/interview/preview`,
           {
-            industry: state.basicDetails.industry,
-            job_role: state.basicDetails.jobRole,
-            job_description: state.customRemarks.jobdescription,
-            designation: state.basicDetails.designation,
-            job_level: state.basicDetails.jobLevel,
-            avatar_id: state.avatar,
-            generated_questions_count:
-              state.customQuestions.generated_questions_count,
-            participants: state.invitationDetails.participants,
-            parameters: state.basicDetails.parameters,
-            extra_questions: state.customQuestions.customQuestionsList,
-            start_time: state.invitationDetails.startDate,
-            end_time: state.invitationDetails.endDate,
-            interviewer_name: state.customRemarks.nameOnScreen,
-            opening_remarks: state.customRemarks.openingRemarks,
-            closing_remarks: state.customRemarks.closingRemarks,
-            generatedQuestions: newaiQuestions,
+            industry: interviewData.industry,
+            job_role: interviewData.job_role,
+            job_description: interviewData.job_description,
+            designation: interviewData.designation,
+            job_level: interviewData.job_level,
+            avatar_id: interviewData.avatar_id,
+            generated_questions_count: interviewData.generated_questions_count,
+            participants: interviewData.participants,
+            parameters: interviewData.parameters,
+            extra_questions: interviewData.extra_questions,
+            start_date: interviewData.start_date,
+            end_date: interviewData.end_date,
+            interviewer_name: interviewData.interviewer_name,
+            opening_remarks: interviewData.opening_remarks,
+            closing_remarks: interviewData.closing_remarks,
           },
           {
             headers: {
@@ -237,14 +206,22 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     }
   };
 
+  const deleteInterview = () => {
+    sessionStorage.clear();
+    router.push("/dashboard/interview");
+  };
+
   return (
     <div className="w-full">
       <div className="w-full py-5 flex justify-between items-center pr-5">
         <h1 className="text-3xl font-bold capitalize">
-          {newbasicDetails.department} new project
+          {interviewData.department} new project
         </h1>
         <div className="center gap-5">
-          <button className="flex gap-2 min-w-fit border-[1px] border-black py-2 px-4 rounded-lg font-semibold">
+          <button
+            className="flex gap-2 min-w-fit border-[1px] border-black py-2 px-4 rounded-lg font-semibold"
+            onClick={deleteInterview}
+          >
             <IconTrash />
             Delete
           </button>
@@ -273,8 +250,8 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 label="Industry"
                 id="industry"
                 type="text"
-                value={newbasicDetails.industry}
-                onChange={(e) => handlebasicDetails(e)}
+                value={interviewData.industry}
+                onChange={(e) => handleInputChange(e)}
                 disabled
               />
             </div>
@@ -283,8 +260,8 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 label="Department"
                 id="department"
                 type="text"
-                value={newbasicDetails.designation}
-                onChange={(e) => handlebasicDetails(e)}
+                value={interviewData.designation}
+                onChange={(e) => handleInputChange(e)}
                 disabled
               />
             </div>
@@ -295,8 +272,8 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 label="Designation"
                 id="designation"
                 type="text"
-                value={newbasicDetails.designation}
-                onChange={(e) => handlebasicDetails(e)}
+                value={interviewData.designation}
+                onChange={(e) => handleInputChange(e)}
                 disabled
               />
             </div>
@@ -305,27 +282,27 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 label="Job Role"
                 id="jobRole"
                 type="text"
-                value={newbasicDetails.jobRole}
-                onChange={(e) => handlebasicDetails(e)}
+                value={interviewData.job_role}
+                onChange={(e) => handleInputChange(e)}
                 disabled
               />
             </div>
           </div>
           <div className="flex gap-5">
-            {/* <div className="flex-1">
+            <div className="flex-1">
               <div>
                 <h3 className="my-1 text-gray-700 text-xl font-medium">
                   Interview Mode
                 </h3>
-                <div className="text-xl">{interview.mode}</div>
+                <div className="text-xl capitalize">{interviewData.mode}</div>
               </div>
-            </div> */}
+            </div>
             <div className="flex-1">
               <div className="flex items-start space-x-4 flex-col justify-center">
                 <h3 className="my-1 text-gray-700 text-xl font-medium">
                   Rating Scale
                 </h3>
-                <span className="text-xl">{newbasicDetails.ratingScale}</span>
+                <span className="text-xl">{interviewData.rating_scale}</span>
               </div>
             </div>
           </div>
@@ -334,7 +311,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Selected Parameters
             </h3>
             <div className="flex flex-wrap gap-2">
-              {newbasicDetails.parameters.map((parameter: string) => (
+              {interviewData.parameters.map((parameter: string) => (
                 <button
                   key={parameter}
                   className="py-2 px-3 text-center border border-gray-500 rounded-full text-white bg-[#4E5359]"
@@ -344,13 +321,13 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               ))}
             </div>
           </div>
-          {/* <div className="mt-5">
+          <div className="mt-5">
             <h3 className="my-1 text-gray-700 text-xl font-medium">
               Selected Avatar
             </h3>
             <div className="border-black/40 border-black bg-gray-400 border-2 rounded-2xl  flex items-center md:w-[260px] 2xl:w-[270px] hover:bg-gray-400 flex-col">
               <Image
-                src={interview.avatar.thumbnail_path}
+                src={interviewData.avatar_url}
                 layout="responsive"
                 alt=""
                 className="h-full"
@@ -358,7 +335,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 height={200}
               />
             </div>
-          </div> */}
+          </div>
           <div className="mt-5">
             <h3 className="my-1 text-gray-700 text-xl font-medium">
               Interview Date & Time
@@ -370,7 +347,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                     label="Start Date"
                     id="start_date"
                     type="date"
-                    value={formattedStartDate}
+                    value={formatDate(interviewData.start_date)}
                     onChange={(e) =>
                       setDate((prevDate) => ({
                         ...prevDate,
@@ -382,17 +359,9 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 <div className="flex-1">
                   <InputField
                     label="Start Time"
-                    id="start_time"
+                    id="start_date"
                     type="time"
-                    value={new Date(state.invitationDetails.startDate)
-                      .toLocaleTimeString()
-                      .replace(
-                        /^\d+:(\d+):\d+\s(\w+)$/,
-                        (match, minutes, ampm) =>
-                          `${("0" + (parseInt(match) % 12 || 12)).slice(
-                            -2,
-                          )}:${minutes} ${ampm}`,
-                      )}
+                    value={formatDateToHHMM(interviewData.start_date)}
                     onChange={(e) =>
                       setTime((prevTime) => ({
                         ...prevTime,
@@ -408,7 +377,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                     label="End Date"
                     id="end_date"
                     type="date"
-                    value={formattedEndDate}
+                    value={formatDate(interviewData.end_date)}
                     onChange={(e) =>
                       setDate((prevDate) => ({
                         ...prevDate,
@@ -420,11 +389,9 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 <div className="flex-1">
                   <InputField
                     label="End Time"
-                    id="end_time"
+                    id="end_date"
                     type="time"
-                    value={new Date(
-                      state.invitationDetails.endDate,
-                    ).toLocaleTimeString()}
+                    value={formatDateToHHMM(interviewData.end_date)}
                     onChange={(e) =>
                       setTime((prevTime) => ({
                         ...prevTime,
@@ -440,10 +407,10 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
             <div>
               <InputField
                 label="Interviewer Name"
-                id="nameOnScreen"
+                id="interviewer_name"
                 type="text"
-                value={state.customRemarks.nameOnScreen}
-                onChange={(e) => handlecustomRemarks(e)}
+                value={interviewData.interviewer_name}
+                onChange={(e) => handleInputChange(e)}
               />
             </div>
           </div>
@@ -454,9 +421,10 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Job Description
             </label>
             <textarea
-              id="jobdescription"
-              value={newcustomRemarks.jobdescription}
-              onChange={(e) => handlecustomRemarks(e)}
+              id="job_description"
+              name="job_description"
+              value={interviewData.job_description}
+              onChange={(e) => handleInputChange(e)}
               className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
           </div>
@@ -465,9 +433,10 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Cultural Fit
             </label>
             <textarea
-              id="culturalFit"
-              value={newcustomRemarks.culturalFit}
-              onChange={(e) => handlecustomRemarks(e)}
+              id="cultural_fit"
+              name="cultural_fit"
+              value={interviewData.cultural_fit}
+              onChange={(e) => handleInputChange(e)}
               className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
           </div>
@@ -476,9 +445,10 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Custom Opening remarks
             </label>
             <textarea
-              id="openingRemarks"
-              value={newcustomRemarks.openingRemarks}
-              onChange={(e) => handlecustomRemarks(e)}
+              id="opening_remarks"
+              name="opening_remarks"
+              value={interviewData.opening_remarks}
+              onChange={(e) => handleInputChange(e)}
               className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
           </div>
@@ -487,138 +457,108 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
               Custom Closing Remarks
             </label>
             <textarea
-              id="closingRemarks"
-              value={newcustomRemarks.closingRemarks}
-              onChange={(e) => handlecustomRemarks(e)}
+              id="closing_remarks"
+              name="closing_remarks"
+              value={interviewData.closing_remarks}
+              onChange={(e) => handleInputChange(e)}
               className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
             />
           </div>
         </div>
         <div className="col-span-2">
-          <div className="flex flex-col my-5 col-span-2 shadow-custom-md mx-4 rounded-2xl p-4 mb-14">
-            <div className="flex items-center  justify-between gap-x-3 text-start my-2">
-              <h3 className="my-1 text-gray-700 text-xl font-medium">
-                Participants Details
-              </h3>
-            </div>
-            <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-              <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                <div className="overflow-hidden border border-gray-200 md:rounded-lg">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
-                      <tr className="h-14">
-                        <th
-                          scope="col"
-                          className="px-4 text-left rtl:text-right my-2 text-nowrap min-w-fit text-gray-700 text-xl font-medium"
-                        >
-                          Sl No
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 text-left rtl:text-right my-2 w-full text-gray-700 text-xl font-medium"
-                        >
-                          Email address
-                        </th>
-                        <th scope="col" className="relative py-3.5 px-4">
-                          <span className=" my-2 text-gray-700 text-xl font-medium sr-only">
-                            Edit
-                          </span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      <tr>
-                        {participantEmails?.map((participant, index) => (
-                          <>
-                            <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap">
-                              {index + 1}
-                            </td>
-                            <td className="px-4 py-4 text-xl text-gray-500 tex whitespace-nowrap">
-                              {participant}
-                            </td>
-                            <td className="px-4 py-4 text-sm whitespace-nowrap">
-                              <div className="flex items-center gap-x-6">
-                                <button
-                                  className="text-gray-500 transition-colors duration-200 dark:hover:text-red-500 hover:text-red-500 focus:outline-none"
-                                  onClick={() => removeParticipant(participant)}
-                                >
-                                  <IconTrash />
-                                </button>
-                              </div>
-                            </td>
-                          </>
-                        ))}
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* User generated Questions */}
-          <div className="col-span-2 shadow-custom-md mx-4 rounded-2xl p-4 mb-14">
-            <div className="col-span-2 text-start mt-5">
-              <h3 className="my-1 text-gray-700 text-xl font-medium">
-                Customized Questions
-              </h3>
-            </div>
-
-            {newcustomQuestions.customQuestionsList.map(
-              (question: { question: string }, index) =>
-                (question.question !== null || "") && (
-                  <div key={index} className="flex gap-5 w-full">
-                    <div className="w-full">
-                      <InputField
-                        label=""
-                        id={`question-${index}`}
-                        type="text"
-                        value={question.question}
-                        placeholder="Type Your Question Here"
-                      />
-                    </div>
+          <Table title="Participants Details" rowHeading={["Email address"]}>
+            {interviewData.participants?.map((participant, index) => (
+              <tr key={index}>
+                <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap">
+                  {index + 1}
+                </td>
+                <td className="px-4 py-4 text-xl text-gray-500 tex whitespace-nowrap">
+                  <InputField
+                    label=""
+                    id={`participant-${index}`}
+                    type="text"
+                    value={participant}
+                    onChange={() => handleChangeParticipant(index, participant)}
+                  />
+                </td>
+                <td className="px-4 py-4 text-sm whitespace-nowrap">
+                  <div className="flex items-center gap-x-6">
                     <button
                       className="text-gray-500 transition-colors duration-200 dark:hover:text-red-500 hover:text-red-500 focus:outline-none"
-                      onClick={() => removeCustomQuestion(question.question)}
+                      onClick={() => removeParticipant(participant)}
                     >
                       <IconTrash />
                     </button>
                   </div>
-                ),
-            )}
-          </div>
+                </td>
+              </tr>
+            ))}
+          </Table>
 
-          {/* AI Genreated Questions */}
-          <div className="col-span-2 shadow-custom-md mx-4 rounded-2xl p-4 mb-32">
-            <div className="col-span-2 text-start mt-5">
-              <h3 className="my-1 text-gray-700 text-xl font-medium">
-                AI Generated Questions
-              </h3>
-            </div>
+          {interviewData.extra_questions ? (
+            <Table title="Customized Questions" rowHeading={["Question"]}>
+              {interviewData.extra_questions.map(
+                (questionList: { question: string }, index: number) =>
+                  questionList.question && (
+                    <tr key={index}>
+                      <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap">
+                        {index + 1}
+                      </td>
+                      <td className="pl-2 text-xl text-gray-500 tex whitespace-nowrap">
+                        <InputField
+                          label=""
+                          id={`question-${index}`}
+                          type="text"
+                          value={questionList.question}
+                          placeholder="Type Your Question Here"
+                        />
+                      </td>
+                      <td className="px-4 py-4 text-sm whitespace-nowrap">
+                        <div className="flex items-center gap-x-6">
+                          <button
+                            className="text-gray-500 transition-colors duration-200 dark:hover:text-red-500 hover:text-red-500 focus:outline-none"
+                            onClick={() =>
+                              removeCustomQuestion(questionList.question)
+                            }
+                          >
+                            <IconTrash />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ),
+              )}
+            </Table>
+          ) : null}
 
-            {newaiQuestions.map(
-              (question, index) =>
-                (question.question !== null || "") && (
-                  <div key={index} className="flex gap-5 w-full">
-                    <div className="w-full">
-                      <InputField
-                        label=""
-                        id={`question-${index}`}
-                        type="text"
-                        value={question.question}
-                        placeholder="Type Your Question Here"
-                      />
-                    </div>
-                    <button
-                      className="text-gray-500 transition-colors duration-200 dark:hover:text-red-500 hover:text-red-500 focus:outline-none"
-                      onClick={() => removeAiQuestion(question)}
-                    >
-                      <IconTrash />
-                    </button>
-                  </div>
-                ),
-            )}
-          </div>
+          {/* {newaiQuestions[0] != null ? (
+            <Table title="Customized Questions" rowHeading={["Question"]}>
+              {newaiQuestions.map(
+                (question, index) =>
+                  (question !== null || "") && (
+                    <tr>
+                      <div key={index} className="flex gap-5 w-full">
+                        <div className="w-full">
+                          <InputField
+                            label=""
+                            id={`question-${index}`}
+                            type="text"
+                            value={question}
+                            placeholder="Type Your Question Here"
+                          />
+                        </div>
+                        <button
+                          className="text-gray-500 transition-colors duration-200 dark:hover:text-red-500 hover:text-red-500 focus:outline-none"
+                          onClick={() => removeAiQuestion(question)}
+                        >
+                          <IconTrash />
+                        </button>
+                      </div>
+                    </tr>
+                  )
+              )}
+            </Table>
+          ) : null} */}
         </div>
       </div>
     </div>
@@ -626,3 +566,53 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
 };
 
 export default Page;
+
+type TableProps = {
+  title: string;
+  rowHeading: string[];
+  children: ReactNode;
+};
+const Table = ({ title, rowHeading, children }: TableProps) => {
+  return (
+    <div className="flex flex-col my-5 col-span-2 shadow-custom-md mx-4 rounded-2xl p-4 mb-14">
+      <div className="flex items-center  justify-between gap-x-3 text-start my-2">
+        <h3 className="my-1 text-gray-700 text-xl font-medium">{title}</h3>
+      </div>
+      <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+        <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+          <div className="overflow-hidden border border-gray-200 md:rounded-lg">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr className="h-14">
+                  <th
+                    scope="col"
+                    className="px-4 text-left rtl:text-right my-2 text-nowrap min-w-fit text-gray-700 text-xl font-medium"
+                  >
+                    Sl No
+                  </th>
+                  {rowHeading.map((heading: string, index: number) => (
+                    <th
+                      scope="col"
+                      key={index}
+                      className="px-4 text-left rtl:text-right my-2 w-full flex-grow text-gray-700 text-xl font-medium"
+                    >
+                      {heading}
+                    </th>
+                  ))}
+                  <th scope="col" className="relative py-3.5 px-4">
+                    <span className=" my-2 text-gray-700 text-xl font-medium sr-only">
+                      Edit
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {children}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

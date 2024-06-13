@@ -12,6 +12,7 @@
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.4.0",
     "@headlessui/react": "^1.7.17",
+    "@react-pdf/renderer": "^3.4.4",
     "@svgr/webpack": "^8.1.0",
     "@tabler/icons-react": "^2.42.0",
     "@types/luxon": "^3.4.2",
@@ -38,7 +39,6 @@
     "react-dom": "18.2.0",
     "react-hot-toast": "^2.4.1",
     "react-icons": "^4.10.1",
-    "react-speech-recognition": "^3.10.0",
     "react-use": "^17.4.3",
     "sharp": "^0.33.1",
     "swr": "^2.2.5",
