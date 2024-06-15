@@ -1,2 +1,2 @@
 export const API_BASE_URL =
-  "https://sainterview-backend-prod-production.up.railway.app";
+  "https://sainterview-rest-api-production.up.railway.app";

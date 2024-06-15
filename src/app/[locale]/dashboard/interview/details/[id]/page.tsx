@@ -7,6 +7,8 @@ import { API_BASE_URL } from "@/utils/config";
 import axios from "axios";
 import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
+import { PDFViewer } from "@react-pdf/renderer";
+import IndividualReport from "@/components/custom/pdfTemplate/individualReport";
 
 type Props = {
   params: { id: string };
@@ -40,6 +42,9 @@ const Page = ({ params }: { params: { id: string } }) => {
   return (
     <div className="flex flex-col h-full">
       <Header title="Interview Details" />
+      <PDFViewer style={{ height: "100vh" }}>
+        <IndividualReport />
+      </PDFViewer>
       <div className="flex justify-between mt-5 px-10">
         <div>
           <h2 className="text-2xl font-bold "></h2>

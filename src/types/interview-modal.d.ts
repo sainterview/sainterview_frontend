@@ -21,16 +21,19 @@ export type CreateInterviewType = {
     generated_questions_count: number;
     customQuestionsList: { question: string; answer: string }[];
   };
-  aiQuestions: string[];
+  aiQuestions?: string[];
   customRemarks: {
     jobdescription: string;
     culturalFit: string;
     nameOnScreen: string;
     openingRemarks: string;
     closingRemarks: string;
-    CompanyLogo: File | null;
+    CompanyLogo?: File | null;
   };
-  avatar: number;
+  avatar: {
+    id: number;
+    thumbnailUrl: string;
+  };
   invitationDetails: {
     startDate: Date;
     endDate: Date;

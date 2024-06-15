@@ -28,7 +28,7 @@ type Action =
     }
   | {
       type: "UPDATE_AVATAR";
-      payload: number;
+      payload: CreateInterviewType["avatar"];
     }
   | {
       type: "UPDATE_PARTICIPANTS";
@@ -63,7 +63,10 @@ const initialInterviewState: CreateInterviewType = {
     openingRemarks: "",
     closingRemarks: "",
   },
-  avatar: 0,
+  avatar: {
+    id: 0,
+    thumbnailUrl: "",
+  },
   invitationDetails: {
     startDate: new Date(),
     endDate: new Date(),

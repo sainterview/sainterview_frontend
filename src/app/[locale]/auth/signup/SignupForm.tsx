@@ -111,7 +111,7 @@ const SignupForm = (props: Props) => {
       setError({ ...error, password: state.error });
     }
     if (state.personalEmail) {
-      router.push("/auth/new-company-info/verify-email");
+      router.push("/auth/new-company-info/organisation-information");
     }
   });
 

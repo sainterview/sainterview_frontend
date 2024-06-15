@@ -45,3 +45,27 @@ export interface SpecificAttendeeDetails {
   overall_score: number;
   tags: Tag[];
 }
+
+export type PreviewDataType = {
+  industry: string;
+  department: string;
+  job_role: string;
+  designation: string;
+  mode: string;
+  rating_scale?: string;
+  job_level: string;
+  parameters: string[];
+  job_description: string;
+  cultural_fit: string;
+  opening_remarks: string;
+  closing_remarks: string;
+  interviewer_name: string;
+  avatar_url: string;
+  avatar_id: number;
+  generated_questions_count: number;
+  extra_questions: { question: string; answer: string }[];
+  ai_questions?: string[];
+  participants: string[];
+  start_date: Date;
+  end_date: Date;
+};

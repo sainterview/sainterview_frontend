@@ -68,7 +68,7 @@ const SigninForm = (props: Props) => {
           type="password"
           custom_error={error.password}
         />
-        <Link href={""} className="underline">
+        <Link href={"/auth/forgotPassword"} className="underline">
           Forgot password?
         </Link>
         <p className="mt-2 text-red-400">{error.general}</p>

@@ -10,7 +10,7 @@ type Props = {};
 const CustomRemarks = (props: Props) => {
   const { state, dispatch } = useData();
   const [fileBlob, setFileBlob] = React.useState<string | null>(null);
-  const [companyLogo, setCompanyLogo] = React.useState<File | null>(
+  const [companyLogo, setCompanyLogo] = React.useState<File | null | undefined>(
     state.customRemarks.CompanyLogo,
   );
   const [jobDescription, setJobDescription] = React.useState<string>(
