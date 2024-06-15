@@ -60,6 +60,7 @@ const Page = (props: any) => {
     null,
   );
   const [audioBlob, setAudioBlob] = React.useState<Blob | null>(null);
+  const [videoBlob, setVideoBlob] = React.useState<Blob | null>(null);
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const [showMessages, setShowMessages] = React.useState(false);
   const [recognizedSpeech, setRecognizedSpeech] = React.useState("");
@@ -92,7 +93,6 @@ const Page = (props: any) => {
     }
   };
   function startSpeechRecognition() {
-    // Check for browser support
     const SpeechRecognition =
       (window as any).SpeechRecognition ||
       (window as any).webkitSpeechRecognition;
@@ -134,22 +134,48 @@ const Page = (props: any) => {
     console.log("stopSpeechRecognition");
   }
 
-  const startRecording = (): any => {
-    const constraints = { audio: true };
-    navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
-      mediaRecorder.current = new MediaRecorder(stream, {
-        mimeType: "audio/webm",
+  const startRecording = (): void => {
+    const constraints = { audio: true, video: true };
+
+    navigator.mediaDevices
+      .getUserMedia(constraints)
+      .then((stream) => {
+        const audioTrack = stream.getAudioTracks()[0];
+        const videoTrack = stream.getVideoTracks()[0];
+
+        const audioRecorder = new MediaRecorder(new MediaStream([audioTrack]), {
+          mimeType: "audio/webm",
+        });
+        const videoRecorder = new MediaRecorder(new MediaStream([videoTrack]), {
+          mimeType: "video/webm",
+        });
+
+        let audioChunks: Blob[] = [];
+        let videoChunks: Blob[] = [];
+
+        audioRecorder.ondataavailable = (e) => {
+          audioChunks.push(e.data);
+        };
+
+        videoRecorder.ondataavailable = (e) => {
+          videoChunks.push(e.data);
+        };
+
+        const onStop = () => {
+          const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+          const videoBlob = new Blob(videoChunks, { type: "video/webm" });
+          setAudioBlob(audioBlob);
+          setVideoBlob(videoBlob);
+        };
+
+        audioRecorder.onstop = onStop;
+        videoRecorder.onstop = onStop;
+        audioRecorder.start();
+        videoRecorder.start();
+      })
+      .catch((err) => {
+        console.error("Error accessing media devices: ", err);
       });
-      let chunks: Blob[] = [];
-      mediaRecorder.current.ondataavailable = (e) => {
-        chunks.push(e.data);
-      };
-      mediaRecorder.current.onstop = () => {
-        const audioBlob = new Blob(chunks, { type: "audio/webm" });
-        setAudioBlob(audioBlob);
-      };
-      mediaRecorder.current.start();
-    });
   };
 
   const stopRecording = () => {
@@ -204,6 +230,7 @@ const Page = (props: any) => {
         }, 3000);
       }
       formData.append("audio", audioBlob!);
+      formData.append("video", videoBlob!);
       formData.append("interview_id", `${interview_id}`);
       formData.append("recognized_text", `${recognizedSpeech}`);
       formData.append("question_id", questionlinks[currentQueIndex].id);
@@ -242,6 +269,7 @@ const Page = (props: any) => {
                 audio.play();
               }
               setAudioBlob(null);
+              setVideoBlob(null);
               startRecording();
             } else {
               toast.error(
@@ -270,6 +298,7 @@ const Page = (props: any) => {
           audio.play();
         }
         setAudioBlob(null);
+        setVideoBlob(null);
         startRecording();
       }
     } else {
