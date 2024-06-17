@@ -18,6 +18,7 @@ const ChooseAvatarModal = (props: Props) => {
   });
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
   const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
+  console.log("avatar loaded", data?.data);
 
   React.useEffect(() => {
     dispatch({
@@ -109,7 +110,7 @@ const ChooseAvatarModal = (props: Props) => {
         {data.data.map((item: AvatarInfo) => (
           <button
             onClick={() =>
-              setSelectedAvatar({ id: item.id, url: item.thumbnail_path })
+              setSelectedAvatar({ id: item.id, url: item.thumbnail })
             }
             key={item.id}
             className={`col-span-1 border-black/40  ${
@@ -119,7 +120,7 @@ const ChooseAvatarModal = (props: Props) => {
             } border-2 rounded-2xl  flex items-center md:w-[260px] 2xl:w-[270px] hover:bg-gray-400 flex-col`}
           >
             <Image
-              src={item.thumbnail_path}
+              src={item?.thumbnail}
               layout="responsive"
               alt=""
               className="h-full"

@@ -165,21 +165,21 @@ export const tabList = [
     name: TabList.Parameters,
     color: "green",
   },
-  {
-    name: TabList.CultureFit,
-    color: "orange",
-  },
-  {
-    name: TabList.JDCVMatch,
-    color: "pink",
-  },
-  {
-    name: TabList.CustomQuestions,
-    color: "purple",
-  },
+  // {
+  //   name: TabList.CultureFit,
+  //   color: "orange",
+  // },
+  // {
+  //   name: TabList.JDCVMatch,
+  //   color: "pink",
+  // },
+  // {
+  //   name: TabList.CustomQuestions,
+  //   color: "purple",
+  // },
 ];
 
-export const CustomTab = ({ interviewID }: { interviewID: string }) => {
+export const CustomTab = () => {
   const [activeTab, setActiveTab] = useState<TabList>(TabList.Overall);
   const fetcher = async (url: string) => {
     const token = localStorage.getItem("jwtToken");
@@ -195,8 +195,10 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
     return res.data;
   };
 
+  const interviewID = "INTVS";
+
   const { data, error, isLoading } = useSWR(
-    `${API_BASE_URL}/score/${interviewID}`,
+    `${API_BASE_URL}/interview/${interviewID}/score`,
     fetcher,
   );
 
@@ -204,31 +206,20 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
     return <FullScreenLoader />;
   }
 
-  if (error) {
-    return <>Error Fetcing adata</>;
-  }
+  // if (error) {
+  //   return <>Error Fetcing adata</>;
+  // }
 
-  console.log(data);
+  console.log(data.data);
   return (
     <>
-      {interviewID != "INTVX763" ? (
-        <div className="w-full h-full flex items-center justify-center">
-          <div>
-            <div className="flex flex-col items-center  text-gray-500">
-              <Icon24Hours size={70} stroke={1.5} color="currentColor" />
-              <p className="text-5xl text-gray-500 font-semibold mt-3">
-                No Data Available For Existing Interviews <br />
-              </p>
-            </div>
-          </div>
-        </div>
-      ) : (
+      {data.data ? (
         <div className="p-10">
-          <div className="grid grid-cols-5 gap-3 p-5">
+          <div className="grid grid-cols-2 gap-5 p-10 w-full">
             {tabList?.map(({ color, name }) => (
               <button
                 key={color + name}
-                className={` p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[100px] min-h-[70px] w-auto text-xl ${
+                className={`p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[100px] min-h-[70px] w-auto text-xl ${
                   activeTab === name && `scale-125`
                 }`}
                 onClick={() => setActiveTab(name)}
@@ -239,20 +230,27 @@ export const CustomTab = ({ interviewID }: { interviewID: string }) => {
           </div>
           <div className="flex-1 flex flex-col gap-10 overflow-auto p-3 mt-8">
             {activeTab !== "Overall"
-              ? dummySpecificData == null
-                ? "No Data"
-                : dummySpecificData[activeTab].map((item, index) => (
-                    <div key={index}>
-                      <SpecificListCard {...item} />
-                    </div>
-                  ))
-              : maindummyData.length <= 0
-                ? "No Data"
-                : maindummyData.map((item, index) => (
-                    <div key={index} className="center flex-col gap-5 w-full">
-                      <CompleteListCard {...item} />
-                    </div>
-                  ))}
+              ? data.data.map((item: any, index: number) => (
+                  <div key={index}>
+                    <SpecificListCard {...item} />
+                  </div>
+                ))
+              : data.data.map((item: any, index: number) => (
+                  <div key={index} className="center flex-col gap-5 w-full">
+                    <CompleteListCard {...item} />
+                  </div>
+                ))}
+          </div>
+        </div>
+      ) : (
+        <div className="w-full h-full flex items-center justify-center">
+          <div>
+            <div className="flex flex-col items-center  text-gray-500">
+              <Icon24Hours size={70} stroke={1.5} color="currentColor" />
+              <p className="text-5xl text-gray-500 font-semibold mt-3">
+                No Data Available For Existing Interviews <br />
+              </p>
+            </div>
           </div>
         </div>
       )}

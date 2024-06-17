@@ -36,9 +36,9 @@ const Page = ({ params }: { params: { id: string } }) => {
     return <FullScreenLoader />;
   }
 
-  if (error) {
-    return <>Error Fetcing adata</>;
-  }
+  // if (error) {
+  //   return <>Error Fetcing adata</>;
+  // }
   return (
     <div className="flex flex-col h-full">
       <Header title="Interview Details" />
@@ -51,16 +51,16 @@ const Page = ({ params }: { params: { id: string } }) => {
           <span className="text-gray-400 text-lg"></span>
         </div>
         <div className="mr-10">
-          <StatsCard
+          {/* <StatsCard
             title="Job Interview"
             value={data.data.length ? data.data.length : "0"}
             label="attendees"
-          />
+          /> */}
         </div>
       </div>
       <div className="mt-3"></div>
       <div>
-        <CustomTab interviewID={params.id} />
+        <CustomTab />
       </div>
     </div>
   );

@@ -1,4 +1,8 @@
-import { SpecificAttendeeDetails, Tag } from "@/types/interview";
+import {
+  ParameterScore,
+  SpecificAttendeeDetails,
+  Tag,
+} from "@/types/interview";
 import { IconFile, IconVideo } from "@tabler/icons-react";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import IndividualReport from "@/components/custom/pdfTemplate/individualReport";
@@ -10,18 +14,25 @@ interface CustomButtonProps {
 }
 
 export default function SpecificListCard(props: SpecificAttendeeDetails) {
+  function calculateTotalScore(parameterScores: ParameterScore[]): number {
+    let totalScore = 0;
+    for (const score of parameterScores) {
+      totalScore += score.score;
+    }
+    return totalScore;
+  }
   return (
     <>
       <div className="shadow-lg rounded-xl p-5 pr-0 flex items-center gap-5 w-full relative min-h-[250px]">
         <div className="flex  gap-2 items-center w-full">
           <div className="flex flex-col gap-2 items-center">
             <h2 className="text-xl font-bold">{props.email}</h2>
-            <span>{props.attendee_id}</span>
+            <span>{props.id}</span>
             <div className="flex gap-2 flex-1">
               <CustomButton Icon={IconVideo} label="Video" />
               <PDFDownloadLink
                 document={<IndividualReport />}
-                fileName={`OVerall Report - ${props.attendee_id}`}
+                fileName={`OVerall Report - ${props.id}`}
               >
                 {({ blob, url, loading, error }) =>
                   loading ? (
@@ -42,27 +53,29 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
             </div>
           </div>
           <div className="flex-1 gap-5  items-center flex justify-center flex-wrap">
-            {props.tags?.map((tag) => (
+            {props.parameter_scores?.map((tag) => (
               <div
-                className={`center rounded-full px-4 py-1 text-${props.color?.toLowerCase()} w-fit`}
-                style={{
-                  border: `1px solid ${props.color
-                    ?.toLowerCase()
-                    .slice(0, -4)}`,
-                }}
-                key={tag.name}
+                className={`center rounded-full px-4 py-1 text-green w-fit`}
+                // style={{
+                //   border: `1px solid ${props.color
+                //     ?.toLowerCase()
+                //     .slice(0, -4)}`,
+                // }}
+                key={tag.parameter}
               >
-                <span className="mr-2 min-w-fit">{tag.name}</span>
-                <span className="text-lg font-semibold">{tag.value}</span>
+                <span className="mr-2 min-w-fit">{tag.parameter}</span>
+                <span className="text-lg font-semibold">{tag.score}</span>
               </div>
             ))}
           </div>
         </div>
         <div
-          className={`py-2 px-3 flex text-white flex-col items-center min-w-fit justify-center text-center bg-${props.color?.toLowerCase()} rounded-tl-lg rounded-bl-lg`}
+          className={`py-2 px-3 flex text-white flex-col items-center min-w-fit justify-center text-center bg-gray-600 rounded-tl-lg rounded-bl-lg`}
         >
           <span className="font-medium text-sm min-w-fit">Overall Score</span>
-          <span className="text-4xl font-bold">{props.overall_score}</span>
+          <span className="text-4xl font-bold">
+            {calculateTotalScore(props.parameter_scores)}
+          </span>
         </div>
       </div>
     </>

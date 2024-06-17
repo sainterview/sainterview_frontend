@@ -39,11 +39,19 @@ export interface Tag {
 }
 
 export interface SpecificAttendeeDetails {
-  attendee_id: string;
+  id: string;
   email: string;
-  color: string;
-  overall_score: number;
-  tags: Tag[];
+  culture_fit_score: number;
+  jd_cv_score: number;
+  question_score: number;
+  parameter_scores: ParameterScore[];
+  strength: string;
+  areas_of_improvement: string;
+}
+
+export interface ParameterScore {
+  parameter: string;
+  score: number;
 }
 
 export type PreviewDataType = {
@@ -63,9 +71,31 @@ export type PreviewDataType = {
   avatar_url: string;
   avatar_id: number;
   generated_questions_count: number;
-  extra_questions: { question: string; answer: string }[];
-  ai_questions?: string[];
+  extra_questions?: { question: string; answer: string }[];
+  generated_questions?: { question: string; answer: string }[];
   participants: string[];
   start_date: Date;
   end_date: Date;
 };
+
+export interface PreviewResponseType {
+  data: {
+    industry: string;
+    job_role: string;
+    job_description: string;
+    designation: string;
+    job_level: string;
+    cultural_fit: string;
+    opening_remarks: string;
+    closing_remarks: string;
+    interviewer_name: string;
+    avatar_id: number;
+    generated_questions_count: number;
+    extra_questions: { question: string; answer: string }[];
+    generated_questions: { question: string; answer: string }[];
+    participants: string[];
+    start_date: Date;
+    end_date: Date;
+    id: string;
+  };
+}

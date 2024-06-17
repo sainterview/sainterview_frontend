@@ -49,6 +49,11 @@ const Page = (props: any) => {
     fetcher,
   );
 
+  // const { data, error, isLoading } = useSWR(
+  //   `${API_BASE_URL}/question`,
+  //   fetcher,
+  // );
+
   const [recognition, setRecognition] = React.useState<any>();
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);

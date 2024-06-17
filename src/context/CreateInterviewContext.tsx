@@ -16,7 +16,9 @@ type Action =
     }
   | {
       type: "UPDATE_AI_QUESTIONS";
-      payload: CreateInterviewType["aiQuestions"];
+      payload: {
+        questions: { question: string; answer: string }[];
+      };
     }
   | {
       type: "UPDATE_INTERVIEW_TYPE";
@@ -72,7 +74,9 @@ const initialInterviewState: CreateInterviewType = {
     endDate: new Date(),
     participants: [],
   },
-  aiQuestions: [],
+  generatedQuestions: {
+    customGeneratedQuestionsList: [],
+  },
 };
 
 const dataReducer = (
@@ -103,7 +107,16 @@ const dataReducer = (
     case "UPDATE_PARTICIPANTS":
       return { ...state, invitationDetails: action.payload };
     case "UPDATE_AI_QUESTIONS":
-      return { ...state, aiQuestions: action.payload };
+      return {
+        ...state,
+        generatedQuestions: {
+          ...state.generatedQuestions,
+          customGeneratedQuestionsList: [
+            ...state.generatedQuestions.customGeneratedQuestionsList,
+            ...action.payload.questions,
+          ],
+        },
+      };
     default:
       return state;
   }
