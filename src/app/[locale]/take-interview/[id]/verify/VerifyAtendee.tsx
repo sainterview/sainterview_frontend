@@ -34,14 +34,14 @@ const SigninForm = (props: Props) => {
         password: "Please enter your password",
         general: "",
       });
-      return;
       setLoading(false);
+      return;
     }
 
     try {
       // Make a request to the /verify route
       const response: AxiosResponse = await axios.post(
-        API_BASE_URL + `/interview/attend/${id}`,
+        API_BASE_URL + `/attendee/login/${id}`,
         {
           email,
           password,

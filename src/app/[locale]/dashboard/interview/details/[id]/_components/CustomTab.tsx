@@ -181,6 +181,7 @@ export const tabList = [
 
 export const CustomTab = () => {
   const [activeTab, setActiveTab] = useState<TabList>(TabList.Overall);
+
   const fetcher = async (url: string) => {
     const token = localStorage.getItem("jwtToken");
     const headers = token
@@ -215,11 +216,11 @@ export const CustomTab = () => {
     <>
       {data.data ? (
         <div className="p-10">
-          <div className="grid grid-cols-2 gap-5 p-10 w-full">
+          <div className="flex items-center justify-evenly gap-5 px-5 w-full">
             {tabList?.map(({ color, name }) => (
               <button
                 key={color + name}
-                className={`p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[100px] min-h-[70px] w-auto text-xl ${
+                className={`p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[50px] w-[30%] min-h-[70px] text-xl ${
                   activeTab === name && `scale-125`
                 }`}
                 onClick={() => setActiveTab(name)}

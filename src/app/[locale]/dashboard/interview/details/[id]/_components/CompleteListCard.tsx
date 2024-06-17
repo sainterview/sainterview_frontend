@@ -21,7 +21,7 @@ export default function CompleteListCard(props: SpecificAttendeeDetails) {
       candidate.culture_fit_score +
       candidate.jd_cv_score +
       candidate.question_score;
-    let count = 3; // Start with 3 scores: culture_fit_score, jd_cv_score, question_score
+    let count = 3;
 
     for (const score of candidate.parameter_scores) {
       totalScore += score.score;
@@ -37,7 +37,7 @@ export default function CompleteListCard(props: SpecificAttendeeDetails) {
     for (const score of parameterScores) {
       totalScore += score.score;
     }
-    return totalScore;
+    return totalScore / 5;
   }
   const tabscores = [
     { name: "Parameters", value: props.parameter_scores, color: "pink" },
@@ -54,7 +54,7 @@ export default function CompleteListCard(props: SpecificAttendeeDetails) {
         <div className="flex gap-2 flex-1">
           <CustomButton Icon={IconVideo} label="Video" />
           <PDFDownloadLink
-            document={<IndividualReport />}
+            document={<IndividualReport data={props} />}
             fileName={`OVerall Report - ${props.id}`}
           >
             {({ blob, url, loading, error }) =>

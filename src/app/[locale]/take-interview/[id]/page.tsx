@@ -225,7 +225,7 @@ const Page = (props: any) => {
   }, [isVideoEnabled]);
 
   const handlenextquestion = async () => {
-    if (currentQueIndex + 1 <= questionlinks.length) {
+    if (currentQueIndex <= questionlinks.length) {
       stopRecording();
       setModalData({ type: "NEXT_QUESTION", isOpen: true });
       const formData = new FormData();
@@ -241,7 +241,8 @@ const Page = (props: any) => {
       formData.append("question_id", questionlinks[currentQueIndex].id);
 
       console.log(formData);
-      console.log(audioBlob);
+      console.log(audioBlob, "audioblob");
+      console.log(videoBlob, "videoblob");
 
       try {
         const token = localStorage.getItem("attendeeToken");
@@ -287,7 +288,6 @@ const Page = (props: any) => {
           });
       } catch (error) {
         console.error("Error uploading audio:", error);
-
         // TODO: Remove
         if (currentQueIndex === questionlinks.length - 1) {
           setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
@@ -384,21 +384,21 @@ const Page = (props: any) => {
     }
   }, [currentQueIndex]);
 
-  React.useEffect(() => {
-    if (questionlinks[0]) {
-      if (questionlinks[0].audio != "") {
-        console.log(questionlinks[currentQueIndex].audio);
-        let audio = new Audio(questionlinks[0].audio);
-        audio.play();
-        console.log("audio block");
-        setCurrentQueIndex((prevIndex) => {
-          const newIndex = prevIndex + 1;
-          return newIndex;
-        });
-      }
-    }
-    // console.log(questionlinks)
-  }, [isLoading]);
+  // React.useEffect(() => {
+  //   if (questionlinks[0]) {
+  //     if (questionlinks[0].audio != "") {
+  //       console.log(questionlinks[currentQueIndex].audio);
+  //       let audio = new Audio(questionlinks[0].audio);
+  //       audio.play();
+  //       console.log("audio block");
+  //       setCurrentQueIndex((prevIndex) => {
+  //         const newIndex = prevIndex + 1;
+  //         return newIndex;
+  //       });
+  //     }
+  //   }
+  //   // console.log(questionlinks)
+  // }, [isLoading]);
 
   React.useEffect(() => {
     if (!isMuted) {
@@ -425,6 +425,8 @@ const Page = (props: any) => {
       console.error("Error turning off media permissions:", error);
     }
   };
+
+  console.log(currentQueIndex, "question number");
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
@@ -567,11 +569,10 @@ const Page = (props: any) => {
               <button
                 className={`p-4 rounded-lg  transition duration-300 ${
                   isVideoEnabled
-                    ? "bg-gray-400 text-black"
+                    ? "bg-white text-black"
                     : "bg-red-600 text-white "
                 }`}
                 onClick={() => setIsVideoEnabled((prev) => !prev)}
-                disabled
               >
                 {isVideoEnabled ? (
                   <IconVideo size={24} />

@@ -30,6 +30,7 @@ const InnerTopBar = (props: Props) => {
     fetcher,
   );
   console.log(data);
+
   if (isLoading) {
     return <NavbarLoader />;
   }

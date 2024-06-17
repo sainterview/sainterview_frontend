@@ -1,17 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import Image from "next/image";
-import { IconHandFinger, IconAlertTriangle } from "@tabler/icons-react";
-import logo from "@/assets/logos/logo-black.png";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import axios from "axios";
-import { API_BASE_URL } from "@/utils/config";
-import useSWR from "swr";
-import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 import Modal from "@/components/custom/modal";
-import BottomBar from "@/components/create-interview/BottomBar";
-import InputField from "@/components/custom/inputfield";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
@@ -30,34 +20,6 @@ const Page = (props: Props) => {
 
   const router = useRouter();
 
-  const fetcher = (url: string) => {
-    const token = localStorage.getItem("attendeeToken");
-    const headers = token
-      ? { Authorization: `Bearer ${token}` }
-      : {
-          Authorization: `Bearer `,
-        };
-
-    return axios.get(url, { headers }).then((res) => res.data);
-  };
-
-  const {
-    data: interviewData,
-    error: interviewError,
-    isLoading: interviewIsLoading,
-  } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
-
-  const {
-    data: avatarData,
-    error: avatarError,
-    isLoading: avatarIsLoading,
-  } = useSWR(
-    interviewData?.data?.avatar_id
-      ? `${API_BASE_URL}/avatar/${interviewData.data.avatar_id}`
-      : null,
-    fetcher,
-  );
-
   const handleCvUpload = () => {
     if (data.name == "") {
       toast.error("Name not found");
@@ -67,13 +29,6 @@ const Page = (props: Props) => {
       router.push(`/take-interview/${id}/welcome`);
     }
   };
-
-  console.log(avatarData);
-  if (interviewIsLoading) return <FullScreenLoader />;
-  if (interviewError) return <div>Error fetching CV Details</div>;
-
-  if (avatarIsLoading) return <FullScreenLoader />;
-  if (avatarError) return <div>Error fetching avatar data</div>;
 
   return (
     <div className="bg-[#F2F4F8] h-screen p-11">
@@ -90,7 +45,6 @@ const Page = (props: Props) => {
               </button>
             </div>
           </>
-          // <BottomBar onNext={onNext} onBack={onBack} loading={loader} />
         }
       >
         <div className="w-full h-full p-6 space-y-3">

@@ -42,9 +42,9 @@ const Page = ({ params }: { params: { id: string } }) => {
   return (
     <div className="flex flex-col h-full">
       <Header title="Interview Details" />
-      <PDFViewer style={{ height: "100vh" }}>
+      {/* <PDFViewer style={{ height: "100vh" }}>
         <IndividualReport />
-      </PDFViewer>
+      </PDFViewer> */}
       <div className="flex justify-between mt-5 px-10">
         <div>
           <h2 className="text-2xl font-bold "></h2>

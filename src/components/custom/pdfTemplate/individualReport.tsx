@@ -8,7 +8,7 @@ import {
   Image,
 } from "@react-pdf/renderer";
 
-export default function IndividualReport() {
+export default function IndividualReport(data: any) {
   enum TabList {
     Overall = "Overall",
     Parameters = "Parameters",
@@ -70,6 +70,44 @@ export default function IndividualReport() {
       },
     ],
   };
+
+  const newData = [
+    {
+      id: "ATTND5432",
+      email: "praj2k2@example.com",
+      culture_fit_score: 80,
+      jd_cv_score: 90,
+      question_score: 70,
+      parameter_scores: [
+        {
+          parameter: "Technical Knowledge",
+          score: 20,
+        },
+        {
+          parameter: "Communication",
+          score: 30,
+        },
+        {
+          parameter: "Leadership",
+          score: 40,
+        },
+        {
+          parameter: "Collaboration",
+          score: 50,
+        },
+        {
+          parameter: "Initiative",
+          score: 60,
+        },
+      ],
+      strength:
+        " Your ability to collaborate and foster teamwork was evident as you united the team to leverage their collective knowledge and efforts. This is a crucial leadership skill, as it fosters a collaborative environment where team members feel valued and motivated. Additionally, your problem-solving skills were showcased by tackling the concurrency issue head-on and implementing a synchronization algorithm. This shows that you can identify problems, analyze them, and come up with effective solutions.",
+
+      Weakness:
+        "Proactive issue detection could be enhanced by identifying potential concurrency issues early on through code reviews or pre-emptive testing, which might prevent such difficulties from arising. Additionally, ensuring that the solutions and methodologies used are well-documented can help in future projects. Creating comprehensive documentation and encouraging knowledge sharing within the team can improve overall efficiency and preparedness.",
+      areas_of_improvement: "Well done and good job. Keep it up.",
+    },
+  ];
 
   const styles = StyleSheet.create({
     topContainer: {
@@ -135,7 +173,31 @@ export default function IndividualReport() {
       display: "flex",
       flexDirection: "row",
     },
+    descriptionView: {
+      display: "flex",
+      padding: "10px",
+      flexDirection: "column",
+      alignItems: "flex-start",
+      justifyContent: "center",
+      gap: 40,
+    },
+    descriptionSpecView: {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "flex-start",
+      justifyContent: "center",
+      gap: 15,
+    },
+    descriptionTextTitle: {
+      fontSize: 12,
+      fontWeight: "bold",
+    },
+    descriptionText: {
+      fontSize: 11,
+    },
   });
+
+  console.log(data.data, "pdf data");
 
   return (
     <Document>
@@ -149,40 +211,61 @@ export default function IndividualReport() {
         </View>
         <View style={styles.container}>
           <View style={styles.topContainer}>
-            <Text style={styles.topText}>Email: {email}</Text>
-            <Text style={styles.topText}>ID: {attendee_id}</Text>
+            <Text style={styles.topText}>Email: {newData[0].email}</Text>
+            <Text style={styles.topText}>ID: {newData[0].id}</Text>
           </View>
-          {Object.entries(dummySpecificData).map(([tabName, data]) => (
+          {Object.entries(newData).map(([tabName, data]) => (
             <View key={tabName} style={styles.container}>
               <View style={styles.TopRow}>
                 <Text style={styles.heading}>{tabName}</Text>
                 <View style={styles.score}>
                   <Text>Total Score : </Text>
-                  <Text>{data[0].overall_score * 10}</Text>
+                  {/* <Text>{data[0].overall_score * 10}</Text> */}
                 </View>
               </View>
-
-              <View style={styles.row}>
-                {data[0].tags.map((tag, index) => (
-                  <Text key={index} style={styles.cell}>
-                    {tag.name}
-                  </Text>
-                ))}
-              </View>
-              <View>
-                <View style={styles.row}>
-                  {data[0].tags.map((tag, index) => (
-                    <Text
-                      key={index}
-                      style={{ ...styles.cell, ...styles.oddRow }}
-                    >
-                      {tag.value}
-                    </Text>
-                  ))}
-                </View>
-              </View>
+              {tabName === "parameter_scores" ? (
+                <>
+                  <View style={styles.row}>
+                    {newData[0].parameter_scores.map((tag, index) => (
+                      <Text key={index} style={styles.cell}>
+                        {tag.parameter}
+                      </Text>
+                    ))}
+                  </View>
+                  <View>
+                    <View style={styles.row}>
+                      {newData[0].parameter_scores.map((tag, index) => (
+                        <Text
+                          key={index}
+                          style={{ ...styles.cell, ...styles.oddRow }}
+                        >
+                          {tag.score}
+                        </Text>
+                      ))}
+                    </View>
+                  </View>
+                </>
+              ) : null}
             </View>
           ))}
+          <View style={styles.descriptionView}>
+            <View style={styles.descriptionSpecView}>
+              <Text style={styles.descriptionTextTitle}>Weakness</Text>
+              <Text style={styles.descriptionText}>{newData[0].Weakness}</Text>
+            </View>
+            <View>
+              <Text style={styles.descriptionTextTitle}>Strength</Text>
+              <Text style={styles.descriptionText}>{newData[0].strength}</Text>
+            </View>
+            <View>
+              <Text style={styles.descriptionTextTitle}>
+                Areas of Improvement
+              </Text>
+              <Text style={styles.descriptionText}>
+                {newData[0].areas_of_improvement}
+              </Text>
+            </View>
+          </View>
         </View>
       </Page>
     </Document>

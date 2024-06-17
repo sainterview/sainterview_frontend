@@ -13,6 +13,7 @@ import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
+import altimg from "@/assets/logos/logo-black.png";
 
 type Props = {};
 
@@ -39,6 +40,8 @@ const Page = (props: Props) => {
     isLoading: interviewIsLoading,
   } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
 
+  console.log(interviewData);
+
   useEffect(() => {
     if (!localStorage.getItem("attendeeToken")) {
       router.push(`/take-interview/${id}/verify`);
@@ -63,13 +66,8 @@ const Page = (props: Props) => {
     getMediaPermissions();
   }, []);
 
-  const startCountdown = () => {
-    setCountDown(true); // Set state to show the countdown modal
-  };
-
-  // Handle loading and error states
   if (interviewIsLoading) return <FullScreenLoader />;
-  if (interviewError) return <div>Error fetching interview data</div>;
+  if (interviewError) return <div>Error fetching CV Details</div>;
 
   return (
     <div className="bg-[#F2F4F8] 3xl:h-screen h-full p-11">
@@ -86,15 +84,7 @@ const Page = (props: Props) => {
       )}
 
       <div className="flex justify-center items-center">
-        <Image
-          src={
-            interviewData.data.organization.profile_pic ||
-            "https://assets.aboutamazon.com/88/05/0feec6ff47bab443d2c82944bb09/amazon-logo.png"
-          }
-          width={200}
-          height={200}
-          alt=""
-        />
+        <Image src={altimg} width={200} height={200} alt="Company Logo" />
       </div>
       <div className="flex  flex-col justify-center items-center mt-11">
         <p className="text-3xl font-bold text-[#232323]">
@@ -129,9 +119,9 @@ const Page = (props: Props) => {
         </div>
         <div className="relative h-[350px] overflow-clip">
           <Image
-            src={interviewData.data?.avatar?.thumbnail_path || ""}
+            src={interviewData.data.thumbnail}
             layout="fill"
-            alt=""
+            alt="Avatar Thumbnail"
             className="rounded-2xl object-cover object-center bg-gray-700"
           />
         </div>
@@ -148,8 +138,9 @@ const Page = (props: Props) => {
 
         {!mediaAccessError && (
           <button
-            // href={`/take-interview/${id}`}
-            onClick={startCountdown}
+            onClick={() => {
+              setCountDown(true);
+            }}
             className="w-2/5 text-center py-2 rounded-xl text-white bg-[#21272A] flex justify-center items-center text-2xl font-semibold"
           >
             Start Interview
