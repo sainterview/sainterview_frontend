@@ -12,6 +12,7 @@ export default function Notifications() {
     {
       name: "M Akil P Raj",
       time: "10:30 AM",
+      message: "lorem ipsum dolor sit amet, consectetur adip",
     },
     {
       name: "Ananya Siraj",
@@ -48,7 +49,7 @@ export default function Notifications() {
     <>
       {dummyData.length > 0 ? (
         <div className="flex flex-col gap-5 p-5">
-          {dummyData?.map((items: any, index: Key | null | undefined) => (
+          {dummyData?.map((items: any, index: number) => (
             <NotificationCard {...items} key={index} />
           ))}
         </div>

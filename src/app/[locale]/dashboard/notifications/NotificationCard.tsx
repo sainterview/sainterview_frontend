@@ -1,8 +1,5 @@
-"use client";
-
-import { PrimaryButton } from "@/components/custom/button";
 interface NotificationCardInterface {
-  name: string;
+  name?: string;
   message?: string;
   time: string;
 }
@@ -12,14 +9,13 @@ export default function NotificationCard({
   time,
 }: NotificationCardInterface) {
   return (
-    <div className="rounded-lg max-h-32 min-h-32 shadow-md w-full p-5 flex items-center justify-between">
-      <p className="text-2xl center gap-2">
-        <span className="text-[#4E5359] font-semibold ml-2">{name}</span>
-        <span className="text-[#A9A9A9]">has attended the interview at</span>
-        {/* <span className="text-gray-400">{message}</span> */}
-        <span className="text-[#4E5359] font-semibold">{time}</span>
+    <div className="rounded-lg flex items-center justify-center flex-col max-h-32 min-h-fit shadow-md w-full px-5">
+      <p className="text-2xl text-[#35373a] ml-2 w-full text-left h-28 flex items-center">
+        {message}
       </p>
-      {/* <PrimaryButton title="View Result" radius={"lg"} /> */}
+      <span className="text-[#4E5359] text-base font-semibold w-full max-h-fit text-right pb-2">
+        {time}
+      </span>
     </div>
   );
 }

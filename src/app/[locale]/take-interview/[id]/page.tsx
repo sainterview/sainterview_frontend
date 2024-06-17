@@ -384,21 +384,21 @@ const Page = (props: any) => {
     }
   }, [currentQueIndex]);
 
-  // React.useEffect(() => {
-  //   if (questionlinks[0]) {
-  //     if (questionlinks[0].audio != "") {
-  //       console.log(questionlinks[currentQueIndex].audio);
-  //       let audio = new Audio(questionlinks[0].audio);
-  //       audio.play();
-  //       console.log("audio block");
-  //       setCurrentQueIndex((prevIndex) => {
-  //         const newIndex = prevIndex + 1;
-  //         return newIndex;
-  //       });
-  //     }
-  //   }
-  //   // console.log(questionlinks)
-  // }, [isLoading]);
+  React.useEffect(() => {
+    if (questionlinks[0]) {
+      if (questionlinks[0].audio != "") {
+        console.log(questionlinks[currentQueIndex].audio);
+        let audio = new Audio(questionlinks[0].audio);
+        audio.play();
+        console.log("audio block");
+        setCurrentQueIndex((prevIndex) => {
+          const newIndex = prevIndex + 1;
+          return newIndex;
+        });
+      }
+    }
+    // console.log(questionlinks)
+  }, [isLoading]);
 
   React.useEffect(() => {
     if (!isMuted) {

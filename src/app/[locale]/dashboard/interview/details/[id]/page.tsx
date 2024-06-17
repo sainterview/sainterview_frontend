@@ -9,6 +9,7 @@ import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 import { PDFViewer } from "@react-pdf/renderer";
 import IndividualReport from "@/components/custom/pdfTemplate/individualReport";
+import Link from "next/link";
 
 type Props = {
   params: { id: string };
@@ -29,19 +30,27 @@ const Page = ({ params }: { params: { id: string } }) => {
     return res.data;
   };
   const { data, error, isLoading } = useSWR(
-    `${API_BASE_URL}/score/${params.id}`,
+    `${API_BASE_URL}/interview/${params.id}/score`,
     fetcher,
   );
   if (isLoading) {
     return <FullScreenLoader />;
   }
+  if (error) {
+    return <div>error fetching interview scores</div>;
+  }
 
-  // if (error) {
-  //   return <>Error Fetcing adata</>;
-  // }
   return (
     <div className="flex flex-col h-full">
-      <Header title="Interview Details" />
+      <div className="flex gap-10">
+        <Header title="Interview Details" />
+        <Link
+          className=" min-w-fit border-[1px] text-white bg-black py-2 px-4 rounded-lg font-semibold"
+          href={`${params.id}/attendeeDetails`}
+        >
+          Attendee Details
+        </Link>
+      </div>
       {/* <PDFViewer style={{ height: "100vh" }}>
         <IndividualReport />
       </PDFViewer> */}
@@ -51,11 +60,11 @@ const Page = ({ params }: { params: { id: string } }) => {
           <span className="text-gray-400 text-lg"></span>
         </div>
         <div className="mr-10">
-          {/* <StatsCard
+          <StatsCard
             title="Job Interview"
             value={data.data.length ? data.data.length : "0"}
             label="attendees"
-          /> */}
+          />
         </div>
       </div>
       <div className="mt-3"></div>

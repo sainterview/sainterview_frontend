@@ -33,6 +33,7 @@
     "next": "14.2",
     "next-images": "^1.8.5",
     "next-sitemap": "^4.2.3",
+    "pdfmake": "^0.2.10",
     "postcss": "8.4.28",
     "react": "18.2.0",
     "react-confetti": "^6.1.0",
@@ -47,6 +48,7 @@
   },
   "devDependencies": {
     "@types/negotiator": "^0.6.1",
+    "@types/pdfmake": "^0.2.9",
     "file-loader": "^6.2.0",
     "husky": "^8.0.3",
     "lint-staged": "^15.2.0",

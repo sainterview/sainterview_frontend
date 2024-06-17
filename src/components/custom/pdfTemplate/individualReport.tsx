@@ -7,70 +7,32 @@ import {
   StyleSheet,
   Image,
 } from "@react-pdf/renderer";
+import axios from "axios";
+import useSWR from "swr";
+import { API_BASE_URL } from "@/utils/config";
+import logo from "@/assets/logos/logo-black.png";
 
-export default function IndividualReport(data: any) {
-  enum TabList {
-    Overall = "Overall",
-    Parameters = "Parameters",
-    CultureFit = "Culture Fit",
-    JDCVMatch = "JD/CV Match",
-    CustomQuestions = "Custom Questions",
-  }
+export default function IndividualReport(reportData: any) {
+  // const fetcher = async (url: string) => {
+  //   const token = localStorage.getItem("jwtToken");
+  //   const headers = token
+  //     ? {
+  //         Authorization: `Bearer ${token}`,
+  //       }
+  //     : {
+  //         Authorization: `Bearer `,
+  //       };
 
-  const attendee_id = "ATND028";
-  const email = "praj2k2@gmail.com";
+  //   const res = await axios.get(url, { headers });
+  //   return res.data;
+  // };
 
-  const dummySpecificData = {
-    [TabList.Parameters]: [
-      {
-        tags: [
-          { name: "Technical Proficiency", value: 95 },
-          { name: "Problem-Solving Aptitude", value: 92 },
-          { name: "Communication Skills", value: 80 },
-          { name: "Time Management", value: 88 },
-          { name: "Adaptability", value: 75 },
-        ],
-        overall_score: 7.8,
-      },
-    ],
-    [TabList.CultureFit]: [
-      {
-        tags: [
-          { name: "Team Collaboration", value: 90 },
-          { name: "Value Alignment", value: 85 },
-          { name: "Enthusiasm", value: 92 },
-          { name: "Growth Mindset", value: 88 },
-          { name: "Initiative", value: 78 },
-        ],
-        overall_score: 8,
-      },
-    ],
-    [TabList.JDCVMatch]: [
-      {
-        tags: [
-          { name: "Experience Relevance", value: 92 },
-          { name: "Skill Match", value: 88 },
-          { name: "Education Fit", value: 75 },
-          { name: "Project Experience", value: 95 },
-          { name: "Career Progression", value: 80 },
-        ],
-        overall_score: 8,
-      },
-    ],
-    [TabList.CustomQuestions]: [
-      {
-        tags: [
-          { name: "Industry Knowledge", value: 85 },
-          { name: "Problem Solving", value: 92 },
-          { name: "Leadership", value: 78 },
-          { name: "Technical Skills", value: 95 },
-          { name: "Communication", value: 80 },
-        ],
-        overall_score: 9,
-      },
-    ],
-  };
+  // const interviewID = "INTVS";
 
+  // const { data, error, isLoading } = useSWR(
+  //   `${API_BASE_URL}/interview/${interviewID}/score`,
+  //   fetcher
+  // );
   const newData = [
     {
       id: "ATTND5432",
@@ -103,11 +65,22 @@ export default function IndividualReport(data: any) {
       strength:
         " Your ability to collaborate and foster teamwork was evident as you united the team to leverage their collective knowledge and efforts. This is a crucial leadership skill, as it fosters a collaborative environment where team members feel valued and motivated. Additionally, your problem-solving skills were showcased by tackling the concurrency issue head-on and implementing a synchronization algorithm. This shows that you can identify problems, analyze them, and come up with effective solutions.",
 
-      Weakness:
-        "Proactive issue detection could be enhanced by identifying potential concurrency issues early on through code reviews or pre-emptive testing, which might prevent such difficulties from arising. Additionally, ensuring that the solutions and methodologies used are well-documented can help in future projects. Creating comprehensive documentation and encouraging knowledge sharing within the team can improve overall efficiency and preparedness.",
-      areas_of_improvement: "Well done and good job. Keep it up.",
+      areas_of_improvement:
+        "Proactive issue detection could be enhanced by identifying potential concurrency issues early on through code reviews or pre-emptive testing, which might prevent such difficulties from arising. Additionally, ensuring that the solutions and methodologies used are well-documented can help in future projects. Creating comprehensive documentation and encouraging knowledge sharing within the team can improve overall efficiency and preparedness.",
     },
   ];
+
+  const calculateTotalScore = (data: any) => {
+    if (!data || data.length === 0) return 0;
+
+    // Calculate sum of parameter scores
+    const parameterScoreSum = data.reduce(
+      (total: number, param: any) => total + param.score,
+      0,
+    );
+
+    return parameterScoreSum;
+  };
 
   const styles = StyleSheet.create({
     topContainer: {
@@ -124,7 +97,7 @@ export default function IndividualReport(data: any) {
     },
     container: {
       flexDirection: "column",
-      marginVertical: 7,
+      marginVertical: 10,
       marginHorizontal: 4,
       padding: 4,
       boxShadow:
@@ -179,25 +152,28 @@ export default function IndividualReport(data: any) {
       flexDirection: "column",
       alignItems: "flex-start",
       justifyContent: "center",
-      gap: 40,
+      gap: 18,
     },
     descriptionSpecView: {
       display: "flex",
       flexDirection: "column",
       alignItems: "flex-start",
       justifyContent: "center",
-      gap: 15,
+      gap: 10,
     },
     descriptionTextTitle: {
-      fontSize: 12,
+      fontSize: "15px",
       fontWeight: "bold",
     },
     descriptionText: {
-      fontSize: 11,
+      fontSize: "12px",
+      lineHeight: "1.5px",
+      textAlign: "left",
     },
   });
 
-  console.log(data.data, "pdf data");
+  console.log(reportData, "pdf data");
+  // console.log(toDataURL(logo));
 
   return (
     <Document>
@@ -211,58 +187,73 @@ export default function IndividualReport(data: any) {
         </View>
         <View style={styles.container}>
           <View style={styles.topContainer}>
-            <Text style={styles.topText}>Email: {newData[0].email}</Text>
-            <Text style={styles.topText}>ID: {newData[0].id}</Text>
+            <Text style={styles.topText}>Email: {reportData.email}</Text>
+            <Text style={styles.topText}>ID: {reportData.id}</Text>
           </View>
-          {Object.entries(newData).map(([tabName, data]) => (
-            <View key={tabName} style={styles.container}>
+          {reportData?.parameter_scores?.map((data: any, index: number) => (
+            <View key={index} style={styles.container}>
               <View style={styles.TopRow}>
-                <Text style={styles.heading}>{tabName}</Text>
+                <Text style={styles.heading}>Parameters</Text>
                 <View style={styles.score}>
                   <Text>Total Score : </Text>
-                  {/* <Text>{data[0].overall_score * 10}</Text> */}
+                  <Text>
+                    {calculateTotalScore(reportData.parameter_scores)}
+                  </Text>
                 </View>
               </View>
-              {tabName === "parameter_scores" ? (
-                <>
-                  <View style={styles.row}>
-                    {newData[0].parameter_scores.map((tag, index) => (
-                      <Text key={index} style={styles.cell}>
-                        {tag.parameter}
-                      </Text>
-                    ))}
-                  </View>
-                  <View>
-                    <View style={styles.row}>
-                      {newData[0].parameter_scores.map((tag, index) => (
-                        <Text
-                          key={index}
-                          style={{ ...styles.cell, ...styles.oddRow }}
-                        >
-                          {tag.score}
-                        </Text>
-                      ))}
-                    </View>
-                  </View>
-                </>
-              ) : null}
+              <View style={styles.row}>
+                {data.parameter_scores?.map((tag: any, tagIndex: number) => (
+                  <Text key={tagIndex} style={styles.cell}>
+                    {data.parameter}
+                  </Text>
+                ))}
+              </View>
+              <View>
+                <View style={styles.row}>
+                  {data.parameter_scores?.map((tag: any, tagIndex: number) => (
+                    <Text
+                      key={tagIndex}
+                      style={{ ...styles.cell, ...styles.oddRow }}
+                    >
+                      {data.score}
+                    </Text>
+                  ))}
+                </View>
+              </View>
+              <View style={styles.TopRow}>
+                <Text style={styles.heading}>Culture Fit</Text>
+                <View style={styles.score}>
+                  <Text>Total Score : </Text>
+                  <Text>{reportData.culture_fit_score}</Text>
+                </View>
+              </View>
+              <View style={styles.TopRow}>
+                <Text style={styles.heading}>JD CV</Text>
+                <View style={styles.score}>
+                  <Text>Total Score : </Text>
+                  <Text>{reportData.jd_cv_score}</Text>
+                </View>
+              </View>
+              <View style={styles.TopRow}>
+                <Text style={styles.heading}>Custom Questions</Text>
+                <View style={styles.score}>
+                  <Text>Total Score : </Text>
+                  <Text>{reportData.question_score}</Text>
+                </View>
+              </View>
             </View>
           ))}
           <View style={styles.descriptionView}>
             <View style={styles.descriptionSpecView}>
-              <Text style={styles.descriptionTextTitle}>Weakness</Text>
-              <Text style={styles.descriptionText}>{newData[0].Weakness}</Text>
-            </View>
-            <View>
               <Text style={styles.descriptionTextTitle}>Strength</Text>
-              <Text style={styles.descriptionText}>{newData[0].strength}</Text>
+              <Text style={styles.descriptionText}>{reportData.strength}</Text>
             </View>
-            <View>
+            <View style={styles.descriptionSpecView}>
               <Text style={styles.descriptionTextTitle}>
                 Areas of Improvement
               </Text>
               <Text style={styles.descriptionText}>
-                {newData[0].areas_of_improvement}
+                {reportData.areas_of_improvement}
               </Text>
             </View>
           </View>

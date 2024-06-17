@@ -191,9 +191,12 @@ const Page = (props: Props) => {
   if (isLoading) {
     return <FullScreenLoader />;
   }
+  if (error) {
+    return <div>error fetching reports</div>;
+  }
   const interviewStats = [
     {
-      value: data.data ? data.data.interviews.length : 0,
+      value: data.data ? data.data?.interviews?.length : 0,
       label: "Interviews",
       title: "Interview Created",
     },

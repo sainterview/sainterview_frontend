@@ -30,10 +30,12 @@ export default function Subscription() {
     const res = await axios.get(url, { headers });
     return res.data;
   };
+
   const { data, error, isLoading, mutate } = useSWR(
     `${API_BASE_URL}/organization`,
     fetcher,
   );
+
   useEffect(() => {
     if (data && data.data) {
       setProfilePicUrl(data.data.profile_pic || "");
@@ -41,6 +43,9 @@ export default function Subscription() {
   }, [data]);
   if (isLoading) {
     return <FullScreenLoader />;
+  }
+  if (error) {
+    return <div>is error loading</div>;
   }
 
   const handleFileChange = (e: any) => {
