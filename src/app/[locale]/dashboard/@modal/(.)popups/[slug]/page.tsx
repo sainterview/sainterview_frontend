@@ -56,7 +56,7 @@ export default function PhotoModal({
           !state.basicDetails.parameters ||
           state.basicDetails.parameters.length === 0
         ) {
-          toast.error("Required Fields not found");
+          toast.error("Required fields missing");
           return "/dashboard/popups/basic-interview-details";
         } else {
           return "/dashboard/popups/add-custom-questions";
@@ -69,8 +69,13 @@ export default function PhotoModal({
           return "/dashboard/popups/add-custom-interview-remarks";
         }
       case "add-custom-interview-remarks":
-        if (state.customRemarks.jobdescription === "") {
-          toast.error("Enter Job Description");
+        if (
+          state.customRemarks.jobdescription === "" ||
+          state.customRemarks.closingRemarks === "" ||
+          state.customRemarks.openingRemarks === "" ||
+          state.customRemarks.culturalFit == ""
+        ) {
+          toast.error("Required fields missing");
           return "/dashboard/popups/add-custom-interview-remarks";
         } else {
           return "/dashboard/popups/choose-interview-avatar";

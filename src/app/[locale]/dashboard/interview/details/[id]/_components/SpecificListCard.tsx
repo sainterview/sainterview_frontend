@@ -1,15 +1,11 @@
 "use client";
-import {
-  ParameterScore,
-  SpecificAttendeeDetails,
-  Tag,
-} from "@/types/interview";
+import { ParameterScore, SpecificAttendeeDetails } from "@/types/interview";
 import { IconFile, IconVideo } from "@tabler/icons-react";
-import { BlobProvider, PDFDownloadLink } from "@react-pdf/renderer";
-import IndividualReport from "@/components/custom/pdfTemplate/individualReport";
 import Modal from "@/components/custom/modal";
 import { useState } from "react";
 import Link from "next/link";
+import { BiSolidCloudDownload } from "react-icons/bi";
+import PdfTemplate from "@/components/custom/pdfTemplate/pdfTemplate";
 
 interface CustomButtonProps {
   Icon: React.ElementType;
@@ -19,12 +15,19 @@ interface CustomButtonProps {
 }
 
 export default function SpecificListCard(props: SpecificAttendeeDetails) {
+  const VideoData = [
+    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q1.mp4",
+    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q2.mp4",
+    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q3.mp4",
+    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q4.mp4",
+    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q5.mp4",
+  ];
   function calculateTotalScore(parameterScores: ParameterScore[]): number {
     let totalScore = 0;
     for (const score of parameterScores) {
       totalScore += score.score;
     }
-    return totalScore;
+    return totalScore / 5;
   }
   const [isModalOpen, setIsModalOpen] = useState(false);
   return (
@@ -35,34 +38,16 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
             <h2 className="text-xl font-bold">{props.email}</h2>
             <span>{props.id}</span>
             <div className="flex gap-2 flex-1">
-              <button
+              <CustomButton
+                Icon={IconVideo}
+                label="Video"
                 onClick={() => setIsModalOpen(true)}
-                className="text-xs flex items-center px-2 py-1 rounded-full border-[1px] text-black border-black"
-              >
-                <IconVideo size={20} className="mr-1" />
-                <span className="text-lg">Video</span>
-              </button>
-
-              <PDFDownloadLink
-                document={<IndividualReport data={props} />}
-                fileName={`OVerall Report - ${props.id}`}
-              >
-                {({ blob, url, loading, error }) =>
-                  loading ? (
-                    <CustomButton
-                      Icon={IconFile}
-                      label="Loading..."
-                      variant="gray"
-                    />
-                  ) : (
-                    <CustomButton
-                      Icon={IconFile}
-                      label="Download Report"
-                      variant="gray"
-                    />
-                  )
-                }
-              </PDFDownloadLink>
+              />
+              <CustomButton
+                Icon={IconFile}
+                label="Report"
+                onClick={() => PdfTemplate(props)}
+              />
             </div>
           </div>
           <div className="flex-1 gap-5 items-center flex justify-center flex-wrap">
@@ -78,7 +63,7 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
           </div>
         </div>
         <div
-          className={`py-2 px-3 flex text-white flex-col items-center min-w-fit justify-center text-center bg-gray-600 rounded-tl-lg rounded-bl-lg`}
+          className={`py-2 px-3 flex text-white flex-col items-center min-w-fit justify-center text-center bg-[#21272A] rounded-tl-lg rounded-bl-lg`}
         >
           <span className="font-medium text-sm min-w-fit">Overall Score</span>
           <span className="text-4xl font-bold">
@@ -104,81 +89,22 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
             <h1 className="text-black text-start text-3xl font-bold">
               Video Files
             </h1>
-            <div className="mt-11 w-full">
-              <div className="grid grid-cols-2  rounded-xl gap-5 w-full">
-                <h3 className="text-xl font-black ">Question 1</h3>
-                <Link
-                  target="_blank"
-                  href={
-                    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q1.mp4"
-                  }
-                  className="underline text-blue-500"
+            <div className="mt-11 w-full divide-y-2 divide-black space-y-2">
+              {VideoData.map((url, index) => (
+                <div
+                  className="flex items-center justify-between px-5 gap-5 w-full"
+                  key={index}
                 >
-                  Download Now
-                </Link>
-              </div>
-
-              <hr className="w-full h-[px] bg-black my-2" />
-
-              <div className="grid grid-cols-2  rounded-xl gap-5 w-full">
-                <h3 className="text-xl font-black ">Question 2</h3>
-                <Link
-                  target="_blank"
-                  href={
-                    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q2.mp4"
-                  }
-                  className="underline text-blue-500"
-                >
-                  Download Now
-                </Link>
-              </div>
-
-              <hr className="w-full h-[px] bg-black my-2" />
-
-              <div className="grid grid-cols-2  rounded-xl gap-5 w-full">
-                <h3 className="text-xl font-black ">Question 3</h3>
-                <Link
-                  target="_blank"
-                  href={
-                    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q3.mp4"
-                  }
-                  className="underline text-blue-500"
-                >
-                  Download Now
-                </Link>
-              </div>
-
-              <hr className="w-full h-[px] bg-black my-2" />
-
-              <div className="grid grid-cols-2  rounded-xl gap-5 w-full">
-                <h3 className="text-xl font-black ">Question 4</h3>
-                <Link
-                  target="_blank"
-                  href={
-                    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q4.mp4"
-                  }
-                  className="underline text-blue-500"
-                >
-                  Download Now
-                </Link>
-              </div>
-
-              <hr className="w-full h-[px] bg-black my-2" />
-
-              <div className="grid grid-cols-2  rounded-xl gap-5 w-full">
-                <h3 className="text-xl font-black ">Question 5</h3>
-                <Link
-                  target="_blank"
-                  href={
-                    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q5.mp4"
-                  }
-                  className="underline text-blue-500"
-                >
-                  Download Now
-                </Link>
-              </div>
-
-              <hr className="w-full h-[px] bg-black my-2" />
+                  <h3 className="text-xl font-black ">Question {index + 1}</h3>
+                  <Link
+                    target="_blank"
+                    href={url}
+                    className="underline text-blue-500"
+                  >
+                    <BiSolidCloudDownload className="h-10 w-10" />
+                  </Link>
+                </div>
+              ))}
             </div>
           </div>
         </Modal>
@@ -211,3 +137,48 @@ export const CustomButton = ({
     </button>
   );
 };
+
+const getBase64ImageFromURL = (url: string) => {
+  return new Promise((resolve, reject) => {
+    var img = new Image();
+    img.setAttribute("crossOrigin", "anonymous");
+
+    img.onload = () => {
+      var canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      var ctx = canvas.getContext("2d");
+      ctx!.drawImage(img, 0, 0);
+
+      var dataURL = canvas.toDataURL("image/png");
+
+      resolve(dataURL);
+    };
+
+    img.onerror = (error) => {
+      reject(error);
+    };
+
+    img.src = url;
+  });
+};
+
+function toDataURL(src: string) {
+  var image = new Image();
+  image.crossOrigin = "Anonymous";
+  image.onload = function () {
+    var canvas = document.createElement("canvas");
+    var context = canvas.getContext("2d");
+    canvas.height = image.naturalHeight;
+    canvas.width = image.naturalWidth;
+    if (!context) {
+      throw new Error("Failed to get 2D context from canvas element.");
+      return;
+    }
+    context.drawImage(image, 0, 0);
+    var dataURL = canvas.toDataURL("image/jpeg");
+    return dataURL;
+  };
+  image.src = src;
+}

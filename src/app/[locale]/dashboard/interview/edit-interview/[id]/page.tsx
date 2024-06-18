@@ -503,6 +503,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
             />
           </div>
         </div>
+
         <div className="col-span-2">
           <Table title="Participants Details" rowHeading={["Email address"]}>
             {interviewData.participants?.map((participant, index) => (
@@ -535,42 +536,44 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
 
           {extraQuestions ? (
             <Table title="Custom Questions" rowHeading={["Question"]}>
-              {extraQuestions.map((questionList, index) => (
-                <tr key={index}>
-                  <td className="px-4 py-2 text-xl text-gray-500 text-center whitespace-nowrap">
-                    {index + 1}
-                  </td>
-                  <td className="px-4 py-2 text-xl text-gray-500 text-center whitespace-nowrap">
-                    <InputField
-                      label=""
-                      id="custom"
-                      type="text"
-                      value={questionList.question}
-                      placeholder="Type Your Question Here"
-                      onChange={(e) =>
-                        modifyQuestionField(
-                          index,
-                          e.target.value,
-                          "question",
-                          e.target.name,
-                        )
-                      }
-                    />
-                  </td>
-                  <td className="px-4 py-2 text-sm whitespace-nowrap">
-                    <div className="flex items-center gap-x-6">
-                      <button
-                        className="text-gray-500 transition-colors duration-200 hover:text-red-500 focus:outline-none"
-                        onClick={() =>
-                          removeQuestion(questionList.question, "custom")
+              {extraQuestions
+                .filter((questionList) => questionList.question !== "")
+                .map((questionList, index) => (
+                  <tr key={index}>
+                    <td className="px-4 py-2 text-xl text-gray-500 text-center whitespace-nowrap">
+                      {index + 1}
+                    </td>
+                    <td className="px-4 py-2 text-xl text-gray-500 text-center whitespace-nowrap">
+                      <InputField
+                        label=""
+                        id="custom"
+                        type="text"
+                        value={questionList.question}
+                        placeholder="Type Your Question Here"
+                        onChange={(e) =>
+                          modifyQuestionField(
+                            index,
+                            e.target.value,
+                            "question",
+                            e.target.name,
+                          )
                         }
-                      >
-                        <IconTrash />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                      />
+                    </td>
+                    <td className="px-4 py-2 text-sm whitespace-nowrap">
+                      <div className="flex items-center gap-x-6">
+                        <button
+                          className="text-gray-500 transition-colors duration-200 hover:text-red-500 focus:outline-none"
+                          onClick={() =>
+                            removeQuestion(questionList.question, "custom")
+                          }
+                        >
+                          <IconTrash />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </Table>
           ) : null}
 
