@@ -64,9 +64,19 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
   const [generatedQuestions, setGeneratedQuestions] = useState<QuestionList[]>(
     parsedData.generated_questions || [],
   );
-  const [extraQuestions, setExtraQuestions] = useState<QuestionList[]>(
-    parsedData.extra_questions || [],
-  );
+
+  const [extraQuestions, setExtraQuestions] = useState<QuestionList[]>(() => {
+    const filteredQuestions = parsedData.extra_questions
+      .filter(
+        (question: any) =>
+          question.question !== "" && question.question !== null,
+      )
+      .map((entry: QuestionList) => ({
+        question: entry.question,
+        answer: entry.answer || "",
+      }));
+    return filteredQuestions;
+  });
 
   useEffect(() => {
     console.log(generatedQuestions, extraQuestions, interviewData);
@@ -536,44 +546,42 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
 
           {extraQuestions ? (
             <Table title="Custom Questions" rowHeading={["Question"]}>
-              {extraQuestions
-                .filter((questionList) => questionList.question !== "")
-                .map((questionList, index) => (
-                  <tr key={index}>
-                    <td className="px-4 py-2 text-xl text-gray-500 text-center whitespace-nowrap">
-                      {index + 1}
-                    </td>
-                    <td className="px-4 py-2 text-xl text-gray-500 text-center whitespace-nowrap">
-                      <InputField
-                        label=""
-                        id="custom"
-                        type="text"
-                        value={questionList.question}
-                        placeholder="Type Your Question Here"
-                        onChange={(e) =>
-                          modifyQuestionField(
-                            index,
-                            e.target.value,
-                            "question",
-                            e.target.name,
-                          )
+              {extraQuestions.map((questionList, index) => (
+                <tr key={index}>
+                  <td className="px-4 py-2 text-xl text-gray-500 text-center whitespace-nowrap">
+                    {index + 1}
+                  </td>
+                  <td className="px-4 py-2 text-xl text-gray-500 text-center whitespace-nowrap">
+                    <InputField
+                      label=""
+                      id="custom"
+                      type="text"
+                      value={questionList.question}
+                      placeholder="Type Your Question Here"
+                      onChange={(e) =>
+                        modifyQuestionField(
+                          index,
+                          e.target.value,
+                          "question",
+                          e.target.name,
+                        )
+                      }
+                    />
+                  </td>
+                  <td className="px-4 py-2 text-sm whitespace-nowrap">
+                    <div className="flex items-center gap-x-6">
+                      <button
+                        className="text-gray-500 transition-colors duration-200 hover:text-red-500 focus:outline-none"
+                        onClick={() =>
+                          removeQuestion(questionList.question, "custom")
                         }
-                      />
-                    </td>
-                    <td className="px-4 py-2 text-sm whitespace-nowrap">
-                      <div className="flex items-center gap-x-6">
-                        <button
-                          className="text-gray-500 transition-colors duration-200 hover:text-red-500 focus:outline-none"
-                          onClick={() =>
-                            removeQuestion(questionList.question, "custom")
-                          }
-                        >
-                          <IconTrash />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      >
+                        <IconTrash />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </Table>
           ) : null}
 
