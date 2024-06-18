@@ -66,7 +66,9 @@ const Page = (props: any) => {
   );
   const [audioBlob, setAudioBlob] = React.useState<Blob | null>(null);
   const [videoBlob, setVideoBlob] = React.useState<Blob | null>(null);
-  const mediaRecorder = useRef<MediaRecorder | null>(null);
+  const mediaRecorder = useRef<MediaRecorder | null>(null); // change and use this for audio only , refer clientvideo ref implmentation
+
+  const videoRecorder = useRef<MediaRecorder | null>(null);
   const [showMessages, setShowMessages] = React.useState(false);
   const [recognizedSpeech, setRecognizedSpeech] = React.useState("");
   const [currentQueIndex, setCurrentQueIndex] = React.useState(0);
