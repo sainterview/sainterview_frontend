@@ -69,7 +69,7 @@ const Page = ({ params }: { params: { id: string } }) => {
       </div>
       <div className="mt-3"></div>
       <div>
-        <CustomTab />
+        <CustomTab interviewID={params.id} />
       </div>
     </div>
   );

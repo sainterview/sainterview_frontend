@@ -18,144 +18,6 @@ enum TabList {
   CustomQuestions = "Custom Questions",
 }
 
-const maindummyData: AllAttendeeDetails[] = [
-  {
-    id: "",
-    attendee_id: "ATND028",
-    email: "praj2k2@gmail.com",
-    interview_id: "",
-    jdcv_match: 8,
-    parameter_score: 7.8,
-    questions: 9,
-    overall_score: 8.266,
-  },
-  {
-    id: "",
-    attendee_id: "ATND030",
-    email: "ananya.siraj@levantate.io",
-    interview_id: "",
-    jdcv_match: 7.5,
-    overall_score: 7.16,
-    parameter_score: 5.4,
-    questions: 8.6,
-  },
-];
-
-const dummySpecificData = {
-  [TabList.Parameters]: [
-    {
-      attendee_id: "ATND028",
-      email: "praj2k2@gmail.com",
-      color: "green-600",
-      tags: [
-        { name: "Technical Proficiency", value: 95 },
-        { name: "Problem-Solving Aptitude", value: 92 },
-        { name: "Communication Skills", value: 80 },
-        { name: "Time Management", value: 88 },
-        { name: "Adaptability", value: 75 },
-      ],
-      overall_score: 7.8,
-    },
-    {
-      attendee_id: "ATND030",
-      email: "ananya.siraj@levantate.io",
-      color: "green-600",
-      tags: [
-        { name: "Technical Proficiency", value: 80 },
-        { name: "Problem-Solving Aptitude", value: 85 },
-        { name: "Communication Skills", value: 70 },
-        { name: "Time Management", value: 65 },
-        { name: "Adaptability", value: 82 },
-      ],
-      overall_score: 5.4,
-    },
-  ],
-  [TabList.CultureFit]: [
-    {
-      attendee_id: "ATND028",
-      email: "praj2k2@gmail.com",
-      color: "orange-600",
-      tags: [
-        { name: "Team Collaboration", value: 90 },
-        { name: "Value Alignment", value: 85 },
-        { name: "Enthusiasm", value: 92 },
-        { name: "Growth Mindset", value: 88 },
-        { name: "Initiative", value: 78 },
-      ],
-      overall_score: 8,
-    },
-    {
-      attendee_id: "ATND030",
-      email: "ananya.siraj@levantate.io",
-      color: "orange-600",
-      tags: [
-        { name: "Team Collaboration", value: 75 },
-        { name: "Value Alignment", value: 80 },
-        { name: "Enthusiasm", value: 85 },
-        { name: "Growth Mindset", value: 72 },
-        { name: "Initiative", value: 68 },
-      ],
-      overall_score: 7.5,
-    },
-  ],
-  [TabList.JDCVMatch]: [
-    {
-      attendee_id: "ATND028",
-      email: "praj2k2@gmail.com",
-      color: "pink-600",
-      tags: [
-        { name: "Experience Relevance", value: 92 },
-        { name: "Skill Match", value: 88 },
-        { name: "Education Fit", value: 75 },
-        { name: "Project Experience", value: 95 },
-        { name: "Career Progression", value: 80 },
-      ],
-      overall_score: 8,
-    },
-    {
-      attendee_id: "ATND030",
-      email: "ananya.siraj@levantate.io",
-      color: "pink-600",
-      tags: [
-        { name: "Experience Relevance", value: 80 },
-        { name: "Skill Match", value: 75 },
-        { name: "Education Fit", value: 85 },
-        { name: "Project Experience", value: 70 },
-        { name: "Career Progression", value: 65 },
-      ],
-      overall_score: 7.5,
-    },
-  ],
-  [TabList.CustomQuestions]: [
-    {
-      attendee_id: "ATND028",
-      email: "praj2k2@gmail.com",
-      color: "purple-600",
-      tags: [
-        { name: "Industry Knowledge", value: 85 },
-        { name: "Problem Solving", value: 92 },
-        { name: "Leadership", value: 78 },
-        { name: "Technical Skills", value: 95 },
-        { name: "Communication", value: 80 },
-      ],
-      overall_score: 9,
-    },
-    {
-      attendee_id: "ATND030",
-      email: "ananya.siraj@levantate.io",
-      color: "purple-600",
-      tags: [
-        { name: "Industry Knowledge", value: 85 },
-        { name: "Problem Solving", value: 92 },
-        { name: "Leadership", value: 78 },
-        { name: "Technical Skills", value: 95 },
-        { name: "Communication", value: 80 },
-      ],
-      overall_score: 8.6,
-    },
-  ],
-};
-
 export const tabList = [
   {
     name: TabList.Overall,
@@ -179,7 +41,7 @@ export const tabList = [
   // },
 ];
 
-export const CustomTab = () => {
+export const CustomTab = (props: { interviewID: string }) => {
   const [activeTab, setActiveTab] = useState<TabList>(TabList.Overall);
 
   const fetcher = async (url: string) => {
@@ -196,10 +58,8 @@ export const CustomTab = () => {
     return res.data;
   };
 
-  const interviewID = "INTVS";
-
   const { data, error, isLoading } = useSWR(
-    `${API_BASE_URL}/interview/${interviewID}/score`,
+    `${API_BASE_URL}/interview/${props.interviewID}/score`,
     fetcher,
   );
 
