@@ -152,6 +152,7 @@ export default function PhotoModal({
         },
       );
       if (response.status === 200) {
+        sessionStorage.clear();
         setLoader(false);
         const previewData: PreviewDataType = {
           industry: state.basicDetails.industry,

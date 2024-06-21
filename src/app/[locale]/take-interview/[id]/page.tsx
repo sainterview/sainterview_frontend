@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import logo from "@/assets/logos/logo.png";
@@ -67,7 +67,6 @@ const Page = (props: any) => {
   const [audioBlob, setAudioBlob] = React.useState<Blob | null>(null);
   const [videoBlob, setVideoBlob] = React.useState<Blob | null>(null);
   const mediaRecorder = useRef<MediaRecorder | null>(null); // change and use this for audio only , refer clientvideo ref implmentation
-
   const videoRecorder = useRef<MediaRecorder | null>(null);
   const [showMessages, setShowMessages] = React.useState(false);
   const [recognizedSpeech, setRecognizedSpeech] = React.useState("");
@@ -141,54 +140,93 @@ const Page = (props: any) => {
     console.log("stopSpeechRecognition");
   }
 
-  const startRecording = (): void => {
-    const constraints = { audio: true, video: true };
+  const startRecording = () => {
+    const audioChunks: BlobPart[] = [];
+    const videoChunks: BlobPart[] = [];
 
-    navigator.mediaDevices
-      .getUserMedia(constraints)
-      .then((stream) => {
-        const audioTrack = stream.getAudioTracks()[0];
-        const videoTrack = stream.getVideoTracks()[0];
+    const startAudioRecording = () => {
+      const audioConstraints: MediaStreamConstraints = { audio: true };
 
-        const audioRecorder = new MediaRecorder(new MediaStream([audioTrack]), {
-          mimeType: "audio/webm",
+      navigator.mediaDevices
+        .getUserMedia(audioConstraints)
+        .then((audioStream: MediaStream) => {
+          const audioTrack: MediaStreamTrack = audioStream.getAudioTracks()[0];
+          mediaRecorder.current = new MediaRecorder(audioStream, {
+            mimeType: "audio/webm",
+          });
+
+          mediaRecorder.current.ondataavailable = (e) => {
+            audioChunks.push(e.data);
+          };
+
+          mediaRecorder.current.onstop = () => {
+            const audioBlob: Blob = new Blob(audioChunks, {
+              type: "audio/webm",
+            });
+            setAudioBlob(audioBlob);
+          };
+
+          mediaRecorder.current.start();
+        })
+        .catch((err) => {
+          console.error("Error accessing media devices for audio: ", err);
         });
-        const videoRecorder = new MediaRecorder(new MediaStream([videoTrack]), {
-          mimeType: "video/webm",
+    };
+
+    const startVideoRecording = () => {
+      const videoConstraints: MediaStreamConstraints = {
+        video: true,
+        audio: true,
+      };
+
+      navigator.mediaDevices
+        .getUserMedia(videoConstraints)
+        .then((mediaStream: MediaStream) => {
+          const videoTrack: MediaStreamTrack = mediaStream.getVideoTracks()[0];
+          const audioTrack: MediaStreamTrack = mediaStream.getAudioTracks()[0];
+
+          // Combine video and audio tracks into a new MediaStream
+          const combinedStream: MediaStream = new MediaStream([
+            videoTrack,
+            audioTrack,
+          ]);
+
+          // Create MediaRecorder with combined MediaStream
+          videoRecorder.current = new MediaRecorder(combinedStream, {
+            mimeType: "video/webm",
+          });
+
+          videoRecorder.current.ondataavailable = (e) => {
+            videoChunks.push(e.data);
+          };
+
+          videoRecorder.current.onstop = () => {
+            const videoBlob: Blob = new Blob(videoChunks, {
+              type: "video/webm",
+            });
+            setVideoBlob(videoBlob);
+          };
+
+          videoRecorder.current.start(); // Start recording
+        })
+        .catch((err) => {
+          console.error(
+            "Error accessing media devices for video and audio: ",
+            err,
+          );
         });
-
-        let audioChunks: Blob[] = [];
-        let videoChunks: Blob[] = [];
-
-        audioRecorder.ondataavailable = (e) => {
-          audioChunks.push(e.data);
-        };
-
-        videoRecorder.ondataavailable = (e) => {
-          videoChunks.push(e.data);
-        };
-
-        const onStop = () => {
-          const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
-          const videoBlob = new Blob(videoChunks, { type: "video/webm" });
-          setAudioBlob(audioBlob);
-          setVideoBlob(videoBlob);
-        };
-
-        audioRecorder.onstop = onStop;
-        videoRecorder.onstop = onStop;
-        audioRecorder.start();
-        videoRecorder.start();
-      })
-      .catch((err) => {
-        console.error("Error accessing media devices: ", err);
-      });
+    };
+    startAudioRecording();
+    startVideoRecording();
   };
 
   const stopRecording = () => {
     stopSpeechRecognition();
     if (mediaRecorder.current && mediaRecorder.current.state === "recording") {
       mediaRecorder.current.stop();
+    }
+    if (videoRecorder.current && videoRecorder.current.state === "recording") {
+      videoRecorder.current.stop();
     }
   };
 
@@ -205,14 +243,12 @@ const Page = (props: any) => {
         setMediaStream(stream);
       } catch (error) {
         console.error("Error accessing user media:", error);
-        // Handle errors, show a warning, or prompt the user to enable camera/microphone
       }
     };
 
     if (isVideoEnabled || isMuted) {
       getUserMedia();
     } else {
-      // Stop the existing media stream if both video and audio are disabled
       if (mediaStream) {
         mediaStream.getTracks().forEach((track) => track.stop());
         setMediaStream(null);
@@ -231,7 +267,7 @@ const Page = (props: any) => {
       stopRecording();
       setModalData({ type: "NEXT_QUESTION", isOpen: true });
       const formData = new FormData();
-      if (!audioBlob) {
+      if (!audioBlob || !videoBlob) {
         setTimeout(() => {
           setModalData({ type: "NO_AUDIO", isOpen: false });
         }, 3000);
@@ -249,7 +285,7 @@ const Page = (props: any) => {
       try {
         const token = localStorage.getItem("attendeeToken");
         await axios
-          .post(`${API_BASE_URL}/upload`, formData, {
+          .post(`${API_BASE_URL}/attendee/response`, formData, {
             headers: {
               "Content-Type": "multipart/form-data",
               Authorization: `Bearer ${token}`,
@@ -257,28 +293,38 @@ const Page = (props: any) => {
           })
           .then((data) => {
             if (data.status === 200) {
-              // stopSpeechRecognition();
+              stopSpeechRecognition();
               setIsMuted(true);
               setRecognizedSpeech("");
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              if (currentQueIndex === questionlinks.length - 1) {
+              if (
+                questionlinks[0].audio != null
+                  ? currentQueIndex >= questionlinks.length
+                  : currentQueIndex + 1 == questionlinks.length
+              ) {
                 setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
               } else {
-                setCurrentQueIndex((prevIndex) => {
-                  const newIndex = prevIndex + 1;
-                  return newIndex;
-                });
+                setCurrentQueIndex((prevIndex) => prevIndex + 1);
+                console.log("currentQueue in else " + currentQueIndex);
+                console.log(
+                  "questionlinks.length in else " + questionlinks.length,
+                );
+                setTimeRemaining(900);
+                console.log(
+                  questionlinks[currentQueIndex],
+                  "audio to be played",
+                );
+                if (questionlinks[currentQueIndex + 1].audio != null) {
+                  console.log(questionlinks[currentQueIndex].audio);
+                  let audio = new Audio(questionlinks[currentQueIndex].audio);
+                  audio.play();
+                }
+                // setAudioBlob(null);
+                // setVideoBlob(null);
+                startRecording();
+                startSpeechRecognition();
               }
-              setTimeRemaining(900);
-              if (questionlinks[currentQueIndex].audio != "") {
-                console.log(questionlinks[currentQueIndex].audio);
-                let audio = new Audio(questionlinks[currentQueIndex].audio);
-                audio.play();
-              }
-              setAudioBlob(null);
-              setVideoBlob(null);
-              startRecording();
             } else {
               toast.error(
                 "You have encountered an error. Please contact the administrator",
@@ -291,22 +337,22 @@ const Page = (props: any) => {
       } catch (error) {
         console.error("Error uploading audio:", error);
         // TODO: Remove
-        if (currentQueIndex === questionlinks.length - 1) {
-          setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
-        }
-        setCurrentQueIndex((prevIndex) => {
-          const newIndex = prevIndex + 1;
-          return newIndex;
-        });
-        setTimeRemaining(900);
-        if (questionlinks[currentQueIndex].audio != "") {
-          console.log(questionlinks[currentQueIndex].audio);
-          let audio = new Audio(questionlinks[currentQueIndex].audio);
-          audio.play();
-        }
-        setAudioBlob(null);
-        setVideoBlob(null);
-        startRecording();
+        // if (currentQueIndex === questionlinks.length - 1) {
+        //   setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
+        // }
+        // setCurrentQueIndex((prevIndex) => {
+        //   const newIndex = prevIndex + 1;
+        //   return newIndex;
+        // });
+        // setTimeRemaining(900);
+        // if (questionlinks[currentQueIndex].audio != "") {
+        //   console.log(questionlinks[currentQueIndex].audio);
+        //   let audio = new Audio(questionlinks[currentQueIndex].audio);
+        //   audio.play();
+        // }
+        // setAudioBlob(null);
+        // setVideoBlob(null);
+        // startRecording();
       }
     } else {
       setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
@@ -325,12 +371,24 @@ const Page = (props: any) => {
     setInterviewExitModal(true);
   };
 
+  const handleUserVideo = async () => {
+    setIsVideoEnabled((prev) => !prev);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+      stream.getTracks().forEach((track) => track.stop());
+    } catch (error) {
+      console.error("Error accessing media devices:", error);
+      setModalData({ ...ModalData, isOpen: true });
+    }
+  };
+
   React.useEffect(() => {
     const intervalId = setInterval(() => {
       if (!ModalData) {
-        // Check if modal is closed
         setTimeRemaining((prevTimeRemaining) => {
-          // Clearer logic for the timer update
           const newTimeRemaining = prevTimeRemaining - 1;
           if (newTimeRemaining <= 0) {
             clearInterval(intervalId);
@@ -355,6 +413,12 @@ const Page = (props: any) => {
       ) {
         mediaRecorder.current.stop();
       }
+      if (
+        videoRecorder.current &&
+        videoRecorder.current.state === "recording"
+      ) {
+        videoRecorder.current.stop();
+      }
     };
   }, [mediaStream]);
 
@@ -370,13 +434,12 @@ const Page = (props: any) => {
           video: true,
           audio: true,
         });
-        stream.getTracks().forEach((track) => track.stop()); // Immediately stop
+        stream.getTracks().forEach((track) => track.stop());
       } catch (error) {
         console.error("Error accessing media devices:", error);
         setModalData({ ...ModalData, isOpen: true });
       }
     };
-
     checkMediaPermissions();
   }, []);
 
@@ -384,22 +447,22 @@ const Page = (props: any) => {
     if (videoRef) {
       videoRef?.current?.play();
     }
+    startRecording();
   }, [currentQueIndex]);
 
   React.useEffect(() => {
     if (questionlinks[0]) {
-      if (questionlinks[0].audio != "") {
-        console.log(questionlinks[currentQueIndex].audio);
+      if (questionlinks[0].audio != null) {
+        console.log(
+          questionlinks[currentQueIndex].audio,
+          "audio to be played in useEffect",
+        );
         let audio = new Audio(questionlinks[0].audio);
         audio.play();
         console.log("audio block");
-        setCurrentQueIndex((prevIndex) => {
-          const newIndex = prevIndex + 1;
-          return newIndex;
-        });
+        setCurrentQueIndex((prevIndex) => prevIndex + 1);
       }
     }
-    // console.log(questionlinks)
   }, [isLoading]);
 
   React.useEffect(() => {
@@ -413,6 +476,7 @@ const Page = (props: any) => {
   const handleInterviewCancel = () => {
     setInterviewExitModal(false);
   };
+
   const handleInterviewExit = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -428,7 +492,7 @@ const Page = (props: any) => {
     }
   };
 
-  console.log(currentQueIndex, "question number");
+  console.log(questionlinks[currentQueIndex], "question number");
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
@@ -445,7 +509,7 @@ const Page = (props: any) => {
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
             <div className="w-[200px] relative overflow-">
               {data?.data.profile_pic ? (
-                <img src={data.data.profile_pic} alt="company logo" />
+                <Image src={data.data.profile_pic} alt="company logo" />
               ) : (
                 <div className="text-white">No Logo</div>
               )}
@@ -471,7 +535,7 @@ const Page = (props: any) => {
             {questionlinks[currentQueIndex]?.video ? (
               <video
                 key={questionlinks[currentQueIndex]?.video}
-                className="h-[70%] w-auto object-cover object-center rounded-xl  "
+                className="h-[70%] w-auto object-cover object-center rounded-xl"
                 ref={videoRef}
                 autoPlay
                 poster={data?.data.avatar?.thumbnail_path}
@@ -479,7 +543,13 @@ const Page = (props: any) => {
                 onPause={() => setIsPlaying(false)}
               >
                 <source
-                  src={questionlinks[currentQueIndex].video}
+                  src={
+                    questionlinks[
+                      questionlinks[0].audio != null
+                        ? currentQueIndex
+                        : currentQueIndex
+                    ]?.video
+                  }
                   type="video/mp4"
                 />
                 Your browser does not support the video tag.
@@ -488,7 +558,7 @@ const Page = (props: any) => {
               <div className="h-[70%] w-auto object-cover object-center rounded-xl animate-pulse"></div>
             )}
 
-            {questionlinks[currentQueIndex]?.audio != "" ? (
+            {questionlinks[currentQueIndex]?.audio != null ? (
               <div>
                 <audio
                   autoPlay
@@ -502,7 +572,6 @@ const Page = (props: any) => {
                     type="audio/mpeg"
                   />
                 </audio>
-                {/* <iframe src={questionlinks[currentQueIndex]?.audio} allow="autoplay" ></iframe> */}
               </div>
             ) : (
               <div></div>
@@ -522,9 +591,9 @@ const Page = (props: any) => {
               </div>
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <div className=" bg-white rounded-xl  w-full h-[90%] flex items-center justify-center">
+                <div className=" bg-white rounded-xl  w-full h-[70%] flex items-center justify-center">
                   {" "}
-                  Please turn your video onn
+                  Please turn on your camera
                 </div>
               </div>
             )}
@@ -574,7 +643,7 @@ const Page = (props: any) => {
                     ? "bg-white text-black"
                     : "bg-red-600 text-white "
                 }`}
-                onClick={() => setIsVideoEnabled((prev) => !prev)}
+                onClick={() => handleUserVideo()}
               >
                 {isVideoEnabled ? (
                   <IconVideo size={24} />
@@ -583,7 +652,7 @@ const Page = (props: any) => {
                 )}
               </button>
               <button
-                className={`p-4 rounded-lg text-gray-500 bg-white transition duration-300`}
+                className={`p-4 rounded-lg text-black bg-white transition duration-300`}
                 onClick={() => setShowMessages((prev) => !prev)}
               >
                 <IconMessage size={24} />
@@ -628,7 +697,11 @@ const Page = (props: any) => {
             <div className="h-full max-w-[350px] w-full ">
               <ChatSection
                 questions={questionlinks}
-                currentQuestionIndex={currentQueIndex}
+                currentQuestionIndex={
+                  questionlinks[0].audio != null
+                    ? currentQueIndex - 1
+                    : currentQueIndex
+                }
                 recognizedText={recognizedSpeech}
               />
             </div>

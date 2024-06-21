@@ -70,7 +70,7 @@ const Page = (props: Props) => {
   if (interviewError) return <div>Error fetching CV Details</div>;
 
   return (
-    <div className="bg-[#F2F4F8] 3xl:h-screen h-full p-11">
+    <div className="bg-[#F2F4F8] 2xl:h-screen h-full p-11">
       {countDown && (
         <CountDownModal start={5} id={id} setCountDown={setCountDown} />
       )}
@@ -149,7 +149,7 @@ const Page = (props: Props) => {
       </div>
       <div className=" flex justify-center items-center space-y-4 flex-col">
         <div>
-          <p className="text-gray-500 font-semibold">Powered By</p>
+          <p className="text-gray-500 font-semibold text-center">Powered By</p>
           <div className="w-[150px] relative overflow-clip mx-auto">
             <Image src={logo} alt="company logo" width={150} height={150} />
           </div>

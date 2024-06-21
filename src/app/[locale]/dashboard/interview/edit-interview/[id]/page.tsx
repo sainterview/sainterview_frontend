@@ -199,7 +199,9 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
       !interviewData.parameters ||
       interviewData.parameters.length === 0 ||
       interviewData.generated_questions_count === 0 ||
-      interviewData.job_description === ""
+      interviewData.job_description === "" ||
+      interviewData.closing_remarks === "" ||
+      interviewData.opening_remarks === ""
     ) {
       toast.error("Required Fileds not found");
     } else {
@@ -308,7 +310,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 label="Department"
                 id="department"
                 type="text"
-                value={interviewData.designation}
+                value={interviewData.department}
                 onChange={(e) => handleInputChange(e)}
                 disabled
               />
