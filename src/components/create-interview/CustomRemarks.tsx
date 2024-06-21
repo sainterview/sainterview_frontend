@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import CustomFileUpload from "../custom/fileUpload";
 import Link from "next/link";
 import InputField from "../custom/inputfield";
@@ -9,22 +9,20 @@ type Props = {};
 
 const CustomRemarks = (props: Props) => {
   const { state, dispatch } = useData();
+
   const [fileBlob, setFileBlob] = React.useState<string | null>(null);
+
   const [companyLogo, setCompanyLogo] = React.useState<File | null | undefined>(
     state.customRemarks.CompanyLogo,
   );
-  const [jobDescription, setJobDescription] = React.useState<string>(
-    state.customRemarks.jobdescription,
-  );
-  const [culturalFit, setCulturalFit] = React.useState<string>(
-    state.customRemarks.culturalFit,
-  );
-  const [openingRemarks, setOpeningRemarks] = React.useState<string>(
-    state.customRemarks.culturalFit,
-  );
-  const [closingRemarks, setClosingRemarks] = React.useState<string>(
-    state.customRemarks.culturalFit,
-  );
+
+  const [remarks, setRemarks] = useState({
+    jobDescription: state.customRemarks.jobdescription,
+    culturalFit: state.customRemarks.culturalFit,
+    closingRemarks: state.customRemarks.closingRemarks,
+    openingRemarks: state.customRemarks.openingRemarks,
+  });
+
   const [interviewerName, setInterviewerName] = React.useState<string>(
     state.customRemarks.nameOnScreen,
   );
@@ -33,39 +31,27 @@ const CustomRemarks = (props: Props) => {
     dispatch({
       type: "UPDATE_CUSTOM_REMARKS",
       payload: {
-        jobdescription: jobDescription,
+        jobdescription: remarks.jobDescription,
         nameOnScreen: interviewerName,
-        culturalFit: culturalFit,
+        culturalFit: remarks.culturalFit,
         CompanyLogo: companyLogo,
-        closingRemarks: closingRemarks,
-        openingRemarks: openingRemarks,
+        closingRemarks: remarks.closingRemarks,
+        openingRemarks: remarks.openingRemarks,
       },
     });
-  }, [jobDescription, interviewerName]);
+  }, [remarks, interviewerName]);
 
   const handleFileChange = (file: File) => {
     setCompanyLogo(file);
     console.log(fileBlob);
   };
 
-  const handleJobDescriptionChange = (
-    event: React.ChangeEvent<HTMLTextAreaElement>,
-  ) => {
-    setJobDescription(event.target.value);
-  };
-  const handleOpeningRemarksChange = (
-    event: React.ChangeEvent<HTMLTextAreaElement>,
-  ) => {
-    setOpeningRemarks(event.target.value);
-  };
-  const handleclosingRemarksChange = (
-    event: React.ChangeEvent<HTMLTextAreaElement>,
-  ) => {
-    setClosingRemarks(event.target.value);
-  };
-
-  const culturalFitChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setCulturalFit(event.target.value);
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    console.log(e.target.value, e.target.name);
+    setRemarks((prevData) => ({
+      ...prevData,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const handleInterviewerNameChange = (
@@ -73,6 +59,7 @@ const CustomRemarks = (props: Props) => {
   ) => {
     setInterviewerName(event.target.value);
   };
+
   return (
     <div>
       <div className="w-full text-start mb-3 text-3xl font-bold flex items-center gap-5 justify-start text-black max-w-screen-xl mx-auto">
@@ -92,9 +79,10 @@ const CustomRemarks = (props: Props) => {
           </div>
           <textarea
             id="description"
+            name="culturalFit"
             className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-            value={culturalFit}
-            onChange={culturalFitChange}
+            value={remarks.culturalFit}
+            onChange={(e) => handleInputChange(e)}
           />
         </div>
         <div>
@@ -107,9 +95,10 @@ const CustomRemarks = (props: Props) => {
 
           <textarea
             id="description"
+            name="jobDescription"
             className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-            value={jobDescription}
-            onChange={handleJobDescriptionChange}
+            value={remarks.jobDescription}
+            onChange={(e) => handleInputChange(e)}
           />
         </div>
         <div>
@@ -121,9 +110,10 @@ const CustomRemarks = (props: Props) => {
           </div>
           <textarea
             id="description"
+            name="openingRemarks"
             className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-            value={openingRemarks}
-            onChange={handleOpeningRemarksChange}
+            value={remarks.openingRemarks}
+            onChange={(e) => handleInputChange(e)}
           />
         </div>
         <div>
@@ -135,9 +125,10 @@ const CustomRemarks = (props: Props) => {
           </div>
           <textarea
             id="description"
+            name="closingRemarks"
             className="border border-black/10 rounded-md px-2 py-3 h-52  text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
-            value={closingRemarks}
-            onChange={handleclosingRemarksChange}
+            value={remarks.closingRemarks}
+            onChange={(e) => handleInputChange(e)}
           />
         </div>
         <div>

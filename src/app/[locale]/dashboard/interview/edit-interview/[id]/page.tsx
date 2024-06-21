@@ -65,18 +65,26 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     parsedData.generated_questions || [],
   );
 
-  const [extraQuestions, setExtraQuestions] = useState<QuestionList[]>(() => {
-    const filteredQuestions = parsedData.extra_questions
-      .filter(
-        (question: any) =>
-          question.question !== "" && question.question !== null,
-      )
-      .map((entry: QuestionList) => ({
-        question: entry.question,
-        answer: entry.answer || "",
-      }));
-    return filteredQuestions;
-  });
+  function filterQuestions(input: QuestionList[]): QuestionList[] {
+    let filtered = input.filter(
+      (item) => item.question && item.question.trim() !== "",
+    );
+    let uniqueQuestions: QuestionList[] = [];
+    let seenQuestions = new Set<string>();
+
+    filtered.forEach((item) => {
+      if (!seenQuestions.has(item.question)) {
+        seenQuestions.add(item.question);
+        uniqueQuestions.push(item);
+      }
+    });
+
+    return uniqueQuestions;
+  }
+
+  const [extraQuestions, setExtraQuestions] = useState<
+    { question: string; answer: string }[]
+  >(filterQuestions(parsedData.extra_questions));
 
   useEffect(() => {
     console.log(generatedQuestions, extraQuestions, interviewData);

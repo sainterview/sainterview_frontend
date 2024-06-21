@@ -113,11 +113,6 @@ export default function PhotoModal({
     router.back();
   };
 
-  // type CustomQuestionType = {
-  //   question: string;
-  //   answer?: string;
-  // };
-
   const createInterviewPreview = async () => {
     try {
       setLoader(true);
