@@ -64,30 +64,35 @@ const Page = (props: any) => {
   const [mediaStream, setMediaStream] = React.useState<MediaStream | null>(
     null,
   );
-  const [audioBlob, setAudioBlob] = React.useState<Blob | null>(null);
-  const [videoBlob, setVideoBlob] = React.useState<Blob | null>(null);
-  const mediaRecorder = useRef<MediaRecorder | null>(null); // change and use this for audio only , refer clientvideo ref implmentation
+  const [audioBlob, setAudioBlob] = React.useState<Blob>();
+  const [videoBlob, setVideoBlob] = React.useState<Blob>();
+  const mediaRecorder = useRef<MediaRecorder | null>(null);
   const videoRecorder = useRef<MediaRecorder | null>(null);
   const [showMessages, setShowMessages] = React.useState(false);
   const [recognizedSpeech, setRecognizedSpeech] = React.useState("");
   const [currentQueIndex, setCurrentQueIndex] = React.useState(0);
-  const [timeRemaining, setTimeRemaining] = React.useState(900); // 15 mins
+  const [timeRemaining, setTimeRemaining] = React.useState(900);
   const [ModalData, setModalData] = React.useState({
     isOpen: false,
     type: "MEDIA_NOT_ENABLED",
   });
   const [exitModal, setInterviewExitModal] = React.useState(false);
+  const [questionlinks, setQuestionLinks] = React.useState<any[]>([]);
+
   const router = useRouter();
 
-  const questionlinks =
-    !isLoading && data && data.data && data.data.questions
-      ? data.data.questions
-      : [];
+  React.useEffect(() => {
+    if (data && data.data && data.data.questions) {
+      setQuestionLinks(data.data.questions);
+    }
+  }, [data]);
 
   console.log(questionlinks);
+
   const handleTogglePlay = () => {
     setIsPlaying((prevIsPlaying) => !prevIsPlaying);
 
+    // Toggle video playback
     if (videoRef.current) {
       if (isPlaying) {
         videoRef.current.pause();
@@ -97,81 +102,64 @@ const Page = (props: any) => {
           .catch((error) => console.error("Error playing video:", error));
       }
     }
-  };
-  function startSpeechRecognition() {
-    const SpeechRecognition =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      console.log("Sorry, your browser does not support Speech Recognition.");
-      return;
-    }
 
-    // Create a new instance of SpeechRecognition
-    const recognitionInstance = new SpeechRecognition();
-
-    // Set the recognition mode to continuous
-    recognitionInstance.continuous = true;
-
-    console.log("start Speech Recognition");
-
-    // Create a variable to store the transcriptions
-    let finalTranscript = "";
-
-    // Event handler for the 'result' event
-    recognitionInstance.onresult = (event: any) => {
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        }
+    // Toggle audio playback
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play().catch((error) => {
+          console.error("Error playing audio:", error);
+        });
       }
-      setRecognizedSpeech(finalTranscript);
-    };
-
-    // Start the speech recognition service
-    recognitionInstance.start();
-    setRecognition(recognitionInstance);
-  }
-
-  function stopSpeechRecognition() {
-    if (recognition) {
-      recognition.stop();
     }
-    console.log("stopSpeechRecognition");
-  }
+  };
+
+  // function startSpeechRecognition() {
+  //   const SpeechRecognition =
+  //     (window as any).SpeechRecognition ||
+  //     (window as any).webkitSpeechRecognition;
+  //   if (!SpeechRecognition) {
+  //     console.log("Sorry, your browser does not support Speech Recognition.");
+  //     return;
+  //   }
+
+  //   // Create a new instance of SpeechRecognition
+  //   const recognitionInstance = new SpeechRecognition();
+
+  //   // Set the recognition mode to continuous
+  //   recognitionInstance.continuous = true;
+
+  //   console.log("start Speech Recognition");
+
+  //   // Create a variable to store the transcriptions
+  //   let finalTranscript = "";
+
+  //   // Event handler for the 'result' event
+  //   recognitionInstance.onresult = (event: any) => {
+  //     for (let i = event.resultIndex; i < event.results.length; i++) {
+  //       if (event.results[i].isFinal) {
+  //         finalTranscript += event.results[i][0].transcript;
+  //       }
+  //     }
+  //     setRecognizedSpeech(finalTranscript);
+  //   };
+
+  //   // Start the speech recognition service
+  //   recognitionInstance.start();
+  //   setRecognition(recognitionInstance);
+  // }
+
+  // function stopSpeechRecognition() {
+  //   if (recognition) {
+  //     recognition.stop();
+  //   }
+  //   console.log("stopSpeechRecognition");
+  // }
 
   const startRecording = () => {
     const audioChunks: BlobPart[] = [];
     const videoChunks: BlobPart[] = [];
-
-    const startAudioRecording = () => {
-      const audioConstraints: MediaStreamConstraints = { audio: true };
-
-      navigator.mediaDevices
-        .getUserMedia(audioConstraints)
-        .then((audioStream: MediaStream) => {
-          const audioTrack: MediaStreamTrack = audioStream.getAudioTracks()[0];
-          mediaRecorder.current = new MediaRecorder(audioStream, {
-            mimeType: "audio/webm",
-          });
-
-          mediaRecorder.current.ondataavailable = (e) => {
-            audioChunks.push(e.data);
-          };
-
-          mediaRecorder.current.onstop = () => {
-            const audioBlob: Blob = new Blob(audioChunks, {
-              type: "audio/webm",
-            });
-            setAudioBlob(audioBlob);
-          };
-
-          mediaRecorder.current.start();
-        })
-        .catch((err) => {
-          console.error("Error accessing media devices for audio: ", err);
-        });
-    };
 
     const startVideoRecording = () => {
       const videoConstraints: MediaStreamConstraints = {
@@ -190,6 +178,25 @@ const Page = (props: any) => {
             videoTrack,
             audioTrack,
           ]);
+
+          const audioStream: MediaStream = new MediaStream([audioTrack]);
+
+          mediaRecorder.current = new MediaRecorder(audioStream, {
+            mimeType: "audio/webm",
+          });
+
+          mediaRecorder.current.ondataavailable = (e) => {
+            audioChunks.push(e.data);
+          };
+
+          mediaRecorder.current.onstop = () => {
+            const audioBlob: Blob = new Blob(audioChunks, {
+              type: "audio/webm",
+            });
+            setAudioBlob(audioBlob);
+          };
+
+          mediaRecorder.current.start();
 
           // Create MediaRecorder with combined MediaStream
           videoRecorder.current = new MediaRecorder(combinedStream, {
@@ -216,12 +223,12 @@ const Page = (props: any) => {
           );
         });
     };
-    startAudioRecording();
+    // startAudioRecording();
     startVideoRecording();
   };
 
   const stopRecording = () => {
-    stopSpeechRecognition();
+    // stopSpeechRecognition();
     if (mediaRecorder.current && mediaRecorder.current.state === "recording") {
       mediaRecorder.current.stop();
     }
@@ -293,19 +300,22 @@ const Page = (props: any) => {
           })
           .then((data) => {
             if (data.status === 200) {
-              stopSpeechRecognition();
+              // stopSpeechRecognition();
               setIsMuted(true);
               setRecognizedSpeech("");
               console.log("Audio uploaded successfully");
               setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              if (
-                questionlinks[0].audio != null
-                  ? currentQueIndex >= questionlinks.length
-                  : currentQueIndex + 1 == questionlinks.length
-              ) {
+              if (currentQueIndex + 1 == questionlinks.length) {
                 setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
               } else {
-                setCurrentQueIndex((prevIndex) => prevIndex + 1);
+                setCurrentQueIndex((prevIndex) => {
+                  const nextIndex = prevIndex + 1;
+                  if (nextIndex <= questionlinks.length) {
+                    return nextIndex;
+                  } else {
+                    return prevIndex;
+                  }
+                });
                 console.log("currentQueue in else " + currentQueIndex);
                 console.log(
                   "questionlinks.length in else " + questionlinks.length,
@@ -315,15 +325,8 @@ const Page = (props: any) => {
                   questionlinks[currentQueIndex],
                   "audio to be played",
                 );
-                if (questionlinks[currentQueIndex + 1].audio != null) {
-                  console.log(questionlinks[currentQueIndex].audio);
-                  let audio = new Audio(questionlinks[currentQueIndex].audio);
-                  audio.play();
-                }
-                // setAudioBlob(null);
-                // setVideoBlob(null);
                 startRecording();
-                startSpeechRecognition();
+                // startSpeechRecognition();
               }
             } else {
               toast.error(
@@ -336,23 +339,6 @@ const Page = (props: any) => {
           });
       } catch (error) {
         console.error("Error uploading audio:", error);
-        // TODO: Remove
-        // if (currentQueIndex === questionlinks.length - 1) {
-        //   setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
-        // }
-        // setCurrentQueIndex((prevIndex) => {
-        //   const newIndex = prevIndex + 1;
-        //   return newIndex;
-        // });
-        // setTimeRemaining(900);
-        // if (questionlinks[currentQueIndex].audio != "") {
-        //   console.log(questionlinks[currentQueIndex].audio);
-        //   let audio = new Audio(questionlinks[currentQueIndex].audio);
-        //   audio.play();
-        // }
-        // setAudioBlob(null);
-        // setVideoBlob(null);
-        // startRecording();
       }
     } else {
       setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
@@ -450,28 +436,13 @@ const Page = (props: any) => {
     startRecording();
   }, [currentQueIndex]);
 
-  React.useEffect(() => {
-    if (questionlinks[0]) {
-      if (questionlinks[0].audio != null) {
-        console.log(
-          questionlinks[currentQueIndex].audio,
-          "audio to be played in useEffect",
-        );
-        let audio = new Audio(questionlinks[0].audio);
-        audio.play();
-        console.log("audio block");
-        setCurrentQueIndex((prevIndex) => prevIndex + 1);
-      }
-    }
-  }, [isLoading]);
-
-  React.useEffect(() => {
-    if (!isMuted) {
-      startSpeechRecognition();
-    } else {
-      stopSpeechRecognition();
-    }
-  }, [isMuted, currentQueIndex]);
+  // React.useEffect(() => {
+  //   if (!isMuted) {
+  //     startSpeechRecognition();
+  //   } else {
+  //     stopSpeechRecognition();
+  //   }
+  // }, [isMuted, currentQueIndex]);
 
   const handleInterviewCancel = () => {
     setInterviewExitModal(false);
@@ -491,8 +462,6 @@ const Page = (props: any) => {
       console.error("Error turning off media permissions:", error);
     }
   };
-
-  console.log(questionlinks[currentQueIndex], "question number");
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
@@ -543,13 +512,7 @@ const Page = (props: any) => {
                 onPause={() => setIsPlaying(false)}
               >
                 <source
-                  src={
-                    questionlinks[
-                      questionlinks[0].audio != null
-                        ? currentQueIndex
-                        : currentQueIndex
-                    ]?.video
-                  }
+                  src={questionlinks[currentQueIndex]?.video}
                   type="video/mp4"
                 />
                 Your browser does not support the video tag.
@@ -561,6 +524,7 @@ const Page = (props: any) => {
             {questionlinks[currentQueIndex]?.audio != null ? (
               <div>
                 <audio
+                  key={questionlinks[currentQueIndex]?.audio}
                   autoPlay
                   onPlay={(e) => {
                     console.log(e + "audio data");
@@ -697,11 +661,7 @@ const Page = (props: any) => {
             <div className="h-full max-w-[350px] w-full ">
               <ChatSection
                 questions={questionlinks}
-                currentQuestionIndex={
-                  questionlinks[0].audio != null
-                    ? currentQueIndex - 1
-                    : currentQueIndex
-                }
+                currentQuestionIndex={currentQueIndex}
                 recognizedText={recognizedSpeech}
               />
             </div>

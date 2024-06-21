@@ -23,10 +23,10 @@ const ChatSection = (props: Props) => {
         ) : (
           ""
         )}
-        <Chat
+        {/* <Chat
           message={props?.recognizedText ?? ""}
           title="Interviewee Response"
-        />
+        /> */}
       </div>
     </div>
   );
