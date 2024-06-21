@@ -20,11 +20,6 @@ type Props = {};
 const SideBar = (props: Props) => {
   const navlinks = [
     {
-      name: Navbar.Reports,
-      icon: IconCategory2,
-      link: NavbarRoutes.Reports,
-    },
-    {
       name: Navbar.Interviews,
       icon: IconVideo,
       link: NavbarRoutes.Interviews,

@@ -70,8 +70,6 @@ export const CustomTab = (props: { interviewID: string }) => {
   // if (error) {
   //   return <>Error Fetcing adata</>;
   // }
-
-  console.log(data.data);
   return (
     <>
       {data.data ? (

@@ -103,7 +103,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           email: email,
           error: null,
         });
-        router.push("/dashboard");
+        router.push("/dashboard/interview");
       })
       .catch((error) => {
         setState({
