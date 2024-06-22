@@ -57,7 +57,7 @@ const Page = (props: any) => {
   const [recognition, setRecognition] = React.useState<any>();
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
-  const [isVideoEnabled, setIsVideoEnabled] = React.useState(true);
+  const [isVideoEnabled, setIsVideoEnabled] = React.useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const clientVdoRef = useRef<HTMLVideoElement | null>(null);
@@ -238,9 +238,6 @@ const Page = (props: any) => {
   };
 
   React.useEffect(() => {
-    if (isVideoEnabled) {
-      handleTogglePlay();
-    }
     const getUserMedia = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -288,6 +285,7 @@ const Page = (props: any) => {
       console.log(formData);
       console.log(audioBlob, "audioblob");
       console.log(videoBlob, "videoblob");
+      console.log(questionlinks[currentQueIndex].id, "id");
 
       try {
         const token = localStorage.getItem("attendeeToken");
