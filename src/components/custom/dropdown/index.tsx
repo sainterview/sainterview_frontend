@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect, useState } from "react";
 import { Menu, Transition } from "@headlessui/react";
 import { IconArrowBadgeUpFilled } from "@tabler/icons-react";
+import { transformString } from "@/utils/textFormate";
 
 interface Option {
   value: string;
@@ -43,7 +44,7 @@ const Dropdown: React.FC<CustomSelectProps> = ({
     <div className="w-full flex flex-col">
       {/* Label for the select input */}
       <p className="my-1 text-gray-700 text-xl font-medium">
-        {label}{" "}
+        {transformString(label)}
         {required && <span className="text-red-500 text-2xl">&#42;</span>}
       </p>
 

@@ -49,11 +49,6 @@ const Page = (props: any) => {
     fetcher,
   );
 
-  // const { data, error, isLoading } = useSWR(
-  //   `${API_BASE_URL}/question`,
-  //   fetcher,
-  // );
-
   const [recognition, setRecognition] = React.useState<any>();
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
@@ -279,13 +274,17 @@ const Page = (props: any) => {
       formData.append("audio", audioBlob!);
       formData.append("video", videoBlob!);
       formData.append("interview_id", `${interview_id}`);
-      formData.append("recognized_text", `${recognizedSpeech}`);
+      // formData.append("recognized_text", `${recognizedSpeech}`);
       formData.append("question_id", questionlinks[currentQueIndex].id);
 
-      console.log(formData);
-      console.log(audioBlob, "audioblob");
-      console.log(videoBlob, "videoblob");
-      console.log(questionlinks[currentQueIndex].id, "id");
+      const interviewDataresponse = {
+        audio: audioBlob!,
+        video: videoBlob!,
+        interview_id: `${interview_id}`,
+        // recognized_text: `${recognizedSpeech}`,
+        question_id: questionlinks[currentQueIndex].id,
+      };
+      console.log(interviewDataresponse, "interviewResponse");
 
       try {
         const token = localStorage.getItem("attendeeToken");

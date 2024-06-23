@@ -1,3 +1,4 @@
+import { transformString } from "@/utils/textFormate";
 import React, { ChangeEvent } from "react";
 
 interface InputFieldProps {
@@ -37,7 +38,7 @@ const InputField: React.FC<InputFieldProps> = ({
   return (
     <div className="text-black my-2">
       <label htmlFor={id} className="my-2 text-gray-700 text-xl font-medium">
-        {label}
+        {transformString(label)}
         {required && <span className="text-red-500 text-2xl">&#42;</span>}
       </label>
       {type === "tel" ? (
@@ -57,7 +58,7 @@ const InputField: React.FC<InputFieldProps> = ({
           type={type}
           id={id}
           name={id}
-          value={value}
+          value={disabled && value ? transformString(value) : value}
           onChange={onChange}
           className="border border-black/10 rounded-md px-2 py-3   text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
           placeholder={placeholder}

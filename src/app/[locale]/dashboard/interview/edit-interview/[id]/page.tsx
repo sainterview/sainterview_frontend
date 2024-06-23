@@ -24,6 +24,7 @@ import { BsQuestion } from "react-icons/bs";
 import { create } from "domain";
 import { PreviewDataType } from "@/types/interview";
 import { formatDate, formatDateToHHMM } from "@/utils/dateTime";
+import { transformString } from "@/utils/textFormate";
 
 interface QuestionList {
   question: string;
@@ -273,7 +274,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
     <div className="w-full">
       <div className="w-full py-5 flex justify-between items-center pr-5">
         <h1 className="text-3xl font-bold capitalize">
-          {interviewData.department} new project
+          Interview Preview : {transformString(interviewData.department)}
         </h1>
         <div className="center gap-5">
           <button
