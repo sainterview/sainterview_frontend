@@ -47,6 +47,7 @@ export interface SpecificAttendeeDetails {
   parameter_scores: ParameterScore[];
   strength: string;
   areas_of_improvement: string;
+  video_urls: string[];
 }
 
 export interface ParameterScore {

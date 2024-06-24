@@ -8,7 +8,7 @@ import {
   Tag,
 } from "@/types/interview";
 import Modal from "@/components/custom/modal";
-import { BiSolidCloudDownload } from "react-icons/bi";
+import { BiDownload } from "react-icons/bi";
 import Link from "next/link";
 import PdfTemplate from "@/components/custom/pdfTemplate/pdfTemplate";
 
@@ -20,14 +20,6 @@ interface CustomButtonProps {
 }
 
 export default function CompleteListCard(props: SpecificAttendeeDetails) {
-  const VideoData = [
-    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q1.mp4",
-    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q2.mp4",
-    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q3.mp4",
-    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q4.mp4",
-    "https://sainterviewbucket.s3.ap-south-1.amazonaws.com/q5.mp4",
-  ];
-
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   function calculateAverageScore(candidate: SpecificAttendeeDetails): number {
@@ -126,23 +118,24 @@ export default function CompleteListCard(props: SpecificAttendeeDetails) {
             </div>
           }
         >
-          <div className="flex flex-col items-center justify-center gap-5">
-            <h1 className="text-black text-start text-3xl font-bold">
+          <div className="flex flex-col items-center justify-center gap-1">
+            <h1 className="text-black text-start text-3xl font-bold w-full">
               Video Files
             </h1>
-            <div className="mt-11 w-full divide-y-2 divide-black space-y-2">
-              {VideoData.map((url, index) => (
+            <div className="h-full w-full divide-y-2 divide-black space-y-2 pb-28">
+              {props.video_urls.map((url, index) => (
                 <div
-                  className="flex items-center justify-between px-5 gap-5 w-full"
+                  className="flex items-center justify-between p-5 gap-5 w-full"
                   key={index}
                 >
                   <h3 className="text-xl font-black ">Question {index + 1}</h3>
                   <Link
                     target="_blank"
                     href={url}
-                    className="underline text-blue-500"
+                    className="hover:underline text-blue-500 min-w-fit center gap-2 text-lg"
                   >
-                    <BiSolidCloudDownload className="h-10 w-10" />
+                    <span>Download Now</span>
+                    <BiDownload size={22} />
                   </Link>
                 </div>
               ))}

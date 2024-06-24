@@ -83,14 +83,14 @@ const SigninForm = (props: Props) => {
             Login
           </button>
         </div>
-        <div className="flex justify-between gap-2">
+        {/* <div className="flex justify-between gap-2">
           <button className="border-2 border-black bg-transparent text-black rounded-md w-full py-3 mt-6 flex items-center text-sm justify-center space-x-1">
             <AiOutlineGoogle className="text-3xl" /> Sign Up With Google
           </button>
           <button className="border-2 border-black bg-transparent text-black rounded-md w-full py-3 mt-6 flex items-center text-sm justify-center space-x-1">
             <AiFillApple className="text-3xl" /> Sign Up With Apple
           </button>
-        </div>
+        </div> */}
         <div className="mt-11">
           <p className=" text-center">
             Dont have an account?{" "}

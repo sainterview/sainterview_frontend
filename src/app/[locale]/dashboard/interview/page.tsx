@@ -152,9 +152,11 @@ function InterviewCard({
             type="filled"
           />
         </div>
-        <p className="text-gray-400">
-          Created on {new Date(created_at).toLocaleString()}
-        </p>
+        {created_at ? (
+          <p className="text-gray-400">
+            Created on {new Date(created_at).toLocaleString()}
+          </p>
+        ) : null}
       </div>
     </Link>
   );

@@ -153,7 +153,7 @@ const PdfTemplate = (reportData: any) => {
         alignment: "left",
       },
       subheader: {
-        fontSize: 10,
+        fontSize: 13,
         alignment: "left",
       },
       tableExample: {

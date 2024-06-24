@@ -7,8 +7,6 @@ import { API_BASE_URL } from "@/utils/config";
 import axios from "axios";
 import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
-import { PDFViewer } from "@react-pdf/renderer";
-import IndividualReport from "@/components/custom/pdfTemplate/individualReport";
 import Link from "next/link";
 
 type Props = {
@@ -51,9 +49,6 @@ const Page = ({ params }: { params: { id: string } }) => {
           Attendee Details
         </Link>
       </div>
-      {/* <PDFViewer style={{ height: "100vh" }}>
-        <IndividualReport />
-      </PDFViewer> */}
       <div className="flex justify-between mt-5 px-10">
         <div>
           <h2 className="text-2xl font-bold "></h2>
@@ -62,7 +57,7 @@ const Page = ({ params }: { params: { id: string } }) => {
         <div className="mr-10">
           <StatsCard
             title="Job Interview"
-            value={data.data.length ? data.data.length : "0"}
+            value={data.data?.length ? data.data.length : "0"}
             label="attendees"
           />
         </div>

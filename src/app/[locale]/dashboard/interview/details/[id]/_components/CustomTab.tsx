@@ -67,9 +67,10 @@ export const CustomTab = (props: { interviewID: string }) => {
     return <FullScreenLoader />;
   }
 
-  // if (error) {
-  //   return <>Error Fetcing adata</>;
-  // }
+  if (error) {
+    return <>Error Fetching data</>;
+  }
+
   return (
     <>
       {data.data ? (

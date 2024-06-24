@@ -11,7 +11,7 @@ export default function Spinner({ h, w }: Props) {
       <svg className="h-12 w-h-12 animate-spin" viewBox="0 0 100 100">
         <circle
           fill="none"
-          stroke-width="10"
+          strokeWidth="10"
           className="stroke-current opacity-40"
           cx="50"
           cy="50"
@@ -19,10 +19,10 @@ export default function Spinner({ h, w }: Props) {
         />
         <circle
           fill="none"
-          stroke-width="10"
+          strokeWidth="10"
           className="stroke-current"
-          stroke-dasharray="250"
-          stroke-dashoffset="210"
+          strokeDasharray="250"
+          strokeDashoffset="210"
           cx="50"
           cy="50"
           r="40"
