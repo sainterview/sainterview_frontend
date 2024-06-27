@@ -1,68 +1,86 @@
 "use client";
-import React, { useState, ChangeEvent, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { IconTrash } from "@tabler/icons-react";
-import InputField from "@/components/custom/inputfield";
+import { API_BASE_URL } from "@/utils/config";
+import axios from "axios";
+import useSWR from "swr";
+import toast from "react-hot-toast";
+import { GrClose } from "react-icons/gr";
 
 interface Attendee {
-  slNo: number;
-  name: string;
+  id: string;
   email: string;
 }
 
-export default function AttendeeDetails() {
-  const [data, setData] = useState<Attendee[]>([
-    {
-      slNo: 1,
-      name: "John Doe",
-      email: "john.doe@example.com",
-    },
-    {
-      slNo: 2,
-      name: "Alice Smith",
-      email: "alice.smith@example.com",
-    },
-    {
-      slNo: 3,
-      name: "",
-      email: "alice.smith@example.com",
-    },
-  ]);
+export default function AttendeeDetails({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const [attendees, setAttendees] = useState<Attendee[]>([]);
+  const [showModal, setShowModal] = useState<boolean>(false);
+
+  const fetcher = (url: string) => {
+    const token = localStorage.getItem("jwtToken");
+    const headers = token
+      ? { Authorization: `Bearer ${token}` }
+      : {
+          Authorization: `Bearer `,
+        };
+
+    return axios.get(url, { headers }).then((res) => res.data);
+  };
+
+  const { data, error, isValidating } = useSWR(
+    `${API_BASE_URL}/attendee?id=${params.id}`,
+    fetcher,
+  );
 
   useEffect(() => {
-    console.log(data);
+    if (data?.data) {
+      setAttendees(data.data);
+    }
   }, [data]);
 
-  const handleChange = (
-    index: number,
-    field: keyof Attendee,
-    value: string | number,
-  ) => {
-    const newData = [...data];
-    if (field === "slNo") {
-      newData[index][field] = parseInt(value as string, 10);
-    } else {
-      newData[index][field] = value as string;
+  const deleteAttendee = async (id: string) => {
+    try {
+      const token = localStorage.getItem("jwtToken");
+      const response = await axios.delete(`${API_BASE_URL}/attendee/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.status === 200) {
+        const updatedAttendees = attendees.filter(
+          (attendee) => attendee.id !== id,
+        );
+        setAttendees(updatedAttendees);
+        toast.success("Attendee deleted successfully");
+      } else {
+        toast.error("Error deleting attendee. Please try again");
+      }
+    } catch (error) {
+      toast.error("Error deleting attendee. Please try again");
+      console.error("Error deleting attendee:", error);
     }
-    setData(newData);
   };
 
-  const handleAddParticipant = () => {
-    setData([...data, { slNo: data.length + 1, name: "", email: "" }]);
-  };
+  if (isValidating) {
+    return <div>Loading...</div>;
+  }
 
-  const handleRemoveParticipant = (index: number) => {
-    const newData = [...data];
-    newData.splice(index, 1);
-    setData(newData);
-  };
-
+  if (error) {
+    return <div>Error: {error.message}</div>;
+  }
   return (
     <div>
+      {showModal && (
+        <AddModal id={params.id} exitFun={() => setShowModal(false)} />
+      )}
       <div className="w-full flex items-center justify-between py-5">
         <h1 className="text-3xl font-semibold">Attendee Details</h1>
         <button
           className="flex gap-2 min-w-fit border-[1px] border-black bg-black text-white py-2 px-4 rounded-lg font-semibold"
-          onClick={handleAddParticipant}
+          onClick={() => setShowModal(true)}
         >
           Add Attendee
         </button>
@@ -82,7 +100,7 @@ export default function AttendeeDetails() {
                   scope="col"
                   className="px-4 text-center my-2 col-span-3 text-gray-700 text-xl font-medium"
                 >
-                  Name
+                  Id
                 </th>
                 <th
                   scope="col"
@@ -98,49 +116,22 @@ export default function AttendeeDetails() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {data.map((item, index) => (
+              {attendees.map((item, index) => (
                 <tr className="grid grid-cols-10" key={index}>
-                  <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-1">
-                    <InputField
-                      label=""
-                      id={`slNo${index}`}
-                      type="number"
-                      value={item.slNo}
-                      onChange={(e) =>
-                        handleChange(index, "slNo", e.target.value)
-                      }
-                      placeholder="Enter SLNO"
-                    />
+                  <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-1 center">
+                    {index + 1}
                   </td>
                   <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-3">
-                    <InputField
-                      label=""
-                      id={`name${index}`}
-                      type="text"
-                      onChange={(e) =>
-                        handleChange(index, "name", e.target.value)
-                      }
-                      value={item.name ? item.name : "Interview not attended"}
-                      placeholder="Enter name"
-                    />
+                    {item.id}
                   </td>
                   <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-5">
-                    <InputField
-                      label=""
-                      id={`email${index}`}
-                      type="text"
-                      onChange={(e) =>
-                        handleChange(index, "email", e.target.value)
-                      }
-                      value={item.email}
-                      placeholder="Enter email address"
-                    />
+                    {item.email}
                   </td>
                   <td className="px-4 py-4 text-sm whitespace-nowrap col-span-1 center">
                     <div className="flex items-center gap-x-6">
                       <button
-                        className="text-gray-500 transition-colors duration-200 dark:hover:text-red-500 hover:text-red-500 focus:outline-none"
-                        onClick={() => handleRemoveParticipant(item.slNo - 1)}
+                        className="text-gray-500 transition-colors duration-200 hover:text-red-500 focus:outline-none"
+                        onClick={() => deleteAttendee(item?.id)}
                       >
                         <IconTrash />
                       </button>
@@ -155,3 +146,73 @@ export default function AttendeeDetails() {
     </div>
   );
 }
+
+const AddModal = ({ id, exitFun }: { id: string; exitFun: () => void }) => {
+  const [email, setEmail] = useState<string>("");
+  const handleClick = () => {
+    console.log(email, id, "add Attendee");
+    const token = localStorage.getItem("jwtToken");
+    axios
+      .post(
+        `${API_BASE_URL}/attendee`,
+        {
+          interview_id: id,
+          email: email,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+      .then((response) => {
+        if (response.status === 200) {
+          toast.success("Changes saved successfully", {
+            style: {
+              zIndex: 9999,
+            },
+          });
+          exitFun();
+        } else {
+          toast.error("Error saving changes. Please try again", {
+            style: {
+              zIndex: 9999,
+            },
+          });
+        }
+      })
+      .catch((error) => {
+        toast.error("Error saving changes. Please try again", {
+          style: {
+            zIndex: 9999,
+          },
+        });
+        console.error("Error saving changes:", error);
+      });
+  };
+  return (
+    <div className="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-[999]">
+      <div className="bg-white p-6 py-10 rounded-lg w-1/4 flex items-center justify-evenly flex-col text-2xl gap-10">
+        <div className="w-full flex items-center justify-end pr-5">
+          <button onClick={() => exitFun()}>
+            <GrClose />
+          </button>
+        </div>
+        <input
+          id="designation"
+          type="text"
+          value={email}
+          placeholder="Enter attendee email"
+          className="border border-black/10 rounded-md px-2 py-3 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <button
+          onClick={handleClick}
+          className="flex gap-2 min-w-fit border-[1px] border-black bg-black text-white py-2 px-4 rounded-lg font-semibold"
+        >
+          Add Attendee
+        </button>
+      </div>
+    </div>
+  );
+};

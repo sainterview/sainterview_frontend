@@ -44,7 +44,7 @@ const Page = ({ params }: { params: { id: string } }) => {
         <Header title="Interview Details" />
         <Link
           className=" min-w-fit border-[1px] text-white bg-black py-2 px-4 rounded-lg font-semibold"
-          href={`${params.id}/attendeeDetails`}
+          href={`${params.id}/attendeeDetails/`}
         >
           Attendee Details
         </Link>
