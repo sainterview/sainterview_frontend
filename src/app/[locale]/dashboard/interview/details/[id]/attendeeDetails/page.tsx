@@ -6,6 +6,7 @@ import axios from "axios";
 import useSWR from "swr";
 import toast from "react-hot-toast";
 import { GrClose } from "react-icons/gr";
+import Spinner from "@/components/custom/spinner";
 
 interface Attendee {
   id: string;
@@ -31,7 +32,7 @@ export default function AttendeeDetails({
     return axios.get(url, { headers }).then((res) => res.data);
   };
 
-  const { data, error, isValidating } = useSWR(
+  const { data, error, isValidating, mutate } = useSWR(
     `${API_BASE_URL}/attendee?id=${params.id}`,
     fetcher,
   );
@@ -65,7 +66,11 @@ export default function AttendeeDetails({
   };
 
   if (isValidating) {
-    return <div>Loading...</div>;
+    return (
+      <div className="center size-full">
+        <Spinner h="full" w="full" />
+      </div>
+    );
   }
 
   if (error) {
@@ -74,7 +79,13 @@ export default function AttendeeDetails({
   return (
     <div>
       {showModal && (
-        <AddModal id={params.id} exitFun={() => setShowModal(false)} />
+        <AddModal
+          id={params.id}
+          exitFun={() => {
+            setShowModal(false);
+            mutate();
+          }}
+        />
       )}
       <div className="w-full flex items-center justify-between py-5">
         <h1 className="text-3xl font-semibold">Attendee Details</h1>

@@ -58,7 +58,6 @@ export default function Subscription() {
       if (selectedFile) {
         formData.append("profile_pic", selectedFile);
       }
-
       await axios.post(`${API_BASE_URL}/organization/profile`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -69,6 +68,7 @@ export default function Subscription() {
       setIsUploading(false);
     } catch (error) {
       setIsUploading(false);
+      console.log(error);
     }
   };
 
