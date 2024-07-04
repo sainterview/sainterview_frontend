@@ -86,7 +86,9 @@ const Page = (props: Props) => {
             }
             className="border border-black/10 rounded-md px-2 py-3   text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200"
           />
-          <div className="text-3xl font-bold text-black mt-3">Enter CV</div>
+          <div className="text-3xl font-bold text-black mt-3 capitalize">
+            Copy the contents of your CV here
+          </div>
           <textarea
             className="w-full rounded-lg border border-gray-300 p-2"
             cols={5}

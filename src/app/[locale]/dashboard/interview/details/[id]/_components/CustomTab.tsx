@@ -81,7 +81,7 @@ export const CustomTab = (props: { interviewID: string }) => {
 
   if (
     data.data.map((obj: DataObject) => {
-      if (obj.parameter_scores == null) {
+      if (obj.parameter_scores == null || obj.video_urls == null) {
         return true;
       } else {
         return false;
