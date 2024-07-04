@@ -31,6 +31,7 @@ const Page = ({ params }: { params: { id: string } }) => {
     `${API_BASE_URL}/interview/${params.id}/score`,
     fetcher,
   );
+
   if (isLoading) {
     return <FullScreenLoader />;
   }

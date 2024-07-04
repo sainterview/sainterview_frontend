@@ -332,10 +332,51 @@ const Page = (props: any) => {
               setTimeout(() => {
                 logout();
               }, 3000);
+              setModalData({ type: "NEXT_QUESTION", isOpen: false });
+              if (currentQueIndex + 1 == questionlinks.length) {
+                setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
+              } else {
+                setCurrentQueIndex((prevIndex) => {
+                  const nextIndex = prevIndex + 1;
+                  if (nextIndex <= questionlinks.length) {
+                    return nextIndex;
+                  } else {
+                    return prevIndex;
+                  }
+                });
+                console.log("currentQueue in else " + currentQueIndex);
+                console.log(
+                  "questionlinks.length in else " + questionlinks.length,
+                );
+                setTimeRemaining(900);
+                console.log(
+                  questionlinks[currentQueIndex],
+                  "audio to be played",
+                );
+                startRecording();
+              }
             }
           });
       } catch (error) {
         console.error("Error uploading audio:", error);
+        setModalData({ type: "NEXT_QUESTION", isOpen: false });
+        if (currentQueIndex + 1 == questionlinks.length) {
+          setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
+        } else {
+          setCurrentQueIndex((prevIndex) => {
+            const nextIndex = prevIndex + 1;
+            if (nextIndex <= questionlinks.length) {
+              return nextIndex;
+            } else {
+              return prevIndex;
+            }
+          });
+          console.log("currentQueue in else " + currentQueIndex);
+          console.log("questionlinks.length in else " + questionlinks.length);
+          setTimeRemaining(900);
+          console.log(questionlinks[currentQueIndex], "audio to be played");
+          startRecording();
+        }
       }
     } else {
       setModalData({ type: "INTERVIEW_FINISH", isOpen: true });

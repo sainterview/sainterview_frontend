@@ -6,7 +6,7 @@ import axios from "axios";
 import useSWR from "swr";
 import { API_BASE_URL } from "@/utils/config";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
-import { Icon24Hours } from "@tabler/icons-react";
+import { Icon24Hours, IconBellRinging } from "@tabler/icons-react";
 import SpecificListCard from "./SpecificListCard";
 import { AllAttendeeDetails } from "@/types/interview";
 
@@ -63,8 +63,43 @@ export const CustomTab = (props: { interviewID: string }) => {
     fetcher,
   );
 
+  interface DataObject {
+    areas_of_improvement: string;
+    culture_fit_score: number;
+    email: string;
+    id: string;
+    jd_cv_score: number;
+    parameter_scores: null | string[]; // Adjust 'any' to match the actual type of parameter_scores if known
+    question_score: number;
+    strength: string;
+    video_urls: null | any; // Adjust 'any' to match the actual type of video_urls if known
+  }
+
   if (isLoading) {
     return <FullScreenLoader />;
+  }
+
+  if (
+    data.data.map((obj: DataObject) => {
+      if (obj.parameter_scores == null) {
+        return true;
+      } else {
+        return false;
+      }
+    })
+  ) {
+    return (
+      <div className="w-full h-full flex items-center justify-center">
+        <div>
+          <div className="flex flex-col items-center  text-gray-500">
+            <Icon24Hours size={70} stroke={1.5} color="currentColor" />
+            <p className="text-5xl text-gray-500 font-semibold mt-3">
+              No Data Available For Existing Interviews <br />
+            </p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (error) {
