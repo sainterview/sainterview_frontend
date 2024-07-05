@@ -47,7 +47,7 @@ const Page = ({ params }: { params: { id: string } }) => {
     return <FullScreenLoader />;
   }
   if (error) {
-    return <div>error fetching interview scores</div>;
+    throw new Error("Error fetching data");
   }
 
   return (

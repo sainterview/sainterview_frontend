@@ -10,6 +10,20 @@ import { useData } from "@/context/CreateInterviewContext";
 
 type Props = {};
 
+interface AvatarInfo {
+  data: {
+    id: number;
+    name: string;
+    thumbnail: string;
+  }[];
+}
+
+interface AvatarMap {
+  id: number;
+  name: string;
+  thumbnail: string;
+}
+
 const ChooseAvatarModal = (props: Props) => {
   const { state, dispatch } = useData();
   const [selectedAvatar, setSelectedAvatar] = React.useState({
@@ -17,7 +31,10 @@ const ChooseAvatarModal = (props: Props) => {
     url: state.avatar.thumbnailUrl,
   });
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
-  const { data, error, isLoading } = useSWR(`${API_BASE_URL}/avatar`, fetcher);
+  const { data, error, isLoading } = useSWR<AvatarInfo>(
+    `${API_BASE_URL}/avatar`,
+    fetcher,
+  );
   console.log("avatar loaded", data?.data);
 
   React.useEffect(() => {
@@ -26,6 +43,10 @@ const ChooseAvatarModal = (props: Props) => {
       payload: { id: selectedAvatar.id, thumbnailUrl: selectedAvatar.url },
     });
   }, [selectedAvatar]);
+
+  if (error) {
+    throw new Error("Error fetching avatar data");
+  }
 
   if (isLoading || !data) {
     return (
@@ -107,7 +128,7 @@ const ChooseAvatarModal = (props: Props) => {
         Choose your avatar
       </h2>
       <div className="center flex-wrap gap-6 overflow-y-auto no-scrollbar px-11 max-w-screen-xl mx-auto">
-        {data.data.map((item: AvatarInfo) => (
+        {data?.data?.map((item: AvatarMap) => (
           <button
             onClick={() =>
               setSelectedAvatar({ id: item.id, url: item.thumbnail })

@@ -13,6 +13,14 @@ interface Attendee {
   email: string;
 }
 
+interface Interview {
+  data: {
+    id: string;
+    email: string;
+    status: string;
+  }[];
+}
+
 export default function AttendeeDetails({
   params,
 }: {
@@ -32,10 +40,16 @@ export default function AttendeeDetails({
     return axios.get(url, { headers }).then((res) => res.data);
   };
 
-  const { data, error, isValidating, mutate } = useSWR(
+  const { data, error, isValidating, mutate } = useSWR<Interview>(
     `${API_BASE_URL}/attendee?id=${params.id}`,
     fetcher,
   );
+
+  if (error) {
+    throw new Error("Error fetching attendee dat");
+  }
+
+  console.log(data, "attendee");
 
   useEffect(() => {
     if (data?.data) {

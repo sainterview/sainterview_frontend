@@ -66,12 +66,33 @@ export const CustomTab = (props: { interviewID: string }) => {
     fetcher,
   );
 
+  if (
+    data?.data.map((item) => {
+      item.jd_cv_score == 0 &&
+        item.culture_fit_score == 0 &&
+        item.question_score == 0;
+    })
+  ) {
+    return (
+      <div className="w-full h-full flex items-center justify-center">
+        <div>
+          <div className="flex flex-col items-center  text-gray-500">
+            <Icon24Hours size={70} stroke={1.5} color="currentColor" />
+            <p className="text-5xl text-gray-500 font-semibold mt-3">
+              No Data Available For Existing Interviews <br />
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (isLoading) {
     return <FullScreenLoader />;
   }
 
   if (error) {
-    return <>Error Fetching data</>;
+    throw new Error("Error fecthing interview scores");
   }
 
   return (

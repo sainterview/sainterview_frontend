@@ -10,8 +10,8 @@ import Link from "next/link";
 import axios from "axios";
 import { API_BASE_URL } from "@/utils/config";
 import useSWR from "swr";
-import { InterviewCard as InterviewCardType } from "@/types/interview";
 import Spinner from "@/components/custom/spinner";
+import { InterviewApiResponse, InterviewData } from "@/types/interview";
 
 type Props = {};
 const Page = (props: Props) => {
@@ -28,31 +28,36 @@ const Page = (props: Props) => {
     const res = await axios.get(url, { headers });
     return res.data;
   };
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading } = useSWR<InterviewApiResponse>(
     `${API_BASE_URL}/interview`,
     fetcher,
   );
+
+  console.log(data);
+
   if (isLoading) {
     return <Spinner h="full" w="full" />;
   }
 
   if (error) {
-    return <div>error Fetching Data</div>;
+    throw new Error("Error fetching interview data");
   }
 
   console.log(data);
 
-  if (!data.data) {
+  if (!data?.data) {
     return (
       <div className="w-full h-full flex items-center justify-center">
         <CreateInterviewCard />;
       </div>
     );
   }
+
+  // Render interview cards
   return (
     <div className="w-full flex flex-wrap p-5 gap-5 h-full">
-      {data.data.length > 0 ? (
-        data.data.map((interview: InterviewCardType) => (
+      {data?.data?.length > 0 ? (
+        data.data.map((interview: InterviewData) => (
           <InterviewCard {...interview} key={interview.id} />
         ))
       ) : (
@@ -85,17 +90,6 @@ function CreateInterviewCard() {
     </div>
   );
 }
-
-interface InterviewCardProps {
-  id: number;
-  label: string;
-  title: string;
-  description: string;
-  tags: Array<string>;
-  startDate: string;
-  endDate: string;
-  createdOn: string;
-}
 function InterviewCard({
   id,
   start_time,
@@ -106,7 +100,7 @@ function InterviewCard({
   parameters,
   job_role,
   status,
-}: InterviewCardType) {
+}: InterviewData) {
   return (
     <Link
       href={`${

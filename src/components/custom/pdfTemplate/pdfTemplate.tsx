@@ -1,3 +1,4 @@
+import { transformString } from "@/utils/textFormate";
 import pdfMake from "pdfmake/build/pdfmake";
 
 const PdfTemplate = (reportData: any) => {
@@ -68,11 +69,11 @@ const PdfTemplate = (reportData: any) => {
         style: "tableExample",
         table: {
           headerRows: 1,
-          widths: ["auto", "*", "auto", "*", "auto", "*"],
+          widths: ["*", "*", "*", "*", "*", "*"],
           body: [
             [
               ...reportData.parameter_scores.map((item: any) => ({
-                text: item.parameter,
+                text: transformString(item.parameter),
                 border: [true, true, true, true],
                 alignment: "center",
               })),
@@ -145,6 +146,10 @@ const PdfTemplate = (reportData: any) => {
       { text: "Areas of Improvement", style: "header" },
       "\n",
       { text: reportData.areas_of_improvement, style: "subheader" },
+      "\n\n",
+      { text: "Overall", style: "header" },
+      "\n",
+      { text: reportData.overall, style: "subheader" },
     ],
     styles: {
       header: {
@@ -157,7 +162,9 @@ const PdfTemplate = (reportData: any) => {
         alignment: "left",
       },
       tableExample: {
-        margin: [0, 5, 0, 15],
+        margin: [0, 5, 0, 5],
+        width: "100%",
+        fontSize: 10,
       },
     },
     // images: {
