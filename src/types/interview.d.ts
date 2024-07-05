@@ -33,11 +33,13 @@ export interface Tag {
 export interface SpecificAttendeeDetails {
   id: string;
   email: string;
+  name: string;
   culture_fit_score: number;
   jd_cv_score: number;
   question_score: number;
   parameter_scores: ParameterScore[];
   strength: string;
+  overall: string;
   areas_of_improvement: string;
   video_urls: string[];
 }

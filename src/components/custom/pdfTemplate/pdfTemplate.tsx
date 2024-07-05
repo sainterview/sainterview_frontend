@@ -1,7 +1,8 @@
+import { SpecificAttendeeDetails } from "@/types/interview";
 import { transformString } from "@/utils/textFormate";
 import pdfMake from "pdfmake/build/pdfmake";
 
-const PdfTemplate = (reportData: any) => {
+const PdfTemplate = (reportData: SpecificAttendeeDetails) => {
   const calculateTotalScore = (data: any) => {
     if (!data || data.length === 0) return 0;
 
@@ -27,6 +28,17 @@ const PdfTemplate = (reportData: any) => {
   };
   var docDefinition = {
     content: [
+      {
+        columns: [
+          {
+            text: `Name : ${reportData.name}`,
+            alignment: "left",
+            width: "100%",
+            style: "header",
+          },
+        ],
+      },
+      "\n",
       {
         columns: [
           {

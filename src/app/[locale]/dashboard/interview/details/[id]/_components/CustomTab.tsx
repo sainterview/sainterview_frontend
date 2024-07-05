@@ -8,6 +8,7 @@ import { API_BASE_URL } from "@/utils/config";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 import { Icon24Hours } from "@tabler/icons-react";
 import SpecificListCard from "./SpecificListCard";
+import { SpecificAttendeeDetails } from "@/types/interview";
 
 enum TabList {
   Overall = "Overall",
@@ -15,19 +16,6 @@ enum TabList {
   CultureFit = "Culture Fit",
   JDCVMatch = "JD/CV Match",
   CustomQuestions = "Custom Questions",
-}
-
-interface FilteredData {
-  areas_of_improvement: string;
-  culture_fit_score: number;
-  email: string;
-  id: string;
-  jd_cv_score: number;
-  overall: string;
-  parameter_scores: string[];
-  question_score: number;
-  strength: string;
-  video_urls: string[];
 }
 
 export const tabList = [
@@ -58,10 +46,11 @@ export const CustomTab = (props: { interviewID: string }) => {
     return res.data;
   };
 
-  const { data, error, isLoading } = useSWR<{ data: FilteredData[] }>(
-    `${API_BASE_URL}/interview/${props.interviewID}/score`,
-    fetcher,
-  );
+  const { data, error, isLoading } = useSWR<{
+    data: SpecificAttendeeDetails[];
+  }>(`${API_BASE_URL}/interview/${props.interviewID}/score`, fetcher);
+
+  console.log(data, "data");
 
   if (isLoading) {
     return <FullScreenLoader />;
