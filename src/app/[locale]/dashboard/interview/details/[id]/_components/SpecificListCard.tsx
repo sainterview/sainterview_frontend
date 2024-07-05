@@ -29,7 +29,7 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
       <div className="shadow-lg rounded-xl p-5 pr-0 flex items-center gap-5 w-full relative min-h-[250px]">
         <div className="flex  gap-2 items-center w-full">
           <div className="flex flex-col gap-2 items-center">
-            <h2 className="text-xl font-bold">{props.email}</h2>
+            <h2 className="text-xl font-bold">{props.name}</h2>
             <span>{props.id}</span>
             <div className="flex gap-2 flex-1">
               <CustomButton
