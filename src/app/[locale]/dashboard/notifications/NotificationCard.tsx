@@ -8,8 +8,6 @@ export default function NotificationCard({
   message,
   time,
 }: NotificationCardInterface) {
-  throw new Error();
-
   return (
     <div className="rounded-lg flex items-center justify-center flex-col max-h-32 min-h-fit shadow-md w-full px-5">
       <p className="text-2xl text-[#35373a] ml-2 w-full text-left h-28 flex items-center">

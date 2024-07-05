@@ -26,7 +26,6 @@ interface QuestionList {
   question: string;
   answer: string;
 }
-[];
 
 const Page = ({ params: { id } }: { params: { id: string } }) => {
   const storedData = sessionStorage.getItem("previewData") as any;

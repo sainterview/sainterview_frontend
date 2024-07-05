@@ -10,14 +10,6 @@ import { useData } from "@/context/CreateInterviewContext";
 
 type Props = {};
 
-interface AvatarInfo {
-  data: {
-    id: number;
-    name: string;
-    thumbnail: string;
-  }[];
-}
-
 interface AvatarMap {
   id: number;
   name: string;
@@ -31,7 +23,7 @@ const ChooseAvatarModal = (props: Props) => {
     url: state.avatar.thumbnailUrl,
   });
   const fetcher = (url: string) => axios.get(url).then((res) => res.data);
-  const { data, error, isLoading } = useSWR<AvatarInfo>(
+  const { data, error, isLoading } = useSWR<{ data: AvatarMap[] }>(
     `${API_BASE_URL}/avatar`,
     fetcher,
   );

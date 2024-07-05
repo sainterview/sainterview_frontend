@@ -11,14 +11,7 @@ import Spinner from "@/components/custom/spinner";
 interface Attendee {
   id: string;
   email: string;
-}
-
-interface Interview {
-  data: {
-    id: string;
-    email: string;
-    status: string;
-  }[];
+  status: string;
 }
 
 export default function AttendeeDetails({
@@ -40,7 +33,7 @@ export default function AttendeeDetails({
     return axios.get(url, { headers }).then((res) => res.data);
   };
 
-  const { data, error, isValidating, mutate } = useSWR<Interview>(
+  const { data, error, isValidating, mutate } = useSWR<{ data: Attendee[] }>(
     `${API_BASE_URL}/attendee?id=${params.id}`,
     fetcher,
   );

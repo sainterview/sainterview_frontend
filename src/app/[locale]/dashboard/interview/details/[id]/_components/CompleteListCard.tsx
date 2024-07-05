@@ -1,12 +1,7 @@
 "use client";
 import { IconFile, IconVideo } from "@tabler/icons-react";
-import React, { ReactNode, useRef, useState } from "react";
-import {
-  AllAttendeeDetails,
-  ParameterScore,
-  SpecificAttendeeDetails,
-  Tag,
-} from "@/types/interview";
+import React, { useState } from "react";
+import { ParameterScore, SpecificAttendeeDetails } from "@/types/interview";
 import Modal from "@/components/custom/modal";
 import { BiDownload } from "react-icons/bi";
 import Link from "next/link";

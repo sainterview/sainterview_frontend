@@ -6,9 +6,8 @@ import axios from "axios";
 import useSWR from "swr";
 import { API_BASE_URL } from "@/utils/config";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
-import { Icon24Hours, IconBellRinging } from "@tabler/icons-react";
+import { Icon24Hours } from "@tabler/icons-react";
 import SpecificListCard from "./SpecificListCard";
-import { AllAttendeeDetails } from "@/types/interview";
 
 enum TabList {
   Overall = "Overall",
@@ -18,19 +17,17 @@ enum TabList {
   CustomQuestions = "Custom Questions",
 }
 
-interface InterviewScore {
-  data: {
-    areas_of_improvement: string;
-    culture_fit_score: number;
-    email: string;
-    id: string;
-    jd_cv_score: number;
-    overall: string;
-    parameter_scores: string[];
-    question_score: number;
-    strength: string;
-    video_urls: string[];
-  }[];
+interface FilteredData {
+  areas_of_improvement: string;
+  culture_fit_score: number;
+  email: string;
+  id: string;
+  jd_cv_score: number;
+  overall: string;
+  parameter_scores: string[];
+  question_score: number;
+  strength: string;
+  video_urls: string[];
 }
 
 export const tabList = [
@@ -61,31 +58,10 @@ export const CustomTab = (props: { interviewID: string }) => {
     return res.data;
   };
 
-  const { data, error, isLoading } = useSWR<InterviewScore>(
+  const { data, error, isLoading } = useSWR<{ data: FilteredData[] }>(
     `${API_BASE_URL}/interview/${props.interviewID}/score`,
     fetcher,
   );
-
-  if (
-    data?.data.map((item) => {
-      item.jd_cv_score == 0 &&
-        item.culture_fit_score == 0 &&
-        item.question_score == 0;
-    })
-  ) {
-    return (
-      <div className="w-full h-full flex items-center justify-center">
-        <div>
-          <div className="flex flex-col items-center  text-gray-500">
-            <Icon24Hours size={70} stroke={1.5} color="currentColor" />
-            <p className="text-5xl text-gray-500 font-semibold mt-3">
-              No Data Available For Existing Interviews <br />
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   if (isLoading) {
     return <FullScreenLoader />;
@@ -95,9 +71,18 @@ export const CustomTab = (props: { interviewID: string }) => {
     throw new Error("Error fecthing interview scores");
   }
 
+  const filteredData = data?.data?.filter(
+    (item: any) =>
+      item.jd_cv_score > 0 ||
+      item.culture_fit_score > 0 ||
+      item.question_score > 0,
+  )!;
+
+  const filteredResult = filteredData.length > 0 ? filteredData : null;
+
   return (
     <>
-      {data?.data ? (
+      {filteredResult ? (
         <div className="p-10">
           <div className="flex items-center justify-evenly gap-5 px-5 w-full">
             {tabList?.map(({ color, name }) => (
@@ -114,12 +99,12 @@ export const CustomTab = (props: { interviewID: string }) => {
           </div>
           <div className="flex-1 flex flex-col gap-10 overflow-auto p-3 mt-8">
             {activeTab !== "Overall"
-              ? data.data.map((item: any, index: number) => (
+              ? filteredData?.map((item: any, index: number) => (
                   <div key={index}>
                     <SpecificListCard {...item} />
                   </div>
                 ))
-              : data.data.map((item: any, index: number) => (
+              : filteredData?.map((item: any, index: number) => (
                   <div key={index} className="center flex-col gap-5 w-full">
                     <CompleteListCard {...item} />
                   </div>
