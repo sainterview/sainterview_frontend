@@ -18,6 +18,21 @@ enum TabList {
   CustomQuestions = "Custom Questions",
 }
 
+interface InterviewScore {
+  data: {
+    areas_of_improvement: string;
+    culture_fit_score: number;
+    email: string;
+    id: string;
+    jd_cv_score: number;
+    overall: string;
+    parameter_scores: string[];
+    question_score: number;
+    strength: string;
+    video_urls: string[];
+  }[];
+}
+
 export const tabList = [
   {
     name: TabList.Overall,
@@ -46,52 +61,14 @@ export const CustomTab = (props: { interviewID: string }) => {
     return res.data;
   };
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading } = useSWR<InterviewScore>(
     `${API_BASE_URL}/interview/${props.interviewID}/score`,
     fetcher,
   );
 
-  interface DataObject {
-    areas_of_improvement: string;
-    culture_fit_score: number;
-    email: string;
-    id: string;
-    jd_cv_score: number;
-    parameter_scores: null | string[];
-    question_score: number;
-    strength: string;
-    video_urls: null | any;
-  }
-
   if (isLoading) {
     return <FullScreenLoader />;
   }
-
-  console.log("Data From LOader");
-  console.log(data);
-
-  // if (
-  //   data.data.map((obj: DataObject) => {
-  //     if (obj.parameter_scores == null || obj.video_urls == null) {
-  //       return true;
-  //     } else {
-  //       return false;
-  //     }
-  //   })
-  // ) {
-  //   return (
-  //     <div className="w-full h-full flex items-center justify-center">
-  //       <div>
-  //         <div className="flex flex-col items-center  text-gray-500">
-  //           <Icon24Hours size={70} stroke={1.5} color="currentColor" />
-  //           <p className="text-5xl text-gray-500 font-semibold mt-3">
-  //             No Data Available For Existing Interviews <br />
-  //           </p>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   );
-  // }
 
   if (error) {
     return <>Error Fetching data</>;
@@ -99,7 +76,7 @@ export const CustomTab = (props: { interviewID: string }) => {
 
   return (
     <>
-      {data.data ? (
+      {data?.data ? (
         <div className="p-10">
           <div className="flex items-center justify-evenly gap-5 px-5 w-full">
             {tabList?.map(({ color, name }) => (

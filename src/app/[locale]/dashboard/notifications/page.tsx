@@ -40,7 +40,6 @@ export default function Notifications() {
   if (isLoading) {
     return <Spinner h="full" w="full" />;
   }
-
   if (error) {
     return <div>error Fetching Data</div>;
   }

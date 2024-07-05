@@ -8,12 +8,7 @@ import Spinner from "@/components/custom/spinner";
 import Switch from "@/components/custom/switch";
 import { useData } from "@/context/CreateInterviewContext";
 import { API_BASE_URL } from "@/utils/config";
-import {
-  IconArrowNarrowLeft,
-  IconArrowNarrowRight,
-  IconEdit,
-  IconTrash,
-} from "@tabler/icons-react";
+import { IconTrash } from "@tabler/icons-react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
@@ -25,6 +20,7 @@ import { create } from "domain";
 import { PreviewDataType } from "@/types/interview";
 import { formatDate, formatDateToHHMM } from "@/utils/dateTime";
 import { transformString } from "@/utils/textFormate";
+import Preview from "@/components/custom/pdfTemplate/preview";
 
 interface QuestionList {
   question: string;
@@ -283,6 +279,18 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
           >
             <IconTrash />
             Delete
+          </button>
+          <button
+            className="flex gap-2 min-w-fit border-[1px] border-black py-2 px-4 rounded-lg font-semibold"
+            onClick={() =>
+              Preview({
+                previewData: interviewData,
+                customQuestions: extraQuestions,
+                aiQuestions: generatedQuestions,
+              })
+            }
+          >
+            Save draft
           </button>
           <button
             onClick={createInterview}

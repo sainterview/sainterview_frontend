@@ -9,11 +9,22 @@ import useSWR from "swr";
 import FullScreenLoader from "@/components/custom/loaders/FullScreenLoader";
 import Link from "next/link";
 
-type Props = {
-  params: { id: string };
-};
-
 const Page = ({ params }: { params: { id: string } }) => {
+  interface InterviewScore {
+    data: {
+      areas_of_improvement: string;
+      culture_fit_score: number;
+      email: string;
+      id: string;
+      jd_cv_score: number;
+      overall: string;
+      parameter_scores: string[];
+      question_score: number;
+      strength: string;
+      video_urls: string[];
+    }[];
+  }
+
   const fetcher = async (url: string) => {
     const token = localStorage.getItem("jwtToken");
     const headers = token
@@ -27,7 +38,7 @@ const Page = ({ params }: { params: { id: string } }) => {
     const res = await axios.get(url, { headers });
     return res.data;
   };
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading } = useSWR<InterviewScore>(
     `${API_BASE_URL}/interview/${params.id}/score`,
     fetcher,
   );
@@ -58,7 +69,7 @@ const Page = ({ params }: { params: { id: string } }) => {
         <div className="mr-10">
           <StatsCard
             title="Job Interview"
-            value={data.data?.length ? data.data.length : "0"}
+            value={data?.data?.length ? data.data.length : 0}
             label="attendees"
           />
         </div>

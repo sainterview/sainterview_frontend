@@ -58,6 +58,9 @@ export default function PhotoModal({
         ) {
           toast.error("Required fields missing");
           return "/dashboard/popups/basic-interview-details";
+        } else if (state.basicDetails.parameters.length < 5) {
+          toast.error("Please Select atleast 5 parameters");
+          return "/dashboard/popups/basic-interview-details";
         } else {
           return "/dashboard/popups/add-custom-questions";
         }

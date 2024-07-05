@@ -68,7 +68,7 @@ const PdfTemplate = (reportData: any) => {
         style: "tableExample",
         table: {
           headerRows: 1,
-          widths: ["auto", "*", "auto", "*", "auto"],
+          widths: ["auto", "*", "auto", "*", "auto", "*"],
           body: [
             [
               ...reportData.parameter_scores.map((item: any) => ({
