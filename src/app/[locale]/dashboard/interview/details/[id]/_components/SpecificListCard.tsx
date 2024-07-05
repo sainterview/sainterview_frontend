@@ -19,8 +19,9 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
     let totalScore = 0;
     for (const score of parameterScores) {
       totalScore += score.score;
+      return parseFloat((totalScore / parameterScores.length).toFixed(1));
     }
-    return totalScore / 5;
+    return 0;
   }
   const [isModalOpen, setIsModalOpen] = useState(false);
   return (

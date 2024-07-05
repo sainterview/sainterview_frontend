@@ -29,9 +29,11 @@ export default function CompleteListCard(props: SpecificAttendeeDetails) {
       candidate.question_score;
     let count = 3;
 
-    for (const score of candidate.parameter_scores) {
-      totalScore += score.score;
-      count++;
+    if (candidate.parameter_scores) {
+      for (const score of candidate.parameter_scores) {
+        totalScore += score.score;
+        count++;
+      }
     }
 
     const averageScore = totalScore / count;
@@ -40,10 +42,13 @@ export default function CompleteListCard(props: SpecificAttendeeDetails) {
 
   function calculateParameterScore(parameterScores: ParameterScore[]): number {
     let totalScore = 0;
-    for (const score of parameterScores) {
-      totalScore += score.score;
+    if (parameterScores != null) {
+      for (const score of parameterScores) {
+        totalScore += score.score;
+      }
+      return parseFloat((totalScore / parameterScores.length).toFixed(1));
     }
-    return totalScore / 5;
+    return 0;
   }
   const tabscores = [
     { name: "Parameters", value: props.parameter_scores, color: "pink" },
