@@ -46,7 +46,7 @@ const initialInterviewState: CreateInterviewType = {
     department: "sales",
     jobRole: "",
     designation: "",
-    mode: "case-study",
+    mode: "Case Study",
     ratingScale: "1-5",
     jobLevel: "entry-level",
     jobType: "full-time",

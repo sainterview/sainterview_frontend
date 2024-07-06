@@ -179,28 +179,31 @@ const BasicDetailsModal = (props: Props) => {
             <div className="flex">
               <ToggleButton
                 label="General Q&A"
-                value="general"
-                checked={data.mode === "general"}
+                value="Question"
+                checked={data.mode === "Question"}
                 onChange={(value, checked) =>
-                  handleInterviewModeChange("general")
+                  handleInterviewModeChange("Question")
                 }
                 labelPosition="left"
               />
 
               <ToggleButton
                 label="Case Study"
-                value="case-study"
-                checked={data.mode === "case-study"}
+                value="Case Study"
+                checked={data.mode === "Case Study"}
                 onChange={(value, checked) =>
-                  handleInterviewModeChange("case-study")
+                  handleInterviewModeChange("Case Study")
                 }
                 labelPosition="left"
               />
+
               <ToggleButton
                 label="Both"
-                value="case-study"
-                checked={dummy}
-                onChange={(value, checked) => setDummy(!dummy)}
+                value="Questions and Case Study"
+                checked={data.mode === "Questions and Case Study"}
+                onChange={(value, checked) =>
+                  handleInterviewModeChange("Questions and Case Study")
+                }
                 labelPosition="left"
               />
             </div>

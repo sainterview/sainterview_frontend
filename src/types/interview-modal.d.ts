@@ -5,7 +5,7 @@ export type CreateInterviewType = {
     department: string;
     jobRole: string;
     designation: string;
-    mode: "general" | "case-study";
+    mode: "Question" | "Case Study" | "Questions and Case Study";
     ratingScale?: "1-5" | "1-10" | "1-100";
     jobLevel:
       | "entry-level"

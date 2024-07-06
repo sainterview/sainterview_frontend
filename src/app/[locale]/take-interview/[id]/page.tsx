@@ -297,7 +297,6 @@ const Page = (props: any) => {
           })
           .then((data) => {
             if (data.status === 200) {
-              // stopSpeechRecognition();
               setIsMuted(true);
               setRecognizedSpeech("");
               console.log("Audio uploaded successfully");
@@ -323,7 +322,6 @@ const Page = (props: any) => {
                   "audio to be played",
                 );
                 startRecording();
-                // startSpeechRecognition();
               }
             } else {
               toast.error(

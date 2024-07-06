@@ -116,7 +116,7 @@ export default function AttendeeDetails({
                 </th>
                 <th
                   scope="col"
-                  className="px-4 text-center my-2 col-span-3 text-gray-700 text-xl font-medium"
+                  className="px-4 text-center my-2 col-span-1 text-gray-700 text-xl font-medium"
                 >
                   Id
                 </th>
@@ -125,6 +125,12 @@ export default function AttendeeDetails({
                   className="px-4 text-center my-2 col-span-5 text-gray-700 text-xl font-medium"
                 >
                   Email
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 text-center my-2 col-span-2 text-gray-700 text-xl font-medium"
+                >
+                  Status
                 </th>
                 <th scope="col" className="relative py-3.5 px-4 col-span-1">
                   <span className="my-2 text-gray-700 text-xl font-medium sr-only">
@@ -139,11 +145,15 @@ export default function AttendeeDetails({
                   <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-1 center">
                     {index + 1}
                   </td>
-                  <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-3">
+                  <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-1">
                     {item.id}
                   </td>
+
                   <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-5">
                     {item.email}
+                  </td>
+                  <td className="px-4 py-4 text-xl text-gray-500 text-center whitespace-nowrap col-span-2">
+                    {item.status}
                   </td>
                   <td className="px-4 py-4 text-sm whitespace-nowrap col-span-1 center">
                     <div className="flex items-center gap-x-6">
