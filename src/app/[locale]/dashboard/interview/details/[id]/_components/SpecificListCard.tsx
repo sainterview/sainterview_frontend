@@ -61,7 +61,7 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
               ?.sort((a, b) => a.parameter.localeCompare(b.parameter))
               .map((tag, index) => (
                 <div
-                  className={`center rounded-full px-4 py-1 text-xl text-${tailwindColors[index]} w-fit border-[1px] border-${tailwindColors[index]}`}
+                  className={`center rounded-full px-4 py-1 text-xl text-${tailwindColors[index]} font-black w-fit border-[1px] border-${tailwindColors[index]}`}
                   key={tag.parameter}
                 >
                   <span className="mr-2 min-w-fit">{tag.parameter}</span>
