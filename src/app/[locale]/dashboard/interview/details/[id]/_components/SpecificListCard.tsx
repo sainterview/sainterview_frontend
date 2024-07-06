@@ -14,14 +14,26 @@ interface CustomButtonProps {
   onClick?: () => void;
 }
 
+const tailwindColors = [
+  "red-500",
+  "blue-500",
+  "green-500",
+  "yellow-500",
+  "purple-500",
+  "pink-500",
+  "orange-500",
+  "teal-500",
+  "indigo-500",
+  "gray-500",
+];
+
 export default function SpecificListCard(props: SpecificAttendeeDetails) {
   function calculateTotalScore(parameterScores: ParameterScore[]): number {
     let totalScore = 0;
     for (const score of parameterScores) {
       totalScore += score.score;
-      return parseFloat((totalScore / parameterScores.length).toFixed(1));
     }
-    return 0;
+    return parseFloat((totalScore / parameterScores.length).toFixed(1));
   }
   const [isModalOpen, setIsModalOpen] = useState(false);
   return (
@@ -45,15 +57,17 @@ export default function SpecificListCard(props: SpecificAttendeeDetails) {
             </div>
           </div>
           <div className="flex-1 gap-5 items-center flex justify-center flex-wrap">
-            {props.parameter_scores?.map((tag) => (
-              <div
-                className="center rounded-full px-4 py-1 text-green w-fit border-[1px] border-"
-                key={tag.parameter}
-              >
-                <span className="mr-2 min-w-fit">{tag.parameter}</span>
-                <span className="text-lg font-semibold">{tag.score}</span>
-              </div>
-            ))}
+            {props.parameter_scores
+              ?.sort((a, b) => a.parameter.localeCompare(b.parameter))
+              .map((tag, index) => (
+                <div
+                  className={`center rounded-full px-4 py-1 text-xl text-${tailwindColors[index]} w-fit border-[1px] border-${tailwindColors[index]}`}
+                  key={tag.parameter}
+                >
+                  <span className="mr-2 min-w-fit">{tag.parameter}</span>
+                  <span className=" font-semibold">{tag.score}</span>
+                </div>
+              ))}
           </div>
         </div>
         <div

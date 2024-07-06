@@ -49,7 +49,7 @@ export default function CompleteListCard(props: SpecificAttendeeDetails) {
     { name: "Parameters", value: props.parameter_scores, color: "pink" },
     { name: "Culture Fit", value: props.culture_fit_score, color: "purple" },
     { name: "JD/CV Match", value: props.jd_cv_score, color: "green" },
-    { name: "Custom Questions", value: props.question_score, color: "purple" },
+    { name: "Custom Questions", value: props.question_score, color: "orange" },
   ];
 
   return (

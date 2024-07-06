@@ -21,11 +21,11 @@ enum TabList {
 export const tabList = [
   {
     name: TabList.Overall,
-    color: "gray",
+    color: "black/50",
   },
   {
     name: TabList.Parameters,
-    color: "green",
+    color: "black/50",
   },
 ];
 
@@ -73,12 +73,12 @@ export const CustomTab = (props: { interviewID: string }) => {
     <>
       {filteredResult ? (
         <div className="p-10">
-          <div className="flex items-center justify-evenly gap-5 px-5 w-full">
+          <div className="flex items-center justify-evenly gap-5 px-5 w-full ">
             {tabList?.map(({ color, name }) => (
               <button
                 key={color + name}
-                className={`p-3 bg-${color}-100 text-${color}-600 rounded-t-lg font-[600] min-w-[50px] w-[30%] min-h-[70px] text-xl ${
-                  activeTab === name && `scale-125`
+                className={`p-3 bg-${color} text-white rounded-t-lg font-[600] min-w-[50px] w-[30%] min-h-[70px] text-xl ${
+                  activeTab === name && `scale-105 font-black bg-black/80 `
                 }`}
                 onClick={() => setActiveTab(name)}
               >
