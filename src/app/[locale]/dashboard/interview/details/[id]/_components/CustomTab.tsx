@@ -77,7 +77,7 @@ export const CustomTab = (props: { interviewID: string }) => {
             {tabList?.map(({ color, name }) => (
               <button
                 key={color + name}
-                className={`p-3 bg-${color} text-white rounded-t-lg font-[600] min-w-[50px] w-[30%] min-h-[70px] text-xl ${
+                className={`p-3 bg-${color} text-white rounded-t-lg font-[600] min-w-[50px] w-[30%] min-h-[70px] text-2xl ${
                   activeTab === name && `scale-105 font-black bg-black/80 `
                 }`}
                 onClick={() => setActiveTab(name)}
