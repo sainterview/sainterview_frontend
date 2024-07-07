@@ -27,7 +27,7 @@ type Props = {
 
 const Page = (props: any) => {
   const params = useSearchParams();
-  const companyLogo = params.get("company_logo");
+  // const companyLogo = params.get("company_logo");
   const pathname = usePathname();
   const segments = pathname.split("/");
   const { logout } = useAuth();
@@ -513,8 +513,8 @@ const Page = (props: any) => {
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
             <div className="w-[200px] relative overflow-">
-              {data?.data.profile_pic ? (
-                <Image src={data.data.profile_pic} alt="company logo" />
+              {data?.data?.company_profile ? (
+                <Image src={data.data.company_profile} alt="company logo" />
               ) : (
                 <div className="text-white">No Logo</div>
               )}
