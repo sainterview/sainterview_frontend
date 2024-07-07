@@ -1,5 +1,6 @@
 import { PreviewDataType } from "@/types/interview";
 import { formatDate, formatDateToHHMM } from "@/utils/dateTime";
+import { transformString } from "@/utils/textFormate";
 import pdfMake from "pdfmake/build/pdfmake";
 
 interface PreviewPDF {
@@ -90,32 +91,32 @@ const Preview = ({ previewData, customQuestions, aiQuestions }: PreviewPDF) => {
             ],
             [
               {
-                text: previewData.industry,
+                text: transformString(previewData.industry),
                 border: [true, true, true, true],
                 alignment: "center",
               },
               {
-                text: previewData.department,
+                text: transformString(previewData.department),
                 border: [true, true, true, true],
                 alignment: "center",
               },
               {
-                text: previewData.designation,
+                text: transformString(previewData.designation),
                 border: [true, true, true, true],
                 alignment: "center",
               },
               {
-                text: previewData.job_role,
+                text: transformString(previewData.job_role),
                 border: [true, true, true, true],
                 alignment: "center",
               },
               {
-                text: previewData.mode,
+                text: transformString(previewData.mode),
                 border: [true, true, true, true],
                 alignment: "center",
               },
               {
-                text: previewData.rating_scale,
+                text: transformString(previewData.rating_scale),
                 border: [true, true, true, true],
                 alignment: "center",
               },
@@ -253,7 +254,7 @@ const Preview = ({ previewData, customQuestions, aiQuestions }: PreviewPDF) => {
                 alignment: "center",
               },
               {
-                text: item, // Assuming 'item' is an object with 'email' property
+                text: item,
                 border: [true, true, true, true],
                 alignment: "center",
               },

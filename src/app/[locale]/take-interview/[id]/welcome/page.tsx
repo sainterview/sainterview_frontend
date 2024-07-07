@@ -66,6 +66,8 @@ const Page = (props: Props) => {
   if (interviewIsLoading) return <FullScreenLoader />;
   if (interviewError) return <div>Error fetching CV Details</div>;
 
+  console.log(interviewData);
+
   return (
     <div className="bg-[#F2F4F8] 2xl:h-screen h-full p-11">
       {countDown && (
@@ -82,7 +84,13 @@ const Page = (props: Props) => {
 
       <div className="flex justify-center items-center">
         {interviewData?.data?.company_profile ? (
-          <Image src={interviewData.data.company_profile} alt="company logo" />
+          <Image
+            src={interviewData.data.company_profile}
+            alt="company logo"
+            width={200}
+            height={200}
+            className="bg-white"
+          />
         ) : (
           <div>No Logo</div>
         )}
@@ -100,6 +108,7 @@ const Page = (props: Props) => {
           You have been invited to taken an interview for the
           <span> {interviewData?.data?.designation}</span> at the
           <span className="capitalize">
+            &nbsp;
             {interviewData?.data?.company_name
               ? interviewData?.data?.company_name
               : " Company"}
