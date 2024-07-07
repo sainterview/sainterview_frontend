@@ -56,9 +56,9 @@ export default function Subscription() {
       setIsUploading(true);
       const formData = new FormData();
       if (selectedFile) {
-        formData.append("profile_pic", selectedFile);
+        formData.append("image", selectedFile);
       }
-      await axios.post(`${API_BASE_URL}/organization/profile`, formData, {
+      await axios.post(`${API_BASE_URL}/organization/profile_pic`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${localStorage.getItem("jwtToken")}`,
@@ -103,7 +103,7 @@ export default function Subscription() {
             {data.data.name}
           </h4>
           <div className="w-full flex justify-center items-center space-x-2">
-            <input type="file" onChange={handleFileChange} />
+            <input type="file" onChange={handleFileChange} accept="image/*" />
             <button
               className="my-5 border border-black/60 px-4 py-2 mx-auto rounded-2xl hover:bg-gray-200"
               onClick={handleSave}
