@@ -11,7 +11,6 @@ import Spinner from "@/components/custom/spinner";
 
 export default function Subscription() {
   const [firstName, setFirstName] = useState("");
-  const [mobileNumber, setMobileNumber] = useState("");
   const [password, setPassword] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [profilePicUrl, setProfilePicUrl] = useState("");
