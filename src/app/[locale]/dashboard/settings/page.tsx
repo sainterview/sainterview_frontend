@@ -119,18 +119,11 @@ export default function Subscription() {
         </h2>
         <div className="grid grid-col-1 lg:grid-cols-2 px-6 gap-6">
           <InputField
-            label="First Name"
-            id="first_name"
+            label="Organization Name"
+            id="organizationName"
             type="text"
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-          />
-          <InputField
-            label="Mobile Number"
-            id="mobile_number"
-            type="text"
-            value={mobileNumber}
-            onChange={(e) => setMobileNumber(e.target.value)}
           />
           <InputField
             label="Password"
@@ -138,6 +131,7 @@ export default function Subscription() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            disabled
           />
         </div>
         <div className="w-full flex justify-center items-center space-x-2 align-end">
