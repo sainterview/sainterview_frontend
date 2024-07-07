@@ -92,7 +92,7 @@ export default function Subscription() {
               }
               layout="fill"
               alt="profile Pic"
-              className="object-cover object-center rounded-full"
+              className="object-fit object-center rounded-full"
             />
           </div>
           <h3 className="font-semibold text-gray-500 text-wrap w-full text-lg md:text-xl lg:text-3xl xl:text-2xl text-center my-3">
