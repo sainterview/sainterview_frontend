@@ -11,7 +11,9 @@ import { HiUserGroup } from "react-icons/hi";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
-type Props = {};
+type Props = {
+  button: () => void;
+};
 
 const SignupForm = (props: Props) => {
   const [UserName, setUserName] = useState("");
@@ -97,7 +99,7 @@ const SignupForm = (props: Props) => {
       }));
       return;
     }
-    signup(UserName, password, email, selectedOption);
+    props.button();
   }
 
   useEffect(() => {

@@ -39,9 +39,6 @@ const Page = (props: Props) => {
     error: interviewError,
     isLoading: interviewIsLoading,
   } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
-
-  console.log(interviewData);
-
   useEffect(() => {
     if (!localStorage.getItem("attendeeToken")) {
       router.push(`/take-interview/${id}/verify`);
@@ -84,15 +81,29 @@ const Page = (props: Props) => {
       )}
 
       <div className="flex justify-center items-center">
-        <Image src={altimg} width={200} height={200} alt="Company Logo" />
+        {interviewData?.data?.company_profile ? (
+          <Image src={interviewData.data.company_profile} alt="company logo" />
+        ) : (
+          <div>No Logo</div>
+        )}
       </div>
       <div className="flex  flex-col justify-center items-center mt-11">
         <p className="text-3xl font-bold text-[#232323]">
-          Amazon has selected you for an interview
+          <span className="capitalize">
+            {interviewData?.data?.company_name
+              ? interviewData?.data?.company_name
+              : " Company"}
+          </span>{" "}
+          has selected you for an interview
         </p>
         <p className="mt-8 text-xl text-gray-600">
-          You have been invited to taken an interview for the Web developer
-          position at the Amazon
+          You have been invited to taken an interview for the
+          <span> {interviewData?.data?.designation}</span> at the
+          <span className="capitalize">
+            {interviewData?.data?.company_name
+              ? interviewData?.data?.company_name
+              : " Company"}
+          </span>{" "}
         </p>
       </div>
       <div className="grid grid-cols-2 max-w-screen-xl mx-auto px-11 mt-10">
