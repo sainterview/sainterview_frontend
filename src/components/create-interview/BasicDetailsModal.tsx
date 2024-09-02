@@ -9,12 +9,29 @@ import { CreateInterviewType } from "@/types/interview-modal";
 import Switch from "@/components/custom/switch";
 import RadioButton from "@/components/custom/radioButton";
 import { useRouter } from "next/navigation";
+import { BiPlus } from "react-icons/bi";
 
 type Props = {};
 
 const BasicDetailsModal = (props: Props) => {
   const { state, dispatch } = useData();
   const [data, setData] = React.useState(state.basicDetails);
+  const [customPara, setCustomPara] = React.useState<boolean>();
+  const [inputvalue, setInputvalue] = useState<string>("");
+  const [parameters, setParameter] = useState<string[]>([
+    "Communication",
+    "Interpersonal Skills",
+    "Leadership",
+    "Teamwork",
+    "Emotional Intelligence",
+    "Experience",
+    "Technical Skills",
+    "Time Management",
+    "Crisis Management",
+    "Problem Solving",
+    "Decision Making",
+    "Adaptability",
+  ]);
 
   const router = useRouter();
   const handleBack = () => router.back();
@@ -57,20 +74,21 @@ const BasicDetailsModal = (props: Props) => {
     }
   }
 
-  const dummyParameters = [
-    "Communication",
-    "Interpersonal Skills",
-    "Leadership",
-    "Teamwork",
-    "Emotional Intelligence",
-    "Experience",
-    "Technical Skills",
-    "Time Management",
-    "Crisis Management",
-    "Problem Solving",
-    "Decision Making",
-    "Adaptability",
-  ];
+  const handleCustomInput = (parameter: string) => {
+    if (parameter != "" && !data.parameters.includes(parameter)) {
+      setData({
+        ...data,
+        parameters: [...data.parameters, parameter],
+      });
+      setInputvalue("");
+      setParameter((prev) => [...prev, parameter]);
+    } else if (parameter && data.parameters.includes(parameter)) {
+      setData({
+        ...data,
+        parameters: data.parameters.filter((p) => p !== parameter),
+      });
+    }
+  };
 
   const industry_choice = [
     { value: "technology", label: "Technology" },
@@ -274,10 +292,10 @@ const BasicDetailsModal = (props: Props) => {
               <span className="text-red-500 text-2xl">&#42;</span>
             </h3>
             <div className="flex flex-wrap gap-2">
-              {dummyParameters.map((parameter) => (
+              {parameters.map((parameter) => (
                 <button
                   key={parameter}
-                  className={`py-2 px-3 text-center border border-gray-500 rounded-full ${
+                  className={`py-2 px-3 text-center border border-gray-500 rounded-full capitalize ${
                     data.parameters.includes(parameter)
                       ? "text-white bg-[#4E5359]"
                       : "text-gray-500"
@@ -287,6 +305,28 @@ const BasicDetailsModal = (props: Props) => {
                   {parameter}
                 </button>
               ))}
+
+              <button
+                className="py-2 px-3 text-center border border-gray-500 rounded-full text-white bg-black"
+                onClick={() => setCustomPara(!customPara)}
+              >
+                Custom Parameter
+              </button>
+              {customPara ? (
+                <div className="flex items-center justify-center gap-2 w-full my-5">
+                  <input
+                    className="border border-black/10 rounded-md p-2 text-black w-full focus:outline-none focus:gray-gray-500 focus:ring focus:ring-gray-200 flex-1"
+                    value={inputvalue}
+                    onChange={(e) => setInputvalue(e.target.value)}
+                  />
+                  <button
+                    className="min-w-fit p-2 text-center border border-gray-500 rounded-full text-white bg-black"
+                    onClick={() => handleCustomInput(inputvalue)}
+                  >
+                    <BiPlus />
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
