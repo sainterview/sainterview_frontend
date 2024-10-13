@@ -182,8 +182,8 @@ export default function Home() {
             </Link>
           </div>
           <div className="flex items-center flex-col sm:flex-row justify-between text-base sm:text-lg md:text-xl lg:text-2xl  w-full">
-            <span>support@sainterview,com</span>
-            <span>Phone: +91 73568 11899</span>
+            <span>clientcare@sainterview.com</span>
+            <span>Phone:  +91 22 3596 1282 </span>
           </div>
           <div className="text-base sm:text-lg md:text-xl lg:text-2xl capitalize">
             2024 All Rights Reserved
