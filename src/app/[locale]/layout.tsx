@@ -8,8 +8,8 @@ export default function RootLayout({
   return (
     <main className="relative h-screen bg-gray-100">
       {/* Modal Overlay */}
-      <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-        {/* Modal */}
+      {/* <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+        
         <div className="bg-white px-8 py-6 rounded-2xl shadow-lg text-center max-w-sm w-full">
           <h2 className="text-xl font-semibold mb-4 text-black">
             System Under Maintenance
@@ -27,7 +27,7 @@ export default function RootLayout({
             Close
           </button>
         </div>
-      </div>
+      </div> */}
 
       {/* Page Content */}
       <div>{children}</div>
