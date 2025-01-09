@@ -23,10 +23,7 @@ export default function RootLayout({
               support@sainterview.in
             </a>
           </p>
-          <button
-            onClick={() => console.log("Close modal functionality here")}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-          >
+          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
             Close
           </button>
         </div>
