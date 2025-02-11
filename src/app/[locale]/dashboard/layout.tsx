@@ -5,6 +5,7 @@ import InnerTopBar from "@/components/navigation/InnerTopBar";
 import SideBar from "@/components/navigation/SideBar";
 import { useAuth } from "@/context/AuthContext";
 import { DataProvider } from "@/context/CreateInterviewContext";
+import LogRocket from "logrocket";
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -16,6 +17,7 @@ export default function RootLayout(props: any) {
   useEffect(() => {
     verifyToken();
   }, [pathname]);
+  LogRocket.init("ehjp5b/sainterview");
   return (
     <main className="flex">
       <ScreenModal />
