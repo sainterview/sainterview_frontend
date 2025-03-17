@@ -8,6 +8,7 @@ import Image from "next/image";
 import { IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
 import NavbarLoader from "../custom/loaders/NavbarLoader";
+import LogRocket from "logrocket";
 
 type Props = {};
 
@@ -38,6 +39,14 @@ const InnerTopBar = (props: Props) => {
   // if (error) {
   //   return <div>error Fetching Data</div>;
   // }
+  if (data.data.email) {
+    LogRocket.identify(data?.data?.email ?? "email", {
+      name: data?.data?.name ?? "username",
+      email: data?.data?.email ?? "email",
+      subscriptionType: "pro",
+    });
+  }
+
   return (
     <div className="flex justify-between items-center">
       <div className="flex-1">
