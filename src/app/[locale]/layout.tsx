@@ -1,5 +1,9 @@
 import "../globals.css";
 
+import LogRocket from "logrocket";
+
+LogRocket.init("ehjp5b/sainterview");
+
 export default function RootLayout({
   children,
 }: {

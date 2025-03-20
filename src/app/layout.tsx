@@ -3,7 +3,6 @@ import { NotificationProvider } from "@/context/NotificationContext";
 import type { Metadata } from "next";
 import { Urbanist } from "next/font/google";
 import { Toaster } from "react-hot-toast";
-import LogRocket from "logrocket";
 
 const urbanist = Urbanist({ subsets: ["latin-ext"] });
 
@@ -16,7 +15,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  LogRocket.init("ehjp5b/sainterview");
   return (
     <html lang="en" className="bg-[#121619] noscrollbar">
       <head>
