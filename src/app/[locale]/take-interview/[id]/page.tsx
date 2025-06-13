@@ -1,25 +1,25 @@
 "use client";
-import React, { useCallback, useEffect, useRef } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
 import logo from "@/assets/logos/logo.png";
+import ChatSection from "@/components/interviewe/ChatSection";
+import CountdownTimer from "@/components/interviewe/CountDownTimer";
+import { useAuth } from "@/context/AuthContext";
+import { API_BASE_URL } from "@/utils/config";
 import {
+  IconClock,
+  IconDotsVertical,
+  IconMessage,
   IconMicrophone,
   IconMicrophoneOff,
   IconVideo,
   IconVideoOff,
-  IconDotsVertical,
-  IconMessage,
-  IconClock,
 } from "@tabler/icons-react";
-import { motion, AnimatePresence } from "framer-motion";
-import ChatSection from "@/components/interviewe/ChatSection";
-import CountdownTimer from "@/components/interviewe/CountDownTimer";
-import { API_BASE_URL } from "@/utils/config";
-import useSWR from "swr";
 import axios from "axios";
-import { useAuth } from "@/context/AuthContext";
+import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import React, { useRef } from "react";
 import toast from "react-hot-toast";
+import useSWR from "swr";
 
 type Props = {
   id: string;
@@ -36,7 +36,7 @@ const Page = (props: any) => {
   const fetcher = (url: string) => {
     const token = localStorage.getItem("attendeeToken");
     const headers = token
-      ? { Authorization: `Bearer ${token}`, "Access-Control-Allow-Origin": "*" }
+      ? { Authorization: `Bearer ${token}` }
       : {
           Authorization: `Bearer `,
         };

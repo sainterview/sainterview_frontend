@@ -38,6 +38,11 @@ const nextConfig = {
         hostname: "sainterviewbucket.s3.ap-south-1.amazonaws.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "fastly.picsum.photos",
+        pathname: "**",
+      },
     ],
   },
 };

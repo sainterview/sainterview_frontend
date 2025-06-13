@@ -1,26 +1,18 @@
 "use client";
 
-import ToggleButton from "@/components/custom/checkbox";
-import Dropdown from "@/components/custom/dropdown";
 import InputField from "@/components/custom/inputfield";
-import RadioButton from "@/components/custom/radioButton";
+import Preview from "@/components/custom/pdfTemplate/preview";
 import Spinner from "@/components/custom/spinner";
-import Switch from "@/components/custom/switch";
-import { useData } from "@/context/CreateInterviewContext";
-import { API_BASE_URL } from "@/utils/config";
-import { IconTrash } from "@tabler/icons-react";
-import axios from "axios";
-import { useRouter } from "next/navigation";
-import React, { ReactNode, useCallback, useEffect, useState } from "react";
-import toast from "react-hot-toast";
-import useSWR from "swr";
-import Image from "next/image";
-import { BsQuestion } from "react-icons/bs";
-import { create } from "domain";
 import { PreviewDataType } from "@/types/interview";
+import { API_BASE_URL } from "@/utils/config";
 import { formatDate, formatDateToHHMM } from "@/utils/dateTime";
 import { transformString } from "@/utils/textFormate";
-import Preview from "@/components/custom/pdfTemplate/preview";
+import { IconTrash } from "@tabler/icons-react";
+import axios from "axios";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import React, { ReactNode, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 interface QuestionList {
   question: string;
@@ -241,7 +233,6 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
             headers: {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
             },
           },
         );

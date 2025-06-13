@@ -1,21 +1,21 @@
 "use client";
-import React, { useState } from "react";
-import Modal from "@/components/custom/modal";
 import {
-  ChooseTypeModal,
   BasicDetailsModal,
+  ChooseAvatarModal,
+  ChooseTypeModal,
   CustomisedQuestionsModal,
   CustomRemarks,
-  ChooseAvatarModal,
   InviteModal,
 } from "@/components/create-interview/";
-import { useRouter } from "next/navigation";
 import BottomBar from "@/components/create-interview/BottomBar";
+import Modal from "@/components/custom/modal";
 import { useData } from "@/context/CreateInterviewContext";
-import axios from "axios";
-import { API_BASE_URL } from "@/utils/config";
-import toast from "react-hot-toast";
 import { PreviewDataType, PreviewResponseType } from "@/types/interview";
+import { API_BASE_URL } from "@/utils/config";
+import axios from "axios";
+import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import toast from "react-hot-toast";
 
 interface ComponentsMap {
   [key: string]: React.ComponentType<any>;
@@ -145,7 +145,6 @@ export default function PhotoModal({
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
         },
       );
