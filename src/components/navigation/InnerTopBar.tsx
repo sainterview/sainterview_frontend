@@ -89,6 +89,14 @@ const InnerTopBar = (props: Props) => {
             priority
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-fit"
+            onError={(e) => {
+              console.error("Profile picture failed to load, using fallback");
+              // Set to local fallback if external fails
+              e.currentTarget.src = "/images/logo.png";
+            }}
+            onLoad={() => {
+              console.log("Profile picture loaded successfully");
+            }}
           />
         </div>
         <div>

@@ -13,7 +13,7 @@ const SigninForm = (props: Props) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState({ email: "", password: "", general: "" });
-  const { state, login } = useAuth();
+  const { state, mounted, login } = useAuth();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -31,6 +31,7 @@ const SigninForm = (props: Props) => {
     setLoading(true);
     login(email, password);
   };
+
   useEffect(() => {
     if (state.error) {
       if (state.error.toLowerCase().includes("password")) {
@@ -47,6 +48,11 @@ const SigninForm = (props: Props) => {
       setLoading(false);
     }
   }, [state]);
+
+  // Don't render until mounted to prevent hydration mismatch
+  if (!mounted) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className=" m-6 p-11  w-full md:min-w-[500px] rounded-md md:px-16 text-black px-8 mb-11 ">

@@ -29,6 +29,7 @@ type AuthState = {
 };
 type AuthContextType = {
   state: AuthState;
+  mounted: boolean;
   verifyToken: () => void;
   login: (username: string, password: string) => void;
   logout: () => void;
@@ -63,6 +64,7 @@ type AuthProviderProps = {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [state, setState] = useState<AuthState>({
     loggedIn: false,
     email: null,
@@ -78,6 +80,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     personalEmail: null,
     personalMobile: null,
   });
+
+  // Handle client-side mounting
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const login = (email: string, password: string) => {
     console.log("Logging In");
@@ -96,7 +103,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       )
       .then((response) => {
         console.log(response);
-        localStorage.setItem("jwtToken", response.data.token);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("jwtToken", response.data.token);
+        }
         setState({
           ...state,
           loggedIn: true,
@@ -111,17 +120,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           loggedIn: false,
           email: null,
           error:
-            error.response.data.message ||
-            error.response.data.error ||
+            error.response?.data?.message ||
+            error.response?.data?.error ||
             "Something went wrong",
         });
       });
   };
 
   const verifyToken = () => {
-    const token = localStorage.getItem("jwtToken");
-    if (!token) {
-      router.push(`/auth/login`);
+    // Only access localStorage on the client side
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("jwtToken");
+      if (!token) {
+        router.push(`/auth/login`);
+      }
     }
   };
 
@@ -147,7 +159,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         },
       )
       .then((response) => {
-        localStorage.setItem("jwtToken", response.data.token);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("jwtToken", response.data.token);
+        }
         console.log(response.data);
         setState({
           ...state,
@@ -163,7 +177,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           ...state,
           loggedIn: false,
           email: null,
-          error: error.response.data.message || "Something went wrong",
+          error: error.response?.data?.message || "Something went wrong",
         });
       });
   };
@@ -206,8 +220,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem("jwtToken");
-    localStorage.removeItem("attendeeToken");
+    // Only access localStorage on the client side
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("jwtToken");
+      localStorage.removeItem("attendeeToken");
+    }
     setState({
       loggedIn: false,
       email: null,
@@ -280,12 +297,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           },
         },
       )
-      .then()
-      .catch();
+      .then(() => {
+        console.log("Personal info updated successfully");
+      })
+      .catch((error) => {
+        console.error("Error updating personal info:", error);
+        // Handle error appropriately
+      });
   };
 
   const contextValue: AuthContextType = {
     state,
+    mounted,
     login,
     logout,
     signup,

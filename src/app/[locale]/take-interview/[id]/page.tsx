@@ -10,8 +10,6 @@ import {
   IconMessage,
   IconMicrophone,
   IconMicrophoneOff,
-  IconVideo,
-  IconVideoOff,
 } from "@tabler/icons-react";
 import axios from "axios";
 import { AnimatePresence, motion } from "framer-motion";
@@ -33,7 +31,19 @@ const Page = (props: any) => {
   const { logout } = useAuth();
   const interview_id = segments.length >= 3 ? segments[3] : null;
 
+  const [mounted, setMounted] = React.useState(false);
+
+  // Fix hydration error
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const fetcher = (url: string) => {
+    // Check if we're on the client side before accessing localStorage
+    if (typeof window === "undefined") {
+      return Promise.reject(new Error("Not on client side"));
+    }
+
     const token = localStorage.getItem("attendeeToken");
     const headers = token
       ? { Authorization: `Bearer ${token}` }
@@ -45,7 +55,7 @@ const Page = (props: any) => {
   };
 
   const { data, error, isLoading } = useSWR(
-    `${API_BASE_URL}/interview/${interview_id}`,
+    mounted ? `${API_BASE_URL}/interview/${interview_id}` : null,
     fetcher,
   );
 
@@ -53,9 +63,8 @@ const Page = (props: any) => {
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
   const [isVideoEnabled, setIsVideoEnabled] = React.useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const clientVdoRef = useRef<HTMLVideoElement | null>(null);
+  // Removed clientVdoRef for video preview removal
   const [mediaStream, setMediaStream] = React.useState<MediaStream | null>(
     null,
   );
@@ -73,32 +82,93 @@ const Page = (props: any) => {
   });
   const [exitModal, setInterviewExitModal] = React.useState(false);
   const [questionlinks, setQuestionLinks] = React.useState<any[]>([]);
+  const [isRecorderReady, setIsRecorderReady] = React.useState(false);
+  const [pendingQuestionChange, setPendingQuestionChange] =
+    React.useState(false);
 
   const router = useRouter();
 
   React.useEffect(() => {
     if (data && data.data && data.data.questions) {
       setQuestionLinks(data.data.questions);
+
+      // Debug: Log the structure of questions to understand available properties
+      console.log("Questions data structure:", data.data.questions);
+      if (data.data.questions.length > 0) {
+        console.log(
+          "First question properties:",
+          Object.keys(data.data.questions[0]),
+        );
+        console.log("First question:", data.data.questions[0]);
+      }
     }
   }, [data]);
 
-  console.log(questionlinks);
-
-  const handleTogglePlay = () => {
-    setIsPlaying((prevIsPlaying) => !prevIsPlaying);
-
-    // Toggle video playback
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause();
-      } else {
-        videoRef.current
-          .play()
-          .catch((error) => console.error("Error playing video:", error));
-      }
+  // Debug: Log when the entire interview data changes
+  React.useEffect(() => {
+    if (data) {
+      console.log("Complete interview data:", data);
+      console.log("Data.data:", data.data);
     }
+  }, [data]);
 
-    // Toggle audio playback
+  console.log("Current question links:", questionlinks);
+  console.log("Current question index:", currentQueIndex);
+  console.log("Current question:", questionlinks[currentQueIndex]);
+
+  // Initialize media stream on component mount
+  React.useEffect(() => {
+    const initializeMediaStream = async () => {
+      try {
+        console.log("Initializing media stream...");
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: true,
+        });
+        setMediaStream(stream);
+        console.log("Media stream initialized successfully");
+
+        // Close media permission modal if it was open
+        if (ModalData.isOpen && ModalData.type === "MEDIA_NOT_ENABLED") {
+          setModalData({ type: "MEDIA_NOT_ENABLED", isOpen: false });
+        }
+      } catch (error) {
+        console.error("Error initializing media stream:", error);
+        setModalData({ type: "MEDIA_NOT_ENABLED", isOpen: true });
+      }
+    };
+
+    if (mounted) {
+      initializeMediaStream();
+    }
+  }, [mounted]);
+
+  // Auto-play audio when question changes - DISABLED to prevent interference
+  // Audio playback is now handled in the question initialization logic
+  // React.useEffect(() => {
+  //   if (questionlinks[currentQueIndex] && audioRef.current) {
+  //     const audioUrl = questionlinks[currentQueIndex]?.video_url ||
+  //                      questionlinks[currentQueIndex]?.audio_url ||
+  //                      questionlinks[currentQueIndex]?.audio;
+
+  //     if (audioUrl) {
+  //       // Small delay to ensure audio element is ready
+  //       setTimeout(() => {
+  //         if (audioRef.current) {
+  //           audioRef.current.play().catch((error) => {
+  //             // If autoplay fails due to browser policy, log it but don't break the app
+  //             if (error.name === 'NotAllowedError') {
+  //               console.log("Autoplay prevented by browser policy. User interaction required.");
+  //             }
+  //           });
+  //         }
+  //       }, 500);
+  //     }
+  //   }
+  // }, [currentQueIndex, questionlinks]);
+
+  // Toggle audio playback function
+  const handleTogglePlay = () => {
     if (audioRef.current) {
       if (isPlaying) {
         audioRef.current.pause();
@@ -152,83 +222,135 @@ const Page = (props: any) => {
   //   console.log("stopSpeechRecognition");
   // }
 
-  const startRecording = () => {
+  const startRecording = async () => {
+    console.log("Starting recording...");
+
+    if (!mediaStream) {
+      console.error("Media stream not available");
+      setIsRecorderReady(false);
+      return;
+    }
+
+    // Clear previous blobs at the start of new recording
+    setAudioBlob(undefined);
+    setVideoBlob(undefined);
+    setIsRecorderReady(false);
+
     const audioChunks: BlobPart[] = [];
     const videoChunks: BlobPart[] = [];
 
-    const startVideoRecording = () => {
-      const videoConstraints: MediaStreamConstraints = {
-        video: true,
-        audio: true,
+    try {
+      // Get tracks from the existing media stream
+      const audioTrack = mediaStream.getAudioTracks()[0];
+      const videoTrack = mediaStream.getVideoTracks()[0];
+
+      if (!audioTrack || !videoTrack) {
+        console.error("Audio or video track not available");
+        setIsRecorderReady(false);
+        return;
+      }
+
+      // Create separate streams for audio and video recording
+      const audioStream = new MediaStream([audioTrack]);
+      const combinedStream = new MediaStream([videoTrack, audioTrack]);
+
+      // Setup audio recorder
+      mediaRecorder.current = new MediaRecorder(audioStream, {
+        mimeType: "audio/webm",
+      });
+
+      mediaRecorder.current.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          audioChunks.push(e.data);
+          console.log("Audio chunk received:", e.data.size, "bytes");
+        }
       };
 
-      navigator.mediaDevices
-        .getUserMedia(videoConstraints)
-        .then((mediaStream: MediaStream) => {
-          const videoTrack: MediaStreamTrack = mediaStream.getVideoTracks()[0];
-          const audioTrack: MediaStreamTrack = mediaStream.getAudioTracks()[0];
-
-          // Combine video and audio tracks into a new MediaStream
-          const combinedStream: MediaStream = new MediaStream([
-            videoTrack,
-            audioTrack,
-          ]);
-
-          const audioStream: MediaStream = new MediaStream([audioTrack]);
-
-          mediaRecorder.current = new MediaRecorder(audioStream, {
-            mimeType: "audio/webm",
-          });
-
-          mediaRecorder.current.ondataavailable = (e) => {
-            audioChunks.push(e.data);
-          };
-
-          mediaRecorder.current.onstop = () => {
-            const audioBlob: Blob = new Blob(audioChunks, {
-              type: "audio/webm",
-            });
-            setAudioBlob(audioBlob);
-          };
-
-          mediaRecorder.current.start();
-
-          // Create MediaRecorder with combined MediaStream
-          videoRecorder.current = new MediaRecorder(combinedStream, {
-            mimeType: "video/webm",
-          });
-
-          videoRecorder.current.ondataavailable = (e) => {
-            videoChunks.push(e.data);
-          };
-
-          videoRecorder.current.onstop = () => {
-            const videoBlob: Blob = new Blob(videoChunks, {
-              type: "video/webm",
-            });
-            setVideoBlob(videoBlob);
-          };
-
-          videoRecorder.current.start(); // Start recording
-        })
-        .catch((err) => {
-          console.error(
-            "Error accessing media devices for video and audio: ",
-            err,
+      mediaRecorder.current.onstop = () => {
+        if (audioChunks.length > 0) {
+          const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+          console.log(
+            "Audio recording stopped. Blob size:",
+            audioBlob.size,
+            "bytes",
           );
-        });
-    };
-    // startAudioRecording();
-    startVideoRecording();
+          setAudioBlob(audioBlob);
+        } else {
+          console.warn("No audio chunks available");
+        }
+      };
+
+      mediaRecorder.current.onerror = (e) => {
+        console.error("Audio recorder error:", e);
+        setIsRecorderReady(false);
+      };
+
+      // Setup video recorder
+      videoRecorder.current = new MediaRecorder(combinedStream, {
+        mimeType: "video/webm",
+      });
+
+      videoRecorder.current.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          videoChunks.push(e.data);
+          console.log("Video chunk received:", e.data.size, "bytes");
+        }
+      };
+
+      videoRecorder.current.onstop = () => {
+        if (videoChunks.length > 0) {
+          const videoBlob = new Blob(videoChunks, { type: "video/webm" });
+          console.log(
+            "Video recording stopped. Blob size:",
+            videoBlob.size,
+            "bytes",
+          );
+          setVideoBlob(videoBlob);
+        } else {
+          console.warn("No video chunks available");
+        }
+      };
+
+      videoRecorder.current.onerror = (e) => {
+        console.error("Video recorder error:", e);
+        setIsRecorderReady(false);
+      };
+
+      // Start recording
+      mediaRecorder.current.start(100);
+      videoRecorder.current.start(100);
+
+      // Wait a moment to ensure recording has started
+      await new Promise((resolve) => setTimeout(resolve, 200));
+
+      // Verify recording is actually active
+      if (
+        mediaRecorder.current.state === "recording" &&
+        videoRecorder.current.state === "recording"
+      ) {
+        console.log("Recording started successfully");
+        setIsRecorderReady(true);
+      } else {
+        console.error("Recording failed to start properly");
+        setIsRecorderReady(false);
+      }
+    } catch (error) {
+      console.error("Error setting up recorders:", error);
+      setIsRecorderReady(false);
+    }
   };
 
   const stopRecording = () => {
-    // stopSpeechRecognition();
+    console.log("Stopping recording...");
+
     if (mediaRecorder.current && mediaRecorder.current.state === "recording") {
       mediaRecorder.current.stop();
+      console.log("Audio recording stopped");
     }
+
     if (videoRecorder.current && videoRecorder.current.state === "recording") {
       videoRecorder.current.stop();
+      console.log("Video recording stopped");
     }
   };
 
@@ -236,7 +358,7 @@ const Page = (props: any) => {
     const getUserMedia = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: isVideoEnabled,
+          video: true, // Keep video for recording, just remove preview
           audio: !isMuted,
         });
         setMediaStream(stream);
@@ -245,147 +367,243 @@ const Page = (props: any) => {
       }
     };
 
-    if (isVideoEnabled || isMuted) {
+    // Only update if muted state changes and we need to refresh stream
+    if (!isMuted) {
       getUserMedia();
-    } else {
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((track) => track.stop());
-        setMediaStream(null);
-      }
     }
 
     return () => {
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((track) => track.stop());
-      }
+      // Cleanup will be handled in main cleanup effect
     };
-  }, [isVideoEnabled]);
+  }, [isMuted]);
 
   const handlenextquestion = async () => {
-    if (currentQueIndex <= questionlinks.length) {
+    console.log(
+      "handlenextquestion called, currentQueIndex:",
+      currentQueIndex,
+      "questionlinks.length:",
+      questionlinks.length,
+    );
+
+    if (currentQueIndex < questionlinks.length) {
       stopRecording();
-      setModalData({ type: "NEXT_QUESTION", isOpen: true });
-      const formData = new FormData();
+      setModalData({ type: "SAVING_ANSWER", isOpen: true });
+
+      // Wait for recording to stop and blobs to be available with multiple checks
+      let retryCount = 0;
+      const maxRetries = 10;
+
+      while ((!audioBlob || !videoBlob) && retryCount < maxRetries) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        retryCount++;
+        console.log(`Waiting for blobs... retry ${retryCount}/${maxRetries}`, {
+          audioBlob: !!audioBlob,
+          videoBlob: !!videoBlob,
+        });
+      }
+
       if (!audioBlob || !videoBlob) {
+        console.error("Audio or video blob is missing after retries", {
+          audioBlob,
+          videoBlob,
+        });
+        setModalData({ type: "NO_AUDIO", isOpen: true });
         setTimeout(() => {
           setModalData({ type: "NO_AUDIO", isOpen: false });
         }, 3000);
+        return;
       }
-      formData.append("audio", audioBlob!);
-      formData.append("video", videoBlob!);
+
+      // Validate blob sizes
+      if (audioBlob.size === 0 || videoBlob.size === 0) {
+        console.error("Audio or video blob is empty", {
+          audioSize: audioBlob.size,
+          videoSize: videoBlob.size,
+        });
+        setModalData({ type: "NO_AUDIO", isOpen: true });
+        setTimeout(() => {
+          setModalData({ type: "NO_AUDIO", isOpen: false });
+        }, 3000);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("audio", audioBlob, "audio.webm");
+      formData.append("video", videoBlob, "video.webm");
       formData.append("interview_id", `${interview_id}`);
-      // formData.append("recognized_text", `${recognizedSpeech}`);
       formData.append("question_id", questionlinks[currentQueIndex].id);
 
-      const interviewDataresponse = {
-        audio: audioBlob!,
-        video: videoBlob!,
-        interview_id: `${interview_id}`,
-        // recognized_text: `${recognizedSpeech}`,
+      console.log(
+        "Uploading response for question:",
+        questionlinks[currentQueIndex].id,
+      );
+      console.log("FormData contents:", {
+        audio: audioBlob.size + " bytes",
+        video: videoBlob.size + " bytes",
+        interview_id: interview_id,
         question_id: questionlinks[currentQueIndex].id,
-      };
-      console.log(interviewDataresponse, "interviewResponse");
+      });
 
       try {
         const token = localStorage.getItem("attendeeToken");
-        await axios
-          .post(`${API_BASE_URL}/attendee/response`, formData, {
+        if (!token) {
+          throw new Error("No attendee token found");
+        }
+
+        const response = await axios.post(
+          `${API_BASE_URL}/attendee/response`,
+          formData,
+          {
             headers: {
               "Content-Type": "multipart/form-data",
               Authorization: `Bearer ${token}`,
             },
-          })
-          .then((data) => {
-            if (data.status === 200) {
-              setIsMuted(true);
-              setRecognizedSpeech("");
-              console.log("Audio uploaded successfully");
-              setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              if (currentQueIndex + 1 == questionlinks.length) {
-                setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
-              } else {
-                setCurrentQueIndex((prevIndex) => {
-                  const nextIndex = prevIndex + 1;
-                  if (nextIndex <= questionlinks.length) {
-                    return nextIndex;
-                  } else {
-                    return prevIndex;
-                  }
-                });
-                console.log("currentQueue in else " + currentQueIndex);
-                console.log(
-                  "questionlinks.length in else " + questionlinks.length,
-                );
-                setTimeRemaining(900);
-                console.log(
-                  questionlinks[currentQueIndex],
-                  "audio to be played",
-                );
-                startRecording();
-              }
-            } else {
-              toast.error(
-                "You have encountered an error. Please contact the administrator",
-              );
-              setTimeout(() => {
-                logout();
-              }, 3000);
-              setModalData({ type: "NEXT_QUESTION", isOpen: false });
-              if (currentQueIndex + 1 == questionlinks.length) {
-                setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
-              } else {
-                setCurrentQueIndex((prevIndex) => {
-                  const nextIndex = prevIndex + 1;
-                  if (nextIndex <= questionlinks.length) {
-                    return nextIndex;
-                  } else {
-                    return prevIndex;
-                  }
-                });
-                console.log("currentQueue in else " + currentQueIndex);
-                console.log(
-                  "questionlinks.length in else " + questionlinks.length,
-                );
-                setTimeRemaining(900);
-                console.log(
-                  questionlinks[currentQueIndex],
-                  "audio to be played",
-                );
-                startRecording();
-              }
-            }
-          });
-      } catch (error) {
-        console.error("Error uploading audio:", error);
-        setModalData({ type: "NEXT_QUESTION", isOpen: false });
-        if (currentQueIndex + 1 == questionlinks.length) {
-          setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
+            timeout: 30000, // 30 second timeout
+          },
+        );
+
+        console.log("Response upload result:", response.status, response.data);
+
+        if (response.status === 200) {
+          setIsMuted(true);
+          setRecognizedSpeech("");
+
+          // Clear previous blobs
+          setAudioBlob(undefined);
+          setVideoBlob(undefined);
+
+          console.log("Response uploaded successfully");
+
+          if (currentQueIndex + 1 >= questionlinks.length) {
+            setModalData({ type: "SAVING_ANSWER", isOpen: false });
+            setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
+          } else {
+            console.log(
+              "Moving to next question, ensuring recorder is ready...",
+            );
+
+            // Prepare for next question with proper recorder setup
+            // Note: prepareNextQuestion handles the modal state
+            await prepareNextQuestion();
+          }
         } else {
-          setCurrentQueIndex((prevIndex) => {
-            const nextIndex = prevIndex + 1;
-            if (nextIndex <= questionlinks.length) {
-              return nextIndex;
-            } else {
-              return prevIndex;
-            }
-          });
-          console.log("currentQueue in else " + currentQueIndex);
-          console.log("questionlinks.length in else " + questionlinks.length);
-          setTimeRemaining(900);
-          console.log(questionlinks[currentQueIndex], "audio to be played");
-          startRecording();
+          throw new Error(`Upload failed with status: ${response.status}`);
         }
+      } catch (error) {
+        console.error("Error uploading response:", error);
+        if (axios.isAxiosError(error)) {
+          console.error("Response data:", error.response?.data);
+          console.error("Response status:", error.response?.status);
+          if (error.code === "ECONNABORTED") {
+            toast.error(
+              "Upload timeout. Please check your connection and try again.",
+            );
+          } else {
+            toast.error("Failed to upload response. Please try again.");
+          }
+        } else {
+          toast.error("Failed to upload response. Please try again.");
+        }
+        setModalData({ type: "SAVING_ANSWER", isOpen: false });
       }
     } else {
       setModalData({ type: "INTERVIEW_FINISH", isOpen: true });
-      navigator.mediaDevices
-        .getUserMedia({ video: false, audio: false })
-        .then((stream) => {
-          console.log("Media turned off");
-        })
-        .catch((error) => {
-          console.error("Error turning off media permissions:", error);
-        });
+    }
+  };
+
+  // New function to properly prepare the next question with recorder setup
+  const prepareNextQuestion = async () => {
+    try {
+      console.log(
+        "Preparing next question - Adding 10 second processing delay...",
+      );
+
+      // Add 10 second delay for audio processing and setup
+      setModalData({ type: "SAVING_ANSWER", isOpen: true });
+      await new Promise((resolve) => setTimeout(resolve, 10000)); // 10 second delay
+
+      console.log("Processing delay completed, setting up recorder...");
+
+      // Reset recorder state
+      setIsRecorderReady(false);
+
+      // Calculate next question index
+      const nextQuestionIndex = currentQueIndex + 1;
+
+      console.log(
+        "Moving from question",
+        currentQueIndex,
+        "to question",
+        nextQuestionIndex,
+      );
+
+      // Move to next question
+      setCurrentQueIndex(nextQuestionIndex);
+      setTimeRemaining(900);
+
+      // Wait for state update to propagate
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      // Start recording for next question
+      console.log("Starting recording for next question...");
+      await startRecording();
+
+      // Wait for recorder to be ready
+      let waitCount = 0;
+      const maxWait = 25; // 5 seconds max wait
+
+      while (!isRecorderReady && waitCount < maxWait) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        waitCount++;
+        console.log(
+          `Waiting for recorder to be ready... ${waitCount}/${maxWait}`,
+        );
+      }
+
+      if (!isRecorderReady) {
+        console.error("Recorder failed to initialize for next question");
+        // Only show media permission modal if we don't have media stream
+        if (!mediaStream) {
+          showMediaPermissionModal();
+        } else {
+          console.error(
+            "Recorder initialization failed for next question despite having media stream",
+          );
+        }
+        return;
+      }
+
+      console.log("Recorder is ready for next question, now playing audio");
+
+      // Now that recording is ready, load and play the question audio
+      if (questionlinks[nextQuestionIndex]) {
+        const audioUrl =
+          questionlinks[nextQuestionIndex]?.video_url ||
+          questionlinks[nextQuestionIndex]?.audio_url ||
+          questionlinks[nextQuestionIndex]?.audio;
+
+        if (audioRef.current && audioUrl) {
+          audioRef.current.src = audioUrl;
+          audioRef.current.load();
+          await audioRef.current.play();
+          console.log(
+            "Audio loaded and playing for next question:",
+            nextQuestionIndex,
+          );
+        }
+      }
+
+      // Hide saving modal only after everything is ready
+      setModalData({ type: "SAVING_ANSWER", isOpen: false });
+
+      console.log("Next question preparation completed successfully");
+    } catch (error) {
+      console.error("Error preparing next question:", error);
+      setModalData({ type: "SAVING_ANSWER", isOpen: false });
+      // Only show media permission modal if we don't have media stream
+      if (!mediaStream) {
+        showMediaPermissionModal();
+      }
     }
   };
 
@@ -393,23 +611,9 @@ const Page = (props: any) => {
     setInterviewExitModal(true);
   };
 
-  const handleUserVideo = async () => {
-    setIsVideoEnabled((prev) => !prev);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
-      });
-      stream.getTracks().forEach((track) => track.stop());
-    } catch (error) {
-      console.error("Error accessing media devices:", error);
-      setModalData({ ...ModalData, isOpen: true });
-    }
-  };
-
   React.useEffect(() => {
     const intervalId = setInterval(() => {
-      if (!ModalData) {
+      if (!ModalData.isOpen) {
         setTimeRemaining((prevTimeRemaining) => {
           const newTimeRemaining = prevTimeRemaining - 1;
           if (newTimeRemaining <= 0) {
@@ -425,9 +629,6 @@ const Page = (props: any) => {
   }, [currentQueIndex, handlenextquestion, ModalData]);
 
   React.useEffect(() => {
-    if (clientVdoRef.current) {
-      clientVdoRef.current.srcObject = mediaStream;
-    }
     return () => {
       if (
         mediaRecorder.current &&
@@ -445,32 +646,130 @@ const Page = (props: any) => {
   }, [mediaStream]);
 
   React.useEffect(() => {
-    const token = localStorage.getItem("attendeeToken");
-    if (!token) {
-      router.push(`/take-interview/${interview_id}/verify`);
-    }
-    startRecording();
-    const checkMediaPermissions = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: true,
-        });
-        stream.getTracks().forEach((track) => track.stop());
-      } catch (error) {
-        console.error("Error accessing media devices:", error);
-        setModalData({ ...ModalData, isOpen: true });
+    // Check if we're on the client side before accessing localStorage
+    if (mounted && typeof window !== "undefined") {
+      const token = localStorage.getItem("attendeeToken");
+      if (!token) {
+        router.push(`/take-interview/${interview_id}/verify`);
+        return;
       }
-    };
-    checkMediaPermissions();
-  }, []);
+    }
+
+    // Media stream initialization is now handled in the separate useEffect above
+    // No need to start recording here as it will be handled when questions load
+  }, [mounted]);
 
   React.useEffect(() => {
-    if (videoRef) {
-      videoRef?.current?.play();
+    console.log(
+      "Question changed - Preparing for question index:",
+      currentQueIndex,
+    );
+
+    // Don't start anything if we don't have questions, mediaStream, or if not mounted
+    if (!questionlinks[currentQueIndex] || !mediaStream || !mounted) {
+      console.warn(
+        "Cannot proceed: missing questionlinks, mediaStream, or not mounted yet",
+      );
+      return;
     }
-    startRecording();
-  }, [currentQueIndex]);
+
+    // Only auto-initialize for the very first question (index 0)
+    // All other question transitions should be handled by prepareNextQuestion
+    if (currentQueIndex === 0) {
+      // Stop any previous recording
+      if (
+        mediaRecorder.current &&
+        mediaRecorder.current.state === "recording"
+      ) {
+        console.log("Stopping previous audio recording");
+        mediaRecorder.current.stop();
+      }
+      if (
+        videoRecorder.current &&
+        videoRecorder.current.state === "recording"
+      ) {
+        console.log("Stopping previous video recording");
+        videoRecorder.current.stop();
+      }
+
+      // Clear previous blobs and recorder state
+      setAudioBlob(undefined);
+      setVideoBlob(undefined);
+      setIsRecorderReady(false);
+
+      const initializeFirstQuestion = async () => {
+        try {
+          console.log("Initializing first question (index 0)");
+
+          // First, set up and start recording
+          await startRecording();
+
+          // Wait for recorder to be ready
+          let waitCount = 0;
+          const maxWait = 20; // 4 seconds max wait
+
+          while (!isRecorderReady && waitCount < maxWait) {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            waitCount++;
+            console.log(`Waiting for recorder... ${waitCount}/${maxWait}`);
+          }
+
+          if (!isRecorderReady) {
+            console.error("Recorder failed to initialize after waiting");
+            // Don't show media permission modal if media stream exists - it's likely a different issue
+            if (!mediaStream) {
+              showMediaPermissionModal();
+            } else {
+              console.error(
+                "Recorder initialization failed despite having media stream",
+              );
+            }
+            return;
+          }
+
+          console.log(
+            "Recorder is ready, now playing audio for first question",
+          );
+
+          // Now that recording is ready, load and play the question audio
+          const audioUrl =
+            questionlinks[currentQueIndex]?.video_url ||
+            questionlinks[currentQueIndex]?.audio_url ||
+            questionlinks[currentQueIndex]?.audio;
+
+          if (audioRef.current && audioUrl) {
+            audioRef.current.src = audioUrl;
+            audioRef.current.load();
+            await audioRef.current.play();
+            console.log(
+              "Audio loaded and playing for first question:",
+              currentQueIndex,
+            );
+          }
+
+          // Clear pending question change flag
+          setPendingQuestionChange(false);
+        } catch (error) {
+          console.error("Error in first question initialization:", error);
+          // Only show media permission modal if we don't have media stream
+          if (!mediaStream) {
+            showMediaPermissionModal();
+          }
+        }
+      };
+
+      initializeFirstQuestion();
+    } else {
+      console.log(
+        "Question index is not 0, skipping auto-initialization. Question transitions handled by prepareNextQuestion.",
+      );
+    }
+  }, [currentQueIndex, questionlinks, mediaStream, mounted]);
+
+  // Separate effect for handling recorder ready state changes
+  React.useEffect(() => {
+    console.log("Recorder ready state changed:", isRecorderReady);
+  }, [isRecorderReady]);
 
   // React.useEffect(() => {
   //   if (!isMuted) {
@@ -486,18 +785,90 @@ const Page = (props: any) => {
 
   const handleInterviewExit = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-        video: true,
-      });
-      console.log("Media permissions turned off");
-      stream.getTracks().forEach((track) => track.stop());
+      // Stop all recording first
+      if (
+        mediaRecorder.current &&
+        mediaRecorder.current.state === "recording"
+      ) {
+        mediaRecorder.current.stop();
+      }
+      if (
+        videoRecorder.current &&
+        videoRecorder.current.state === "recording"
+      ) {
+        videoRecorder.current.stop();
+      }
+
+      // Stop all media streams
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((track) => track.stop());
+        setMediaStream(null);
+      }
+
+      console.log("Media permissions turned off and streams cleaned up");
       logout();
       setInterviewExitModal(false);
     } catch (error) {
-      console.error("Error turning off media permissions:", error);
+      console.error("Error during interview exit cleanup:", error);
+      logout();
+      setInterviewExitModal(false);
     }
   };
+
+  // Cleanup effect to prevent memory leaks
+  React.useEffect(() => {
+    return () => {
+      console.log("Component unmounting - cleaning up resources");
+
+      // Stop all recordings
+      if (
+        mediaRecorder.current &&
+        mediaRecorder.current.state === "recording"
+      ) {
+        mediaRecorder.current.stop();
+      }
+      if (
+        videoRecorder.current &&
+        videoRecorder.current.state === "recording"
+      ) {
+        videoRecorder.current.stop();
+      }
+
+      // Stop all media streams
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((track) => track.stop());
+      }
+
+      // Clean up audio elements
+      if (audioRef.current) {
+        audioRef.current.src = "";
+      }
+    };
+  }, []);
+
+  // Helper function to safely show media permission modal
+  const showMediaPermissionModal = () => {
+    // Only show the modal if we don't have a media stream
+    if (!mediaStream) {
+      setModalData({ type: "MEDIA_NOT_ENABLED", isOpen: true });
+    } else {
+      console.warn(
+        "Media permission modal was requested but media stream is available",
+      );
+    }
+  };
+
+  // Effect to auto-close media permission modal when media stream becomes available
+  React.useEffect(() => {
+    if (
+      mediaStream &&
+      ModalData.isOpen &&
+      ModalData.type === "MEDIA_NOT_ENABLED"
+    ) {
+      console.log("Media stream is now available, closing permission modal");
+      setModalData({ type: "MEDIA_NOT_ENABLED", isOpen: false });
+    }
+  }, [mediaStream, ModalData.isOpen, ModalData.type]);
 
   return (
     <div className="w-screen h-screen bg-[#121619]  overflow-clip flex justify-between">
@@ -513,17 +884,10 @@ const Page = (props: any) => {
         <div className="absolute top-5 right-0 left-0 z-10  flex items-center justify-center ">
           <div className="  flex justify-between items-center mb-6 px-7 py-2 w-4/5  rounded-full">
             <div className="w-[200px] relative overflow-">
-              {data?.data?.company_profile ? (
-                <Image
-                  src={data.data.company_profile}
-                  alt="company logo"
-                  width={150}
-                  height={100}
-                  className="bg-white"
-                />
-              ) : (
-                <div className="text-white">No Logo</div>
-              )}
+              <CompanyLogo
+                companyProfile={data?.data?.company_profile}
+                companyName={data?.data?.company_name}
+              />
             </div>
             <div className=" flex justify-center items-center space-y-4 flex-col">
               <div>
@@ -542,67 +906,138 @@ const Page = (props: any) => {
         </div>
 
         <div className="relative px-10  w-full grid grid-cols-1  lg:grid-cols-2 transition-all duration-150 gap-6 ">
-          <div className=" w-full h-full flex items-center justify-center">
-            {questionlinks[currentQueIndex]?.video ? (
-              <video
-                key={questionlinks[currentQueIndex]?.video}
-                className="h-[70%] w-auto object-cover object-center rounded-xl"
-                ref={videoRef}
+          <div className="w-full h-full flex items-center justify-center">
+            {/* Audio-only interview interface */}
+            <div className="bg-gradient-to-br from-blue-900 to-purple-900 rounded-xl w-full h-[70%] flex items-center justify-center shadow-lg">
+              <div className="text-white text-center px-8">
+                <div className="w-24 h-24 mx-auto mb-6 bg-white/20 rounded-full flex items-center justify-center">
+                  <svg
+                    className="w-12 h-12 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-3xl font-bold mb-3">Audio Interview</h3>
+                <p className="text-lg text-gray-200 mb-4">
+                  Question {currentQueIndex + 1} of {questionlinks.length}
+                </p>
+                <p className="text-gray-300 mb-6">
+                  Listen carefully to the question and provide your answer
+                </p>
+                <div className="bg-white/10 rounded-lg px-4 py-3 inline-block">
+                  <div className="flex items-center gap-2 text-sm">
+                    {isPlaying ? (
+                      <>
+                        <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span>Question playing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                        <span>Ready to listen</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Question Audio - Hidden but functional */}
+            {questionlinks[currentQueIndex]?.video_url ||
+            questionlinks[currentQueIndex]?.audio_url ||
+            questionlinks[currentQueIndex]?.audio ? (
+              <audio
+                key={
+                  questionlinks[currentQueIndex]?.video_url ||
+                  questionlinks[currentQueIndex]?.audio_url ||
+                  questionlinks[currentQueIndex]?.audio
+                }
                 autoPlay
-                poster={data?.data.avatar?.thumbnail_path}
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
+                preload="auto"
+                onPlay={() => {
+                  console.log(
+                    "Audio started playing for question",
+                    currentQueIndex,
+                  );
+                  setIsPlaying(true);
+                }}
+                onError={(e) => {
+                  console.error("Audio failed to load:", e.currentTarget.error);
+                }}
+                onEnded={() => {
+                  console.log("Audio playback ended");
+                  setIsPlaying(false);
+                }}
+                ref={audioRef}
+                style={{ display: "none" }}
               >
                 <source
-                  src={questionlinks[currentQueIndex]?.video}
-                  type="video/mp4"
+                  src={
+                    questionlinks[currentQueIndex]?.video_url ||
+                    questionlinks[currentQueIndex]?.audio_url ||
+                    questionlinks[currentQueIndex]?.audio
+                  }
+                  type="audio/mpeg"
                 />
-                Your browser does not support the video tag.
-              </video>
-            ) : (
-              <div className="h-[70%] w-auto object-cover object-center rounded-xl animate-pulse"></div>
-            )}
-
-            {questionlinks[currentQueIndex]?.audio != null ? (
-              <div>
-                <audio
-                  key={questionlinks[currentQueIndex]?.audio}
-                  autoPlay
-                  onPlay={(e) => {
-                    console.log(e + "audio data");
-                  }}
-                  ref={audioRef}
-                >
-                  <source
-                    src={questionlinks[currentQueIndex]?.audio}
-                    type="audio/mpeg"
-                  />
-                </audio>
-              </div>
-            ) : (
-              <div></div>
-            )}
+                <source
+                  src={
+                    questionlinks[currentQueIndex]?.video_url ||
+                    questionlinks[currentQueIndex]?.audio_url ||
+                    questionlinks[currentQueIndex]?.audio
+                  }
+                  type="audio/wav"
+                />
+                <source
+                  src={
+                    questionlinks[currentQueIndex]?.video_url ||
+                    questionlinks[currentQueIndex]?.audio_url ||
+                    questionlinks[currentQueIndex]?.audio
+                  }
+                  type="audio/webm"
+                />
+                <source
+                  src={
+                    questionlinks[currentQueIndex]?.video_url ||
+                    questionlinks[currentQueIndex]?.audio_url ||
+                    questionlinks[currentQueIndex]?.audio
+                  }
+                  type="audio/ogg"
+                />
+                Your browser does not support the audio element.
+              </audio>
+            ) : null}
           </div>
 
           <div className=" overflow-clip flex items-center ">
-            {isVideoEnabled ? (
-              <div className=" w-full object-cover object-center rounded-xl  bg-[#121619] h-[70%] ">
-                <video
-                  className="h-full w-auto object-cover object-center rounded-xl mb-2"
-                  ref={clientVdoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                ></video>
-              </div>
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <div className=" bg-white rounded-xl  w-full h-[70%] flex items-center justify-center">
-                  {" "}
-                  Please turn on your camera
+            {/* Candidate's own video preview */}
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="bg-gray-800 rounded-xl w-full h-[70%] flex items-center justify-center relative">
+                {mediaStream && (
+                  <video
+                    autoPlay
+                    muted
+                    playsInline
+                    ref={(video) => {
+                      if (video && mediaStream) {
+                        video.srcObject = mediaStream;
+                      }
+                    }}
+                    className="w-full h-full object-cover rounded-xl"
+                  />
+                )}
+                <div className="absolute bottom-4 left-4 text-white text-sm bg-black/50 px-2 py-1 rounded">
+                  {!isMuted ? "🎤 Recording..." : "🔇 Microphone muted"}
                 </div>
               </div>
-            )}
+            </div>
           </div>
         </div>
 
@@ -643,20 +1078,7 @@ const Page = (props: any) => {
                   <IconMicrophone size={24} />
                 )}
               </button>
-              <button
-                className={`p-4 rounded-lg  transition duration-300 ${
-                  isVideoEnabled
-                    ? "bg-white text-black"
-                    : "bg-red-600 text-white "
-                }`}
-                onClick={() => handleUserVideo()}
-              >
-                {isVideoEnabled ? (
-                  <IconVideo size={24} />
-                ) : (
-                  <IconVideoOff size={24} />
-                )}
-              </button>
+              {/* Removed video enable/disable button */}
               <button
                 className={`p-4 rounded-lg text-black bg-white transition duration-300`}
                 onClick={() => setShowMessages((prev) => !prev)}
@@ -715,6 +1137,68 @@ const Page = (props: any) => {
 };
 
 export default Page;
+
+// Robust CompanyLogo component with fallback handling to prevent 403 spam
+const CompanyLogo = ({
+  companyProfile,
+  companyName,
+}: {
+  companyProfile?: string;
+  companyName?: string;
+}) => {
+  const [imageError, setImageError] = React.useState(false);
+  const [imageSrc, setImageSrc] = React.useState<string | undefined>(
+    companyProfile,
+  );
+  const [hasTriedFallback, setHasTriedFallback] = React.useState(false);
+
+  React.useEffect(() => {
+    // Reset state when companyProfile changes
+    setImageSrc(companyProfile);
+    setImageError(false);
+    setHasTriedFallback(false);
+  }, [companyProfile]);
+
+  const handleImageError = () => {
+    console.error("Company logo failed to load:", imageSrc);
+    setImageError(true);
+
+    if (!hasTriedFallback) {
+      console.log("Trying fallback logo");
+      setImageSrc("/images/logo.png");
+      setHasTriedFallback(true);
+    } else {
+      console.log("Fallback also failed, showing placeholder");
+      setImageSrc(undefined);
+    }
+  };
+
+  // Don't render anything if there's no valid image source and we've tried fallback
+  if (!imageSrc || (imageError && hasTriedFallback)) {
+    return (
+      <div className="w-[150px] h-[100px] bg-gray-700 flex items-center justify-center rounded border text-white">
+        <span className="text-xs text-center px-2">
+          {companyName || "Company"} Logo
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={imageSrc}
+      alt={`${companyName || "Company"} logo`}
+      width={150}
+      height={100}
+      className="bg-white rounded border"
+      onError={handleImageError}
+      priority
+      onLoad={() => {
+        console.log("Company logo loaded successfully:", imageSrc);
+      }}
+    />
+  );
+};
 
 const InterviewExitModal = ({
   indterviewiD,
