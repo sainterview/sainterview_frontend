@@ -24,7 +24,19 @@ const Page = (props: Props) => {
   const id = segments.length >= 3 ? segments[3] : null;
   const [mediaAccessError, setMediaAccessError] = useState(false);
   const [countDown, setCountDown] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // Fix hydration error by ensuring client-side rendering
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const fetcher = (url: string) => {
+    // Check if we're on the client side before accessing localStorage
+    if (typeof window === "undefined") {
+      return Promise.reject(new Error("Not on client side"));
+    }
+
     const token = localStorage.getItem("attendeeToken");
     const headers = token
       ? { Authorization: `Bearer ${token}` }
@@ -34,16 +46,22 @@ const Page = (props: Props) => {
 
     return axios.get(url, { headers }).then((res) => res.data);
   };
+
   const {
     data: interviewData,
     error: interviewError,
     isLoading: interviewIsLoading,
-  } = useSWR(`${API_BASE_URL}/interview/${id}`, fetcher);
+  } = useSWR(mounted ? `${API_BASE_URL}/interview/${id}` : null, fetcher);
+
+  // Client-side authentication check
   useEffect(() => {
-    if (!localStorage.getItem("attendeeToken")) {
-      router.push(`/take-interview/${id}/verify`);
+    if (mounted && typeof window !== "undefined") {
+      const token = localStorage.getItem("attendeeToken");
+      if (!token) {
+        router.push(`/take-interview/${id}/verify`);
+      }
     }
-  }, []);
+  }, [mounted, id, router]);
 
   const getMediaPermissions = () => {
     console.log("Getting media permissions");
@@ -63,8 +81,15 @@ const Page = (props: Props) => {
     getMediaPermissions();
   }, []);
 
+  if (!mounted) {
+    return <FullScreenLoader />;
+  }
+
   if (interviewIsLoading) return <FullScreenLoader />;
-  if (interviewError) return <div>Error fetching CV Details</div>;
+  if (interviewError) {
+    console.error("Error fetching interview data:", interviewError);
+    return <div>Error fetching interview details. Please try again.</div>;
+  }
 
   console.log(interviewData);
 
@@ -83,17 +108,10 @@ const Page = (props: Props) => {
       )}
 
       <div className="flex justify-center items-center">
-        {interviewData?.data?.company_profile ? (
-          <Image
-            src={interviewData.data.company_profile}
-            alt="company logo"
-            width={200}
-            height={200}
-            className="bg-white"
-          />
-        ) : (
-          <div>No Logo</div>
-        )}
+        <CompanyLogo
+          companyProfile={interviewData?.data?.company_profile}
+          companyName={interviewData?.data?.company_name}
+        />
       </div>
       <div className="flex  flex-col justify-center items-center mt-11">
         <p className="text-3xl font-bold text-[#232323]">
@@ -139,10 +157,15 @@ const Page = (props: Props) => {
         </div>
         <div className="relative h-[350px] overflow-clip">
           <Image
-            src={interviewData.data.thumbnail}
+            src={interviewData?.data?.thumbnail || "/images/default-avatar.png"}
             layout="fill"
             alt="Avatar Thumbnail"
             className="rounded-2xl object-cover object-center bg-gray-700"
+            onError={(e) => {
+              console.error("Image failed to load:", e);
+              // Set a fallback image
+              e.currentTarget.src = "/images/default-avatar.png";
+            }}
           />
         </div>
       </div>
@@ -180,6 +203,66 @@ const Page = (props: Props) => {
 };
 
 export default Page;
+
+// Robust CompanyLogo component with fallback handling to prevent 403 spam
+const CompanyLogo = ({
+  companyProfile,
+  companyName,
+}: {
+  companyProfile?: string;
+  companyName?: string;
+}) => {
+  const [imageError, setImageError] = useState(false);
+  const [imageSrc, setImageSrc] = useState<string | undefined>(companyProfile);
+  const [hasTriedFallback, setHasTriedFallback] = useState(false);
+
+  useEffect(() => {
+    // Reset state when companyProfile changes
+    setImageSrc(companyProfile);
+    setImageError(false);
+    setHasTriedFallback(false);
+  }, [companyProfile]);
+
+  const handleImageError = () => {
+    console.error("Company logo failed to load:", imageSrc);
+    setImageError(true);
+
+    if (!hasTriedFallback) {
+      console.log("Trying fallback logo");
+      setImageSrc("/images/logo.png");
+      setHasTriedFallback(true);
+    } else {
+      console.log("Fallback also failed, showing placeholder");
+      setImageSrc(undefined);
+    }
+  };
+
+  // Don't render anything if there's no valid image source and we've tried fallback
+  if (!imageSrc || (imageError && hasTriedFallback)) {
+    return (
+      <div className="w-[200px] h-[200px] bg-gray-200 flex items-center justify-center rounded border">
+        <span className="text-gray-500 text-center px-4">
+          {companyName || "Company"} Logo
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={imageSrc}
+      alt={`${companyName || "Company"} logo`}
+      width={200}
+      height={200}
+      className="bg-white rounded border"
+      onError={handleImageError}
+      priority
+      onLoad={() => {
+        console.log("Company logo loaded successfully:", imageSrc);
+      }}
+    />
+  );
+};
 
 const MediaPermissionsModal = ({
   message,

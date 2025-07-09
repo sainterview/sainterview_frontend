@@ -139,6 +139,20 @@ const ChooseAvatarModal = (props: Props) => {
               className="h-full"
               width={300}
               height={200}
+              onError={(e) => {
+                console.error(
+                  "Avatar thumbnail failed to load:",
+                  item?.thumbnail,
+                );
+                // Use a placeholder div instead of trying another image
+                e.currentTarget.style.display = "none";
+              }}
+              onLoad={() => {
+                console.log(
+                  "Avatar thumbnail loaded successfully:",
+                  item?.thumbnail,
+                );
+              }}
             />
             {item.name}
           </button>

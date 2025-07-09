@@ -390,6 +390,20 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                 className="h-full"
                 width={300}
                 height={200}
+                onError={(e) => {
+                  console.error(
+                    "Avatar image failed to load:",
+                    interviewData.avatar_url,
+                  );
+                  // Set a placeholder or hide the image
+                  e.currentTarget.style.display = "none";
+                }}
+                onLoad={() => {
+                  console.log(
+                    "Avatar image loaded successfully:",
+                    interviewData.avatar_url,
+                  );
+                }}
               />
             </div>
           </div>

@@ -17,9 +17,8 @@ export default function Page() {
             <Image
               src={bg}
               alt="bg"
-              objectFit="cover"
-              layout="cover"
               fill
+              style={{ objectFit: "cover" }}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           </div>
