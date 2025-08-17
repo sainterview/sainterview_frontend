@@ -43,6 +43,11 @@ const nextConfig = {
         hostname: "fastly.picsum.photos",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "sainterview.in",
+        pathname: "**",
+      },
     ],
   },
 };
